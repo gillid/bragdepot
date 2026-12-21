@@ -4,7 +4,7 @@ description: Visual identity and UI principles (industrial depot look, palette r
 
 # Design system
 
-Status: the identity and tokens are implemented; components are not. Tokens live in `app/assets/css/main.css` (colors, font, radius), the Nuxt UI color and icon mapping in `app/app.config.ts`, and the font and dark-only color mode in `nuxt.config.ts`. Change this doc first, then those files.
+Status: the identity, tokens and button theme are implemented; the panel, hazard stripe and banner are not. Tokens live in `app/assets/css/main.css` (colors, font, radius, control border), the Nuxt UI color and icon mapping and the button theme (uppercase, disabled and loading states) in `app/app.config.ts`, and the font and dark-only color mode in `nuxt.config.ts`. Change this doc first, then those files.
 
 ## Idea
 
@@ -43,7 +43,7 @@ Rules:
 
 ## The panel
 
-The core building block, taken from the reference image (`Logo system` and `Color palette` panels):
+The core building block:
 
 - A title bar in asphalt with an uppercase label on the left and a small `+` crosshair on the right.
 - A graphite body below it, outlined in 1px.
@@ -62,8 +62,8 @@ Nuxt UI is the component base; restyle it through theme tokens rather than overr
 - **Links**: concrete, underlined; hover amber.
 - **Confirmations and errors** use the CLI voice from `tone-and-voice.md`, for example `Saved ✓` in a plain line, not a toast with an illustration.
 - **Hazard stripe** (diagonal amber and graphite): reserved for boundaries that matter, such as destructive actions (delete account, restore that replaces all entries) and key-handling warnings. It is a thin band (a few pixels) around the element; it is never a background for body text, and never wider than the warning it marks.
-- **Disabled and loading**: amber means "the action", so a disabled control drops amber: asphalt fill, dimmed text, no border change. Loading keeps the normal state with a spinner, so the two never look alike.
-- **Decorative fillers** (the `X X X X` cells in the reference banner) are for hero and empty-state banners only, never in working screens.
+- **Disabled and loading**: amber means "the action", so a disabled control drops amber: asphalt fill, muted text, no border change. Loading keeps the normal state with a spinner, so the two never look alike.
+- **Decorative fillers** (`X X X X` cells flanking the tagline banner) are for hero and empty-state banners only, never in working screens.
 
 ## Status colors
 
