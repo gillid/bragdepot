@@ -41,6 +41,8 @@
 
 .dark {
   --ui-primary: var(--color-safety-500);
+  /* Control borders need 3:1 against graphite; Nuxt UI's default is about 1.8:1. */
+  --ui-border-accented: var(--color-depot-600);
 }
 
 @layer base {

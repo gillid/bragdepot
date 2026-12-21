@@ -9,7 +9,7 @@ export default defineAppConfig({
           color: 'primary',
           variant: 'solid',
           class:
-            'disabled:bg-depot-800 disabled:text-dimmed disabled:opacity-100 aria-disabled:bg-depot-800 aria-disabled:text-dimmed aria-disabled:opacity-100',
+            'disabled:bg-depot-800 disabled:text-muted disabled:opacity-100 aria-disabled:bg-depot-800 aria-disabled:text-muted aria-disabled:opacity-100',
         },
         {
           color: 'primary',

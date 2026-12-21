@@ -2,7 +2,12 @@
 export default defineNuxtConfig({
   modules: ['@nuxt/ui', '@nuxt/eslint'],
   css: ['~/assets/css/main.css'],
-  colorMode: { preference: 'dark', fallback: 'dark' },
+  // New storage key so a mode saved before the UI went dark-only is ignored.
+  colorMode: {
+    preference: 'dark',
+    fallback: 'dark',
+    storageKey: 'bragdepot-color-mode',
+  },
   fonts: {
     families: [
       { name: 'IBM Plex Mono', weights: [400, 700], styles: ['normal'] },
