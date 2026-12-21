@@ -39,7 +39,7 @@ Docs live in `docs/*.md`, each with a frontmatter `description` (run `pnpm docs:
 1. **Brag content and encryption keys stay private.** Never log them, report them, send them to analytics or to any third party (the LLM provider processing a push or framed pull is the one exception). See `docs/security-and-privacy.md`.
 2. **Authorization lives in Nitro.** Scope every query by the authenticated user id, never one taken from request input. See `docs/system-design.md`.
 3. **Validate all input with Zod** at system boundaries: server routes, MCP tool arguments, env.
-4. **No direct `process.env`.** All configuration is read and validated in one typed module.
+4. **No direct `process.env` in app and server code** (tooling configs such as `playwright.config.ts` are exempt). All configuration is read and validated in one typed module.
 5. **Analytics are whitelisted and opt-in.** See `docs/observability.md`.
 6. **Migrations are append-only.** Never edit an applied Drizzle migration; schema changes ship with a generated migration.
 7. **Avoid `as` type assertions** in production code. Prefer narrowing, type guards, `satisfies` or fixing the types.

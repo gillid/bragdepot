@@ -6,8 +6,8 @@
   "tabWidth": 2,
   "singleQuote": true,
   "plugins": [
-    "prettier-plugin-tailwindcss",
-    "prettier-plugin-multiline-arrays"
+    "prettier-plugin-multiline-arrays",
+    "prettier-plugin-tailwindcss"
   ],
   "tailwindStylesheet": "./app/assets/css/main.css"
 }
