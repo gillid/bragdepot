@@ -7,7 +7,7 @@ description: Testing strategy, Vitest unit tests versus Playwright e2e, conventi
 ## Layers
 
 - **Vitest** (`pnpm test`): pure logic and services, co-located as `*.test.ts` next to the module (crypto, authorization helpers, parsing, business rules). Components and thin route handlers are not unit tested.
-- **Playwright** (`pnpm test:e2e`, specs in `e2e/`): a small, high-value set of golden-path journeys (sign-in, add a brag, MCP access). It is the slow layer; keep it small.
+- **Playwright** (`pnpm test:e2e`, specs in `e2e/`): a small, high-value set of golden-path journeys (sign-in, key onboarding, an MCP push, viewing entries, export). It is the slow layer; keep it small.
 
 ## Conventions
 

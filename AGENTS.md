@@ -4,7 +4,7 @@
 
 ## What this is
 
-BragDepot is an agent-first career achievement log: developers push work from their agent over MCP and pull reviews, CVs and other tailored write-ups. Public repository, AGPL-3.0. Product: `docs/product.md`. Stack and target architecture: `docs/system-design.md`. Not every piece is installed yet; add dependencies when the code that needs them lands.
+BragDepot is remote, encrypted storage for brag entries (work achievements): developers push entries from their agent over MCP and pull them raw, or framed as reviews, CVs and other tailored write-ups. Public repository, AGPL-3.0. Product: `docs/product.md`. Stack and target architecture: `docs/system-design.md`. Not every piece is installed yet; add dependencies when the code that needs them lands.
 
 ## Commands
 

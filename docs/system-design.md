@@ -2,7 +2,7 @@
 description: Target architecture, stack, folder layout, layer boundaries and authorization model for BragDepot
 ---
 
-# System Design
+# System design
 
 > Status: target design. Parts are not implemented yet; update this doc as they land.
 
