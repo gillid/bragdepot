@@ -1,0 +1,40 @@
+# Nuxt dev/build outputs
+.output
+.data
+.nuxt
+.nitro
+.cache
+dist
+
+# Dependencies
+node_modules
+
+# Logs
+logs
+*.log
+.pnpm-debug.log*
+
+# Misc
+.DS_Store
+.fleet
+.idea
+*.pem
+*.tsbuildinfo
+
+# Local env files
+.env
+.env.*
+!.env.example
+
+# Testing
+/coverage
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache
+
+# Vercel
+.vercel
+
+# Claude Code local settings
+.claude/settings.local.json
