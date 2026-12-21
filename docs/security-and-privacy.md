@@ -10,7 +10,7 @@ description: How brag content is protected (encryption at rest with a user-held 
 
 ## How the key works
 
-- The key is generated in the browser and shown once for the user to copy. By default neither the server nor the browser keeps it.
+- The key is generated in the browser during onboarding and shown once for the user to copy. By default neither the server nor the browser keeps it.
 - Every request carries the key: the web UI sends it, and MCP clients send it along with their credentials. The server uses it in memory for that request and discards it.
 - Two optional capabilities, both off by default and each shown with a warning:
   - **Save on this device**, so the web UI can show content without asking for the key again.
@@ -27,13 +27,15 @@ description: How brag content is protected (encryption at rest with a user-held 
 - A compromised server or a malicious operator: both see the key and plaintext while a request is processed.
 - The operator, or anyone who obtains both the database and the master key, for users who chose to save the key on the server.
 - Anyone with access to the device or browser, for users who chose to save the key on that device.
-- Content sent to the LLM provider when the user invokes an AI feature: that content leaves in plaintext, by design.
+- The LLM provider: every push and framed pull is processed by an LLM (see `entry-processing.md`), so the selected entries, possibly the whole vault, reach the provider in plaintext, by design. The provider's own data-handling terms apply.
+- The user's own agent: whatever a raw pull returns enters that agent's context and transcripts.
+- An exported backup: it is decrypted plaintext (see `product.md`), so protecting the file is up to the user.
 
 ## Data-flow rules
 
 - Plaintext and keys exist only in memory for the duration of a request. They are never kept in module-level or other cross-request state, because server instances are reused across requests.
 - Plaintext and keys are never logged, never in error reports, never in analytics. Keys travel in headers or request bodies, never in URLs.
-- Third parties receive no content, except the LLM provider for a user-invoked AI feature. Any new third-party data flow needs an update to this doc first.
+- Third parties receive no content, except the LLM provider while it processes a push or framed pull. Any new third-party data flow needs an update to this doc first.
 - MCP tokens are stored as SHA-256 hashes, never in plaintext.
 
 ## Open details (to decide before implementation)
@@ -41,8 +43,8 @@ description: How brag content is protected (encryption at rest with a user-held 
 Not decided yet; do not treat the lines below as design:
 
 - Cipher specifics: key format, nonce generation and uniqueness, additional authenticated data (row and user binding), key versioning and rotation, and how a wrong key is detected before anything is written.
-- How the web UI and MCP clients transmit the key (header names, format).
+- How the web UI and MCP clients transmit the key (header names, format). For MCP, a header in the client configuration keeps the key out of the agent's model context, which a tool argument does not.
 - Master key specifics (where the secret lives, rotation), and where a device-saved key lives.
 - Which metadata stays in plaintext (for example, what listing and ordering need).
-- MCP token format, prefix, revocation and usage tracking (storing only a hash is decided).
-- LLM provider wiring (direct provider package versus a gateway), and what a "user-invoked AI feature" sends.
+- MCP token format, prefix, revocation and usage tracking (storing only a hash is decided), and whether the personal MCP URL itself carries the token, since URLs end up in logs.
+- LLM provider wiring (direct provider package versus a gateway), and the provider plan and terms (for example, no training on submitted data).
