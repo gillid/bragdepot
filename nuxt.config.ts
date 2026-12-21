@@ -4,4 +4,10 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  typescript: {
+    nodeTsConfig: {
+      compilerOptions: { types: ['node'] },
+      include: ['../scripts/**/*', '../*.config.ts'],
+    },
+  },
 });
