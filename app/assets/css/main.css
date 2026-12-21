@@ -1,2 +1,62 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
+
+/* Tokens follow docs/design-system.md; change them there first. */
+@theme static {
+  --font-sans: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Brand accent: safety amber is the 500 step. */
+  --color-safety-50: #fff5ed;
+  --color-safety-100: #ffebd9;
+  --color-safety-200: #ffd6b3;
+  --color-safety-300: #ffbb80;
+  --color-safety-400: #ff9940;
+  --color-safety-500: #ff7700;
+  --color-safety-600: #d96500;
+  --color-safety-700: #ad5100;
+  --color-safety-800: #803c00;
+  --color-safety-900: #592a00;
+  --color-safety-950: #331800;
+
+  /* Neutral ramp: concrete (200), asphalt (800), graphite (900). */
+  --color-depot-50: #f3f4f3;
+  --color-depot-100: #ebece9;
+  --color-depot-200: #e2e4e0;
+  --color-depot-300: #babbb9;
+  --color-depot-400: #a1a3a2;
+  --color-depot-500: #909292;
+  --color-depot-600: #63676b;
+  --color-depot-700: #43464d;
+  --color-depot-800: #2d3139;
+  --color-depot-900: #18191c;
+  --color-depot-950: #0e0f11;
+}
+
+:root {
+  /* Square corners everywhere. */
+  --ui-radius: 0;
+  --ui-primary: var(--color-safety-500);
+}
+
+.dark {
+  --ui-primary: var(--color-safety-500);
+  /* Control borders need 3:1 against graphite; Nuxt UI's default is about 1.8:1. */
+  --ui-border-accented: var(--color-depot-600);
+  --ui-border: var(--color-depot-700);
+  /* Warm concrete, not Nuxt UI's pure white, for emphasis and inverted fills. */
+  --ui-text-highlighted: var(--color-depot-200);
+  --ui-bg-inverted: var(--color-depot-200);
+  --ui-border-inverted: var(--color-depot-200);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-bold tracking-wide uppercase;
+  }
+}

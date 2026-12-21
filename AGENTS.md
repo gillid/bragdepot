@@ -27,7 +27,7 @@ Before reporting work as done: `pnpm lint --fix && pnpm format:write && pnpm typ
 
 ## Documentation
 
-Docs live in `docs/*.md`, each with a frontmatter `description` (run `pnpm docs:index` to list them). Each fact lives in exactly one doc: link to it instead of restating it. Record the goal and the "why", not a step-by-step cookbook. Update docs in the same change that alters the design, and keep descriptions current. Read `docs/dependencies.md` before bumping any dependency, and `docs/tone-and-voice.md` before writing user-facing text or MCP responses.
+Docs live in `docs/*.md`, each with a frontmatter `description` (run `pnpm docs:index` to list them). Each fact lives in exactly one doc: link to it instead of restating it. Record the goal and the "why", not a step-by-step cookbook. Update docs in the same change that alters the design, and keep descriptions current. Read `docs/dependencies.md` before bumping any dependency, `docs/tone-and-voice.md` before writing user-facing text or MCP responses, and `docs/design-system.md` before building or styling UI.
 
 ## Working with the maintainer
 
