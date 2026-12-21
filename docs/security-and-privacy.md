@@ -1,0 +1,51 @@
+---
+description: How brag content is protected (encryption at rest with a user-held key, not E2EE), the optional key storage opt-ins, what it does and does not defend against, data-flow rules and open details
+---
+
+# Security and privacy
+
+## What we call it
+
+**Encryption at rest with a user-held key** (AES-256-GCM, ciphertext stored as binary `bytea`). Not end-to-end encryption: the server receives the key with every request and sees the key and the plaintext in memory while it handles that request. Use these words, not "E2EE", in code, docs and UI.
+
+## How the key works
+
+- The key is generated in the browser during onboarding and shown once for the user to copy. By default neither the server nor the browser keeps it; MCP clients keep it in their own configuration.
+- Every request carries the key: the web UI sends it, and MCP clients send it along with their credentials.
+- Two optional capabilities, both off by default and each shown with a warning:
+  - **Save on this device**, so the web UI can show content without asking for the key again.
+  - **Save on the server**, so a lost key can be recovered. This is for users who trust the service. The stored key is itself encrypted with a master key kept as a deployment secret, never in the database.
+- Without either option, a lost key means the content cannot be recovered.
+
+## What it protects against
+
+- Leaked database dumps, backups and snapshots.
+- The database host's staff, and the operator reading data at rest, for users who have not chosen to save the key on the server.
+
+## What it does not protect against
+
+- A compromised server or a malicious operator: both see the key and plaintext while a request is processed.
+- The operator, or anyone who obtains both the database and the master key, for users who chose to save the key on the server.
+- Anyone with access to the device or browser, for users who chose to save the key on that device.
+- Anyone with access to an MCP client's configuration or the machine that runs the agent, where the key is kept for MCP use.
+- The LLM provider: every push and framed pull is processed by an LLM (see `entry-processing.md`), so the selected entries, possibly all entries, reach the provider in plaintext, by design. The provider's own data-handling terms apply.
+- The user's own agent: whatever a raw pull returns enters that agent's context and transcripts.
+- An exported backup: it is decrypted plaintext (see `product.md`), so protecting the file is up to the user.
+
+## Data-flow rules
+
+- Plaintext and keys exist only in memory for the duration of a request. They are never kept in module-level or other cross-request state, because server instances are reused across requests.
+- Plaintext and keys are never logged, never in error reports, never in analytics. Keys travel in headers or request bodies, never in URLs.
+- Third parties receive no content, except the LLM provider while it processes a push or framed pull. Any new third-party data flow needs an update to this doc first.
+- MCP tokens are stored as SHA-256 hashes, never in plaintext.
+
+## Open details
+
+Not decided yet; do not treat the lines below as design:
+
+- Cipher specifics: key format, nonce generation and uniqueness, additional authenticated data (row and user binding), key versioning and rotation, and how a wrong key is detected before anything is written.
+- How the web UI and MCP clients transmit the key (header names, format). For MCP, a header in the client configuration keeps the key out of the agent's model context, which a tool argument does not.
+- Master key specifics (where the secret lives, rotation), and where a device-saved key lives.
+- Which metadata stays in plaintext (for example, what listing and ordering need).
+- MCP token format, prefix, revocation and usage tracking, and whether the personal MCP URL itself carries the token, since URLs end up in logs.
+- LLM provider wiring (direct provider package versus a gateway), and the provider plan and terms (for example, no training on submitted data).

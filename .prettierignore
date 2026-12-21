@@ -1,0 +1,9 @@
+.nuxt
+.output
+.data
+node_modules
+pnpm-lock.yaml
+LICENSE
+coverage
+playwright-report
+test-results

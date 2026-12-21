@@ -1,0 +1,24 @@
+# REVIEW.md
+
+> Review rules for automated PR review. Flag violations as blocking unless noted.
+
+## Rules from AGENTS.md
+
+Every "Non-negotiable rule" in `AGENTS.md` is a blocking review rule, together with the detail in the docs it points to. Also flag `npm`/`yarn` usage and non-pnpm lockfiles.
+
+## Review-only checks
+
+- **Encryption changes need human review.** Flag any change under `server/crypto` (nonce handling, keys, AAD, algorithm) and any plaintext write of a field that is documented as encrypted.
+- **Tests.** New or changed pure logic and golden-path flows need coverage as described in `docs/testing.md`.
+- **Dependencies.** Flag version changes that violate `docs/dependencies.md`.
+
+## General code quality (non-blocking unless severe)
+
+- No unrequested abstractions or speculative generality.
+- Validate only at system boundaries; no defensive handling for conditions that cannot occur.
+- Comments explain a non-obvious "why", not what the code does.
+
+## Out of scope
+
+- Formatting and lint issues that the auto-fix commands resolve.
+- Documentation nitpicks unless a doc contradicts a rule above.

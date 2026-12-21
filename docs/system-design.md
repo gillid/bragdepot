@@ -1,0 +1,52 @@
+---
+description: Target architecture, stack, folder layout, layer boundaries and authorization model for BragDepot
+---
+
+# System design
+
+> Status: target design. Parts are not implemented yet; update this doc as they land.
+
+## Stack
+
+| Concern           | Choice                                                   |
+| ----------------- | -------------------------------------------------------- |
+| App and API       | Vue, Nuxt 4 (Nitro), Nuxt UI                             |
+| Hosting           | Vercel, Fluid Compute                                    |
+| Database and auth | Supabase Postgres, Supabase Auth (GitHub OAuth)          |
+| ORM               | Drizzle                                                  |
+| Interface for AI  | MCP over Streamable HTTP                                 |
+| LLM               | Vercel AI SDK with Gemini; provider wiring decided later |
+| Observability     | PostHog, see `observability.md`                          |
+| Tests             | Vitest (unit), Playwright (golden-path e2e)              |
+
+## Folder layout (Nuxt 4)
+
+```
+app/        UI: pages, components, composables (client + SSR)
+server/
+  api/      HTTP routes: thin transport, parse and validate, call services
+  mcp/      MCP endpoint and tool definitions: thin transport, same rules as api/
+  services/ business logic; every function takes the authenticated user explicitly
+  ai/       LLM calls and prompts (see entry-processing.md)
+  db/       Drizzle schema, migrations, queries
+  crypto/   encryption of brag content (see security-and-privacy.md)
+  utils/    env/config, logger, small helpers
+shared/     types and Zod schemas used by both app and server
+e2e/        Playwright specs
+docs/       design docs
+scripts/    repo tooling
+```
+
+## Layer rules
+
+- `api/` and `mcp/` do transport only: authenticate, validate with Zod, call a service, shape the response. No business logic, no direct database access.
+- `services/` hold the rules and are the only callers of `db/`, `crypto/` and `ai/`.
+- Imports flow downward: transport, then services, then db, crypto and ai.
+
+## Authorization
+
+Drizzle connects to Postgres with a privileged role, so Supabase row-level policies are not what protects data. Authorization is enforced in Nitro:
+
+- Authentication resolves to one `userId` (from the Supabase session or an MCP token).
+- Services receive that `userId` and scope every query by it. Request input never supplies it.
+- Enabling RLS as defense in depth is an option to revisit; it does not replace the rule above.
