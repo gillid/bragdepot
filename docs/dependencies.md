@@ -1,0 +1,17 @@
+---
+description: Why some dependencies are pinned or constrained; read before bumping versions
+---
+
+# Dependency constraints
+
+## TypeScript stays on `~6.0`
+
+TypeScript 7 is the native port and no longer exposes the JS compiler API that typescript-eslint (used by `@nuxt/eslint`) is built on, so ESLint crashes at startup. Do not bump `typescript` past `6.0.x` until typescript-eslint ships support ([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)). Re-check this when upgrading.
+
+## `@types/node` follows the Node runtime
+
+Match the major in `.node-version`, not the latest release.
+
+## pnpm build scripts
+
+Only packages listed in `pnpm.onlyBuiltDependencies` in `package.json` may run install scripts. Add to that list deliberately.
