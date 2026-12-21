@@ -27,6 +27,7 @@ server/
   api/      HTTP routes: thin transport, parse and validate, call services
   mcp/      MCP endpoint and tool definitions: thin transport, same rules as api/
   services/ business logic; every function takes the authenticated user explicitly
+  ai/       LLM calls and prompts (see entry-processing.md)
   db/       Drizzle schema, migrations, queries
   crypto/   encryption of brag content (see security-and-privacy.md)
   utils/    env/config, logger, small helpers
@@ -39,8 +40,8 @@ scripts/    repo tooling
 ## Layer rules
 
 - `api/` and `mcp/` do transport only: authenticate, validate with Zod, call a service, shape the response. No business logic, no direct database access.
-- `services/` hold the rules and are the only callers of `db/` and `crypto/`.
-- Imports flow downward: transport, then services, then db and crypto.
+- `services/` hold the rules and are the only callers of `db/`, `crypto/` and `ai/`.
+- Imports flow downward: transport, then services, then db, crypto and ai.
 
 ## Authorization
 
