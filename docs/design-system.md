@@ -17,7 +17,7 @@ The product pages follow the same register: the landing page reads like a librar
 | Name          | Hex       | Role                                                                             |
 | ------------- | --------- | -------------------------------------------------------------------------------- |
 | Dark graphite | `#18191C` | Page background; text on amber                                                   |
-| Wet asphalt   | `#2D3139` | Raised surfaces: panel title bars, inputs, cards, hover and selected fill        |
+| Wet asphalt   | `#2D3139` | Raised surfaces: panel title bars, cards, code blocks, hover and selected fill   |
 | Warm concrete | `#E2E4E0` | Text, borders on emphasis, icons, inverted (light-on-dark) fills                 |
 | Safety amber  | `#FF7700` | Accent: primary action, active state, focus, the brand `\\` mark, hazard stripes |
 
@@ -58,7 +58,7 @@ Nuxt UI is the component base; restyle it through theme tokens rather than overr
 
 - **Primary button**: amber fill, graphite uppercase bold text, square. One per view.
 - **Secondary button**: transparent, 1px concrete border, concrete text; hover fills asphalt.
-- **Inputs**: asphalt fill, 1px border, mono text; focus switches the border to amber.
+- **Inputs**: graphite fill (same as the page), a visible 1px border (at least 3:1 against the page), mono text; focus switches the border to amber.
 - **Links**: concrete, underlined; hover amber.
 - **Confirmations and errors** use the CLI voice from `tone-and-voice.md`, for example `Saved ✓` in a plain line, not a toast with an illustration.
 - **Hazard stripe** (diagonal amber and graphite): reserved for boundaries that matter, such as destructive actions (delete account, restore that replaces all entries) and key-handling warnings. It is a thin band (a few pixels) around the element; it is never a background for body text, and never wider than the warning it marks.
