@@ -1,0 +1,13 @@
+{
+  "trailingComma": "es5",
+  "endOfLine": "lf",
+  "printWidth": 80,
+  "semi": true,
+  "tabWidth": 2,
+  "singleQuote": true,
+  "plugins": [
+    "prettier-plugin-tailwindcss",
+    "prettier-plugin-multiline-arrays"
+  ],
+  "tailwindStylesheet": "./app/assets/css/main.css"
+}
