@@ -1,5 +1,5 @@
 ---
-description: Testing strategy, Vitest unit tests versus Playwright e2e, conventions and how to run against a deployment
+description: Testing strategy, Vitest unit tests versus Playwright e2e, conventions, UI and accessibility checks, and how to run against a deployment
 ---
 
 # Testing
@@ -15,6 +15,12 @@ description: Testing strategy, Vitest unit tests versus Playwright e2e, conventi
 - Expected values come from an independent source (a literal, a worked example, the spec), never recomputed the way the code does.
 - E2E locators: prefer `getByRole` / `getByLabel`; they double as an accessibility check.
 - E2E data: use a disposable database, never a shared one.
+
+## UI
+
+- **Accessibility:** scan each main page with axe (`@axe-core/playwright`) inside the e2e specs. `design-system.md` promises AA contrast, visible focus and status that never relies on color alone; the scan is what keeps those promises. Add the dependency with the first real page.
+- **Assert state through roles and attributes** (disabled, busy, invalid), never through classes or colors, so tests survive restyling.
+- **No visual snapshot tests for now.** Fonts and rendering differ between local machines and CI, so screenshot diffs would be flaky. Revisit once the UI has settled.
 
 ## Running against a deployment
 
