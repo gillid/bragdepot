@@ -6,6 +6,11 @@ export default defineAppConfig({
       },
       compoundVariants: [
         {
+          variant: 'link',
+          class:
+            'font-normal tracking-normal normal-case underline text-default hover:text-primary active:text-primary',
+        },
+        {
           color: 'primary',
           variant: 'solid',
           class:

@@ -43,6 +43,11 @@
   --ui-primary: var(--color-safety-500);
   /* Control borders need 3:1 against graphite; Nuxt UI's default is about 1.8:1. */
   --ui-border-accented: var(--color-depot-600);
+  --ui-border: var(--color-depot-700);
+  /* Warm concrete, not Nuxt UI's pure white, for emphasis and inverted fills. */
+  --ui-text-highlighted: var(--color-depot-200);
+  --ui-bg-inverted: var(--color-depot-200);
+  --ui-border-inverted: var(--color-depot-200);
 }
 
 @layer base {
