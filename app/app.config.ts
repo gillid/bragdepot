@@ -30,6 +30,18 @@ export default defineAppConfig({
         root: 'bg-default backdrop-blur-none',
       },
     },
+    dropdownMenu: {
+      slots: {
+        content: 'shadow-none',
+        item: 'uppercase tracking-wide',
+      },
+      variants: {
+        size: {
+          // Carbon's 32px grid renders sharper at 16px than at the default 20px.
+          md: { itemLeadingIcon: 'my-0.5 size-4' },
+        },
+      },
+    },
     colors: {
       primary: 'safety',
       neutral: 'depot',

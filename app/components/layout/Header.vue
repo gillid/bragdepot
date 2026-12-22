@@ -1,3 +1,7 @@
+<script setup lang="ts">
+const user = useCurrentUser();
+</script>
+
 <template>
   <UHeader :toggle="false">
     <template #left>
@@ -13,7 +17,13 @@
     </template>
 
     <template #right>
-      <UButton label="Log in / Sign up" color="neutral" variant="outline" />
+      <LayoutUserMenu v-if="user" :user="user" />
+      <UButton
+        v-else
+        label="Log in / Sign up"
+        color="neutral"
+        variant="outline"
+      />
     </template>
   </UHeader>
 </template>
