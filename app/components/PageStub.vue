@@ -3,7 +3,7 @@ const props = withDefaults(defineProps<{ title: string; note?: string }>(), {
   note: 'Not built yet.',
 });
 
-useHead({ title: `${props.title} · BragDepot` });
+usePageTitle(props.title);
 </script>
 
 <template>

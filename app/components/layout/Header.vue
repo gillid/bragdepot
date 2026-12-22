@@ -5,7 +5,10 @@ const user = useCurrentUser();
 <template>
   <UHeader :toggle="false">
     <template #left>
-      <NuxtLink to="/">
+      <NuxtLink
+        to="/"
+        class="focus-visible:outline-2 focus-visible:outline-primary"
+      >
         <img
           src="/brand/logo-364-60-transparent.svg"
           alt="BragDepot"
