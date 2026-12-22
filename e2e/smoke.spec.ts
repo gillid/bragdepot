@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 
 const paths = [
   '/',
+  '/auth',
   '/privacy',
   '/terms',
   '/dashboard',
@@ -26,11 +27,17 @@ for (const path of paths) {
   });
 }
 
+test('the header button leads to log in', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByRole('link', { name: 'Log in / Sign up' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Log in / Sign up' })
+  ).toBeVisible();
+});
+
 test('footer links lead to the legal pages', async ({ page }) => {
   await page.goto('/');
-  await expect(
-    page.getByRole('button', { name: 'Log in / Sign up' })
-  ).toBeVisible();
 
   await page.getByRole('link', { name: 'Privacy' }).click();
   await expect(page.getByRole('heading', { name: 'Privacy' })).toBeVisible();

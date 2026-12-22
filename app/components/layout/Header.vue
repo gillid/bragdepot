@@ -21,7 +21,7 @@ const user = useCurrentUser();
 
     <template #right>
       <LayoutUserMenu v-if="user" :user="user" />
-      <UButton v-else color="neutral" variant="outline">
+      <UButton v-else to="/auth" color="neutral" variant="outline">
         <span>Log in<span class="hidden sm:inline"> / Sign up</span></span>
       </UButton>
     </template>
