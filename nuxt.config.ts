@@ -2,6 +2,8 @@
 export default defineNuxtConfig({
   modules: ['@nuxt/ui', '@nuxt/eslint'],
   css: ['~/assets/css/main.css'],
+  // Also bundles icons named in .vue files, so none are fetched at runtime.
+  icon: { clientBundle: { scan: true } },
   // New storage key so a mode saved before the UI went dark-only is ignored.
   colorMode: {
     preference: 'dark',
@@ -15,6 +17,7 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
+      htmlAttrs: { lang: 'en' },
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         {

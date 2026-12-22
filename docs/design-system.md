@@ -4,7 +4,7 @@ description: Visual identity and UI principles (industrial depot look, palette r
 
 # Design system
 
-Status: the identity, tokens and button theme are implemented; the panel, hazard stripe and banner are not. Tokens live in `app/assets/css/main.css` (colors, font, radius, control border), the Nuxt UI color and icon mapping and the button theme (uppercase, disabled and loading states) in `app/app.config.ts`, and the font and dark-only color mode in `nuxt.config.ts`. Change this doc first, then those files.
+Status: the identity, tokens and button theme are implemented; the panel, hazard stripe and banner are not. The layout is implemented with a stubbed, always logged-out user. Tokens live in `app/assets/css/main.css` (colors, font, radius, control border), the Nuxt UI color and icon mapping and the button theme (uppercase, disabled and loading states) in `app/app.config.ts`, and the font and dark-only color mode in `nuxt.config.ts`. Change this doc first, then those files.
 
 ## Idea
 
@@ -41,6 +41,13 @@ Rules:
 - 1px borders in concrete at low opacity; emphasis (focus, selection) raises opacity or switches to amber.
 - Spacing on a 4px grid; prefer generous padding inside panels and tight gaps between related labels and values.
 
+## Layout
+
+The narrowest screen we design for is 375px. Every page shares one frame: header, content, footer. The footer sits at the bottom of the viewport on short pages.
+
+- **Header**: the logo on the left (60px high, smaller on narrow screens), public page links after it (none yet), and on the right either the log in / sign up button (just "Log in" on narrow screens) or, when logged in, the account menu. The header button is secondary, so each page keeps its one amber element.
+- **Footer**: legal pages and the GitHub repository link.
+
 ## The panel
 
 The core building block:
@@ -65,6 +72,16 @@ Nuxt UI is the component base; restyle it through theme tokens rather than overr
 - **Disabled and loading**: amber means "the action", so a disabled control drops amber: asphalt fill, muted text, no border change. Loading keeps the normal state with a spinner, so the two never look alike.
 - **Decorative fillers** (`X X X X` cells flanking the tagline banner) are for hero and empty-state banners only, never in working screens.
 
+## Motion
+
+No animations: nothing moves on its own, loops (loading spinners aside) or draws attention to itself. Controls do answer the user, with micro-interactions that feel like a mechanical switch: a little resistance, then a quick snap, no bounce.
+
+- Controls do not move when pressed; only their colors, borders and fills change, over 120ms.
+- Engaging (hover, focus, press) uses `ease-switch` from `main.css`: resistance, then snap. Leaving it (pointer or focus moving away) is a plain ease-out. Releasing a press while still on the control follows `ease-switch` too, since CSS cannot tell that apart from engaging.
+- A pressed button fades its text (or, when filled, its fill) and recovers on release. Fade colors, not `opacity`, which makes text appear to shift.
+- A menu opens and closes within 100ms, and its button's chevron flips.
+- With reduced motion requested, the menu and chevron change instantly; color transitions stay.
+
 ## Status colors
 
 Status colors are the one place we borrow from Tailwind's default palette, so Nuxt UI's semantic colors keep working. Use the 400 step on graphite and asphalt. Contrast, computed from the sRGB hex of Tailwind v4's values: green-400 is 9.9:1 on graphite and 7.3:1 on asphalt; red-400 is 6.1:1 on graphite and 4.5:1 on asphalt, which only just passes AA. Red-500 fails on asphalt (3.4:1), so do not go darker.
@@ -80,7 +97,7 @@ Nuxt UI mapping: `primary` and `warning` are a custom scale named `safety`, buil
 
 ## Icons
 
-Icons come through Nuxt UI's Iconify support, from one collection only: IBM's Carbon (`i-carbon-*`). Its square, geometric, flat line style matches the panel brackets and IBM Plex Mono, where Nuxt UI's default Lucide is rounder and softer. Install it locally (`@iconify-json/carbon`) so icons are bundled and not fetched at runtime. Icons are concrete, or amber when active, at 16 or 20px, and accompany or replace a label; they never decorate.
+Icons come through Nuxt UI's Iconify support, from one collection only: IBM's Carbon (`i-carbon-*`). Its square, geometric, flat line style matches the panel brackets and IBM Plex Mono, where Nuxt UI's default Lucide is rounder and softer. Install it locally (`@iconify-json/carbon`) so icons are bundled and not fetched at runtime. Icons are concrete, or amber when active, at 16 or 20px (16px in menus), and accompany or replace a label; they never decorate.
 
 ## Brand marks
 
@@ -90,5 +107,3 @@ Icons come through Nuxt UI's Iconify support, from one collection only: IBM's Ca
 - Tagline style: uppercase, bold, one line, imperative, for example `DROP YOUR WINS. SHIP YOUR REVIEW.`
 
 ## Open details
-
-- Motion: none for now, every state change is instant. Revisit only if a real need appears.

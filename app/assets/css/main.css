@@ -5,6 +5,10 @@
 @theme static {
   --font-sans: 'IBM Plex Mono', ui-monospace, monospace;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  /* Engaging a control resists, then snaps (hover/active set ease-switch); letting go just eases out. */
+  --ease-switch: linear(0, 0.08 25%, 0.2 50%, 0.92 68%, 1);
+  --default-transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  --default-transition-duration: 120ms;
 
   /* Brand accent: safety amber is the 500 step. */
   --color-safety-50: #fff5ed;

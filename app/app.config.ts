@@ -2,19 +2,30 @@ export default defineAppConfig({
   ui: {
     button: {
       slots: {
-        base: 'font-bold tracking-wide uppercase',
+        base: 'cursor-pointer font-bold tracking-wide uppercase hover:ease-switch focus-visible:ease-switch active:ease-switch',
       },
       compoundVariants: [
         {
+          color: 'neutral',
+          variant: 'link',
+          class: 'focus-visible:outline-primary',
+        },
+        {
+          color: 'neutral',
+          variant: 'outline',
+          class:
+            'transition-[color,background-color,outline-color,box-shadow] focus-visible:outline-primary focus-visible:ring-primary active:text-default/75',
+        },
+        {
           variant: 'link',
           class:
-            'font-normal tracking-normal normal-case underline text-default hover:text-primary active:text-primary',
+            'font-normal tracking-normal normal-case underline text-default hover:text-primary active:text-primary/80',
         },
         {
           color: 'primary',
           variant: 'solid',
           class:
-            'disabled:bg-depot-800 disabled:text-muted disabled:opacity-100 aria-disabled:bg-depot-800 aria-disabled:text-muted aria-disabled:opacity-100',
+            'active:bg-primary/80 disabled:bg-depot-800 disabled:text-muted disabled:opacity-100 aria-disabled:bg-depot-800 aria-disabled:text-muted aria-disabled:opacity-100',
         },
         {
           color: 'primary',
@@ -24,6 +35,34 @@ export default defineAppConfig({
             'disabled:bg-primary disabled:text-inverted aria-disabled:bg-primary aria-disabled:text-inverted',
         },
       ],
+    },
+    header: {
+      slots: {
+        root: 'bg-default backdrop-blur-none',
+      },
+    },
+    dropdownMenu: {
+      slots: {
+        content:
+          'shadow-none motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none',
+        item: 'cursor-pointer uppercase tracking-wide before:ring before:ring-transparent before:ring-inset data-highlighted:ease-switch data-highlighted:before:ring-primary data-highlighted:before:ease-switch',
+      },
+      variants: {
+        active: {
+          true: {
+            item: 'font-bold transition-colors before:transition-[color,background-color,box-shadow] before:bg-transparent data-highlighted:before:bg-elevated',
+            itemLeadingIcon: 'text-primary',
+          },
+          false: {
+            item: 'before:transition-[color,background-color,box-shadow] data-highlighted:before:bg-elevated',
+            itemLeadingIcon: 'text-default',
+          },
+        },
+        size: {
+          // Carbon's 32px grid renders sharper at 16px than at the default 20px.
+          md: { itemLeadingIcon: 'my-0.5 size-4' },
+        },
+      },
     },
     colors: {
       primary: 'safety',
