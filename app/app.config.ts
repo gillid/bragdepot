@@ -14,18 +14,18 @@ export default defineAppConfig({
           color: 'neutral',
           variant: 'outline',
           class:
-            'focus-visible:outline-primary focus-visible:ring-primary active:text-default/75',
+            'transition-[color,background-color,outline-color,box-shadow] focus-visible:outline-primary focus-visible:ring-primary active:text-default/75',
         },
         {
           variant: 'link',
           class:
-            'font-normal tracking-normal normal-case underline text-default hover:text-primary active:text-primary/75',
+            'font-normal tracking-normal normal-case underline text-default hover:text-primary active:text-primary/80',
         },
         {
           color: 'primary',
           variant: 'solid',
           class:
-            'active:bg-primary/60 disabled:bg-depot-800 disabled:text-muted disabled:opacity-100 aria-disabled:bg-depot-800 aria-disabled:text-muted aria-disabled:opacity-100',
+            'active:bg-primary/80 disabled:bg-depot-800 disabled:text-muted disabled:opacity-100 aria-disabled:bg-depot-800 aria-disabled:text-muted aria-disabled:opacity-100',
         },
         {
           color: 'primary',
@@ -50,7 +50,7 @@ export default defineAppConfig({
       variants: {
         active: {
           true: {
-            item: 'font-bold before:bg-transparent data-highlighted:before:bg-elevated',
+            item: 'font-bold transition-colors before:transition-[color,background-color,box-shadow] before:bg-transparent data-highlighted:before:bg-elevated',
             itemLeadingIcon: 'text-primary',
           },
           false: {
