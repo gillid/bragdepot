@@ -4,7 +4,7 @@ description: Visual identity and UI principles (industrial depot look, palette r
 
 # Design system
 
-Status: the identity, tokens and button theme are implemented; the panel, hazard stripe and banner are not. Tokens live in `app/assets/css/main.css` (colors, font, radius, control border), the Nuxt UI color and icon mapping and the button theme (uppercase, disabled and loading states) in `app/app.config.ts`, and the font and dark-only color mode in `nuxt.config.ts`. Change this doc first, then those files.
+Status: the identity, tokens and button theme are implemented; the panel, hazard stripe and banner are not. The layout is implemented. Tokens live in `app/assets/css/main.css` (colors, font, radius, control border), the Nuxt UI color and icon mapping and the button theme (uppercase, disabled and loading states) in `app/app.config.ts`, and the font and dark-only color mode in `nuxt.config.ts`. Change this doc first, then those files.
 
 ## Idea
 
@@ -40,6 +40,13 @@ Rules:
 - Square corners everywhere (radius 0). No pills, no rounded cards.
 - 1px borders in concrete at low opacity; emphasis (focus, selection) raises opacity or switches to amber.
 - Spacing on a 4px grid; prefer generous padding inside panels and tight gaps between related labels and values.
+
+## Layout
+
+Every page shares one frame: header, content, footer. The footer sits at the bottom of the viewport on short pages.
+
+- **Header**: the logo on the left (60px high, smaller on narrow screens), public page links after it (none yet), and on the right the log in / sign up button. The header button is secondary, so each page keeps its one amber element.
+- **Footer**: legal pages and the GitHub repository link.
 
 ## The panel
 

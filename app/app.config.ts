@@ -25,6 +25,11 @@ export default defineAppConfig({
         },
       ],
     },
+    header: {
+      slots: {
+        root: 'bg-default backdrop-blur-none',
+      },
+    },
     colors: {
       primary: 'safety',
       neutral: 'depot',
