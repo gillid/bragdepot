@@ -11,19 +11,16 @@ const user = useCurrentUser();
           alt="BragDepot"
           width="364"
           height="60"
-          class="-ml-1.75 h-8 w-auto sm:-ml-3.5 sm:h-15"
+          class="-ml-1.75 h-8 w-auto max-w-none sm:-ml-3.5 sm:h-15"
         />
       </NuxtLink>
     </template>
 
     <template #right>
       <LayoutUserMenu v-if="user" :user="user" />
-      <UButton
-        v-else
-        label="Log in / Sign up"
-        color="neutral"
-        variant="outline"
-      />
+      <UButton v-else color="neutral" variant="outline">
+        <span>Log in<span class="hidden sm:inline"> / Sign up</span></span>
+      </UButton>
     </template>
   </UHeader>
 </template>

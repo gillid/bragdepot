@@ -45,7 +45,7 @@ Rules:
 
 Every page shares one frame: header, content, footer. The footer sits at the bottom of the viewport on short pages.
 
-- **Header**: the logo on the left (60px high, smaller on narrow screens), public page links after it (none yet), and on the right either the log in / sign up button or, when logged in, the account menu. The header button is secondary, so each page keeps its one amber element.
+- **Header**: the logo on the left (60px high, smaller on narrow screens), public page links after it (none yet), and on the right either the log in / sign up button (just "Log in" on narrow screens) or, when logged in, the account menu. The header button is secondary, so each page keeps its one amber element.
 - **Footer**: legal pages and the GitHub repository link.
 
 ## The panel

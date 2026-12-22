@@ -33,6 +33,7 @@ const items: DropdownMenuItem[][] = [
       trailing-icon="i-carbon-chevron-down"
       color="neutral"
       variant="outline"
+      class="max-w-22 sm:max-w-48"
     />
   </UDropdownMenu>
 </template>
