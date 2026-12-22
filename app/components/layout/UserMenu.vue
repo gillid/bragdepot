@@ -20,6 +20,7 @@ const items: DropdownMenuItem[][] = [
       icon: 'i-carbon-logout',
       onSelect: () => {
         currentUser.value = null;
+        return navigateTo('/');
       },
     },
   ],
