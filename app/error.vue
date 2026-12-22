@@ -3,10 +3,11 @@ import type { NuxtError } from '#app';
 
 const props = defineProps<{ error: NuxtError }>();
 
-const message =
-  props.error.status === 404 ? 'Page not found.' : 'Something went wrong.';
+const message = computed(() =>
+  props.error.status === 404 ? 'Page not found.' : 'Something went wrong.'
+);
 
-usePageTitle(`${props.error.status}`);
+usePageTitle(() => `${props.error.status}`);
 </script>
 
 <template>
