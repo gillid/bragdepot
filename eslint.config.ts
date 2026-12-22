@@ -11,5 +11,12 @@ export default withNuxt(
       'no-console': 'error',
     },
   },
+  {
+    files: ['app/**/*.vue'],
+    rules: {
+      'vue/component-api-style': ['error', ['script-setup']],
+      'vue/block-lang': ['error', { script: { lang: 'ts' } }],
+    },
+  },
   prettier
 );
