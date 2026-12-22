@@ -34,7 +34,11 @@ const items: DropdownMenuItem[][] = [
       trailing-icon="i-carbon-chevron-down"
       color="neutral"
       variant="outline"
-      class="max-w-22 sm:max-w-48"
+      class="group max-w-22 sm:max-w-48"
+      :ui="{
+        trailingIcon:
+          'transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none',
+      }"
     />
   </UDropdownMenu>
 </template>

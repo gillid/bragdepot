@@ -2,7 +2,7 @@ export default defineAppConfig({
   ui: {
     button: {
       slots: {
-        base: 'font-bold tracking-wide uppercase transition-none',
+        base: 'cursor-pointer font-bold tracking-wide uppercase hover:ease-switch focus-visible:ease-switch active:ease-switch',
       },
       compoundVariants: [
         {
@@ -13,18 +13,19 @@ export default defineAppConfig({
         {
           color: 'neutral',
           variant: 'outline',
-          class: 'focus-visible:outline-primary focus-visible:ring-primary',
+          class:
+            'focus-visible:outline-primary focus-visible:ring-primary active:text-default/75',
         },
         {
           variant: 'link',
           class:
-            'font-normal tracking-normal normal-case underline text-default hover:text-primary active:text-primary',
+            'font-normal tracking-normal normal-case underline text-default hover:text-primary active:text-primary/75',
         },
         {
           color: 'primary',
           variant: 'solid',
           class:
-            'disabled:bg-depot-800 disabled:text-muted disabled:opacity-100 aria-disabled:bg-depot-800 aria-disabled:text-muted aria-disabled:opacity-100',
+            'active:bg-primary/60 disabled:bg-depot-800 disabled:text-muted disabled:opacity-100 aria-disabled:bg-depot-800 aria-disabled:text-muted aria-disabled:opacity-100',
         },
         {
           color: 'primary',
@@ -43,8 +44,8 @@ export default defineAppConfig({
     dropdownMenu: {
       slots: {
         content:
-          'shadow-none data-[state=open]:animate-none data-[state=closed]:animate-none',
-        item: 'uppercase tracking-wide data-highlighted:before:ring data-highlighted:before:ring-inset data-highlighted:before:ring-primary',
+          'shadow-none motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none',
+        item: 'cursor-pointer uppercase tracking-wide before:ring before:ring-transparent before:ring-inset data-highlighted:ease-switch data-highlighted:before:ring-primary data-highlighted:before:ease-switch',
       },
       variants: {
         active: {
@@ -53,8 +54,8 @@ export default defineAppConfig({
             itemLeadingIcon: 'text-primary',
           },
           false: {
-            item: 'transition-none before:transition-none data-highlighted:before:bg-elevated',
-            itemLeadingIcon: 'text-default transition-none',
+            item: 'before:transition-[color,background-color,box-shadow] data-highlighted:before:bg-elevated',
+            itemLeadingIcon: 'text-default',
           },
         },
         size: {

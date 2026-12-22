@@ -72,6 +72,16 @@ Nuxt UI is the component base; restyle it through theme tokens rather than overr
 - **Disabled and loading**: amber means "the action", so a disabled control drops amber: asphalt fill, muted text, no border change. Loading keeps the normal state with a spinner, so the two never look alike.
 - **Decorative fillers** (`X X X X` cells flanking the tagline banner) are for hero and empty-state banners only, never in working screens.
 
+## Motion
+
+No animations: nothing moves on its own, loops (loading spinners aside) or draws attention to itself. Controls do answer the user, with micro-interactions that feel like a mechanical switch: a little resistance, then a quick snap, no bounce.
+
+- Controls do not move when pressed; only their colors, borders and fills change, over 120ms.
+- Engaging (hover, focus, press) uses `ease-switch` from `main.css`: resistance, then snap. Letting go is a plain ease-out.
+- A pressed button fades its text (or, when filled, its fill) and recovers on release. Fade colors, not `opacity`, which makes text appear to shift.
+- A menu opens and closes within 100ms, and its button's chevron flips.
+- With reduced motion requested, the menu and chevron change instantly; color transitions stay.
+
 ## Status colors
 
 Status colors are the one place we borrow from Tailwind's default palette, so Nuxt UI's semantic colors keep working. Use the 400 step on graphite and asphalt. Contrast, computed from the sRGB hex of Tailwind v4's values: green-400 is 9.9:1 on graphite and 7.3:1 on asphalt; red-400 is 6.1:1 on graphite and 4.5:1 on asphalt, which only just passes AA. Red-500 fails on asphalt (3.4:1), so do not go darker.
@@ -97,5 +107,3 @@ Icons come through Nuxt UI's Iconify support, from one collection only: IBM's Ca
 - Tagline style: uppercase, bold, one line, imperative, for example `DROP YOUR WINS. SHIP YOUR REVIEW.`
 
 ## Open details
-
-- Motion: none for now, every state change is instant. Revisit only if a real need appears.
