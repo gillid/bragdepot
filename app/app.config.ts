@@ -2,9 +2,19 @@ export default defineAppConfig({
   ui: {
     button: {
       slots: {
-        base: 'font-bold tracking-wide uppercase',
+        base: 'font-bold tracking-wide uppercase transition-none',
       },
       compoundVariants: [
+        {
+          color: 'neutral',
+          variant: 'link',
+          class: 'focus-visible:outline-primary',
+        },
+        {
+          color: 'neutral',
+          variant: 'outline',
+          class: 'focus-visible:outline-primary focus-visible:ring-primary',
+        },
         {
           variant: 'link',
           class:
@@ -32,10 +42,19 @@ export default defineAppConfig({
     },
     dropdownMenu: {
       slots: {
-        content: 'shadow-none',
+        content:
+          'shadow-none data-[state=open]:animate-none data-[state=closed]:animate-none',
         item: 'uppercase tracking-wide',
       },
       variants: {
+        active: {
+          true: { itemLeadingIcon: 'text-primary' },
+          false: {
+            item: 'transition-none before:transition-none data-highlighted:before:bg-elevated',
+            itemLeadingIcon:
+              'text-default transition-none group-data-highlighted:text-primary',
+          },
+        },
         size: {
           // Carbon's 32px grid renders sharper at 16px than at the default 20px.
           md: { itemLeadingIcon: 'my-0.5 size-4' },
