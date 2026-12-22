@@ -44,15 +44,17 @@ export default defineAppConfig({
       slots: {
         content:
           'shadow-none data-[state=open]:animate-none data-[state=closed]:animate-none',
-        item: 'uppercase tracking-wide',
+        item: 'uppercase tracking-wide data-highlighted:before:ring data-highlighted:before:ring-inset data-highlighted:before:ring-primary',
       },
       variants: {
         active: {
-          true: { itemLeadingIcon: 'text-primary' },
+          true: {
+            item: 'font-bold before:bg-transparent data-highlighted:before:bg-elevated',
+            itemLeadingIcon: 'text-primary',
+          },
           false: {
             item: 'transition-none before:transition-none data-highlighted:before:bg-elevated',
-            itemLeadingIcon:
-              'text-default transition-none group-data-highlighted:text-primary',
+            itemLeadingIcon: 'text-default transition-none',
           },
         },
         size: {
