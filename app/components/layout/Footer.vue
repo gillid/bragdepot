@@ -1,11 +1,11 @@
 <template>
-  <UFooter>
-    <template #left>
-      <UButton label="Privacy" to="/privacy" variant="link" color="neutral" />
-      <UButton label="Terms" to="/terms" variant="link" color="neutral" />
-    </template>
+  <footer>
+    <UContainer class="flex flex-wrap items-center justify-between gap-3 py-4">
+      <nav aria-label="Legal" class="flex gap-2">
+        <UButton label="Privacy" to="/privacy" variant="link" color="neutral" />
+        <UButton label="Terms" to="/terms" variant="link" color="neutral" />
+      </nav>
 
-    <template #right>
       <UButton
         label="GitHub"
         icon="i-carbon-logo-github"
@@ -14,6 +14,6 @@
         variant="link"
         color="neutral"
       />
-    </template>
-  </UFooter>
+    </UContainer>
+  </footer>
 </template>
