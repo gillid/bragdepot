@@ -11,6 +11,7 @@ Every "Non-negotiable rule" in `AGENTS.md` is a blocking review rule, together w
 - **Encryption changes need human review.** Flag any change under `server/crypto` (nonce handling, keys, AAD, algorithm) and any plaintext write of a field that is documented as encrypted.
 - **Tests.** New or changed pure logic and golden-path flows need coverage as described in `docs/testing.md`.
 - **Dependencies.** Flag version changes that violate `docs/dependencies.md`.
+- **Database changes.** Check schema and migration changes against `docs/database.md`, including its access defaults (a new function revokes public execute) and compatibility with the code still live.
 
 ## General code quality (non-blocking unless severe)
 
