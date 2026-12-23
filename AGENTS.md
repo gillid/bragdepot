@@ -23,7 +23,7 @@ pnpm test:e2e          # Playwright (starts dev server unless BASE_URL is set)
 pnpm docs:index        # print the docs index (path + description)
 ```
 
-Before reporting work as done: `pnpm lint --fix && pnpm format:write && pnpm typecheck && pnpm test`. The lefthook pre-commit hook and CI run overlapping checks; CI also runs e2e.
+Before reporting work as done: `pnpm lint --fix && pnpm format:write && pnpm typecheck && pnpm test`. The lefthook pre-commit hook and CI run overlapping checks; CI also runs e2e, against the Vercel preview.
 
 ## Documentation
 

@@ -1,0 +1,95 @@
+name: E2E (Vercel dispatch)
+
+# This file is read from the default branch; the setup action it calls comes from the tested commit.
+on:
+  repository_dispatch:
+    types:
+      - vercel.deployment.success
+      - vercel.deployment.error
+      - vercel.deployment.failed
+      - vercel.deployment.canceled
+      - vercel.deployment.ignored
+      - vercel.deployment.skipped
+
+concurrency:
+  group: e2e-dispatch-${{ github.event.client_payload.git.sha }}
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  SHA: ${{ github.event.client_payload.git.sha }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  gate:
+    if: github.event.client_payload.environment == 'preview'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+    steps:
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TYPE: ${{ github.event.action }}
+        run: |
+          report() {
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f context=e2e -f state="$1" -f description="$2" -f target_url="$RUN_URL"
+          }
+          if [ "$TYPE" != vercel.deployment.success ]; then
+            report failure 'Preview deployment did not succeed'
+          else
+            # Assigned first, so that an API error fails the step instead of looking like a fork.
+            heads=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/branches-where-head" --jq length)
+            # A fork's commit heads no branch here, and its code must not see the secret.
+            if [ "$heads" = 0 ]; then
+              report failure 'Not run: not the head of a branch in this repository'
+            else
+              report pending 'Running against the preview'
+              echo run=true >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+  test:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        # A cache saved here would land in the default branch's scope.
+        with:
+          cache: ''
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+        env:
+          BASE_URL: ${{ github.event.client_payload.url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  report:
+    needs: [gate, test]
+    if: always() && needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ needs.test.result == 'success' && 'success' || 'failure' }}
+        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f context=e2e -f state="$STATE" -f target_url="$RUN_URL"

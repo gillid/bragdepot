@@ -1,6 +1,11 @@
 name: Setup
 description: Install pnpm, Node.js and dependencies
 
+inputs:
+  cache:
+    description: Package manager whose store to cache, empty for none
+    default: pnpm
+
 runs:
   using: composite
   steps:
@@ -8,6 +13,6 @@ runs:
     - uses: actions/setup-node@v6
       with:
         node-version-file: .node-version
-        cache: pnpm
+        cache: ${{ inputs.cache }}
     - run: pnpm install --frozen-lockfile
       shell: bash

@@ -2,7 +2,7 @@
 
 BragDepot is remote, encrypted storage for your brags (work achievements). Your agent pushes entries over MCP, quickly and at any time. You pull them when you need them: as raw entries, or as a review summary, a CV or another tailored write-up. More in [docs/product.md](docs/product.md); the architecture is in [docs/system-design.md](docs/system-design.md).
 
-> Status: early development. Nothing is deployed yet.
+> Status: early development. The current build is deployed at [bragdepot.gillid.pro](https://bragdepot.gillid.pro).
 
 ## Privacy, honestly
 
