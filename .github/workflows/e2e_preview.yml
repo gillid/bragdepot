@@ -12,11 +12,14 @@ permissions:
 
 jobs:
   e2e:
+    # A skipped job satisfies a required check, so a failed deployment has to fail it instead.
     if: >-
-      github.event.deployment_status.state == 'success' &&
-      startsWith(github.event.deployment.environment, 'Preview')
+      startsWith(github.event.deployment.environment, 'Preview') &&
+      contains(fromJSON('["success", "failure", "error"]'), github.event.deployment_status.state)
     runs-on: ubuntu-latest
     steps:
+      - if: github.event.deployment_status.state != 'success'
+        run: exit 1
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.deployment.sha }}
