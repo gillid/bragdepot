@@ -30,4 +30,6 @@ Set `BASE_URL` to target an existing deployment instead of a local dev server:
 BASE_URL=https://example.vercel.app pnpm test:e2e
 ```
 
-If the target uses Vercel Deployment Protection, the suite needs a bypass secret (to be wired when previews exist).
+If the target uses Vercel Deployment Protection, also set `VERCEL_AUTOMATION_BYPASS_SECRET` (the project's Protection Bypass for Automation secret).
+
+CI runs the suite only against the Vercel preview of each pull request, so it tests the build that would ship rather than the dev server. The workflow is triggered by the deployment status Vercel reports to GitHub, which needs deployment events enabled on the Vercel project.
