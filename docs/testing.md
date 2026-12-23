@@ -14,7 +14,7 @@ description: Testing strategy, Vitest unit tests versus Playwright e2e, conventi
 - Verify behavior through public interfaces, not implementation details.
 - Expected values come from an independent source (a literal, a worked example, the spec), never recomputed the way the code does.
 - E2E locators: prefer `getByRole` / `getByLabel`; they double as an accessibility check.
-- E2E data: use a disposable database, never a shared one.
+- E2E data: tests that write use a disposable database, never a shared one. Read-only checks may use the shared preview database (see `database.md`).
 
 ## UI
 
