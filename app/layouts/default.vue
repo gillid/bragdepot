@@ -7,5 +7,6 @@
       </UContainer>
     </main>
     <LayoutFooter />
+    <LayoutCookieNotice />
   </div>
 </template>
