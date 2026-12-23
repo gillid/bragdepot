@@ -20,6 +20,8 @@ export default defineNuxtConfig({
       projectId: String(posthogCli.projectId),
     },
   },
+  // The entry chunk passes Vite's 500 kB default; 1000 leaves room to grow.
+  vite: { build: { chunkSizeWarningLimit: 1000 } },
   // Also bundles icons named in .vue files, so none are fetched at runtime.
   icon: { clientBundle: { scan: true } },
   // New storage key so a mode saved before the UI went dark-only is ignored.
