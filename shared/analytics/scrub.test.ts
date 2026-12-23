@@ -2,20 +2,45 @@ import { describe, expect, it } from 'vitest';
 import { scrubProperties } from './scrub';
 
 describe('scrubProperties', () => {
-  it('redacts every exception message and keeps the type and stack', () => {
+  it('redacts every exception message and keeps the type', () => {
     const properties = {
       $exception_message: 'shipped the secret project',
       $exception_list: [
-        { type: 'SyntaxError', value: 'bad token in "my brag"', stacktrace: 1 },
+        { type: 'SyntaxError', value: 'bad token in "my brag"' },
         { type: 'Error', value: 'cause quoting my brag' },
       ],
     };
 
     expect(scrubProperties(properties)).toEqual({
       $exception_list: [
-        { type: 'SyntaxError', value: '[redacted]', stacktrace: 1 },
+        { type: 'SyntaxError', value: '[redacted]' },
         { type: 'Error', value: '[redacted]' },
       ],
+    });
+  });
+
+  it('keeps only frames that point at code, not lines of the message', () => {
+    const server = { filename: '.output/server/chunks/a.mjs', lineno: 3 };
+    const browser = { filename: 'https://example.test/_nuxt/a.js', lineno: 1 };
+    const frames = [
+      server,
+      browser,
+      { filename: 'what I shipped' },
+      { filename: 'meeting about my brag at 10', lineno: 30 },
+    ];
+
+    expect(
+      scrubProperties({ $exception_list: [{ stacktrace: { frames } }] })
+    ).toEqual({
+      $exception_list: [
+        { value: '[redacted]', stacktrace: { frames: [server, browser] } },
+      ],
+    });
+  });
+
+  it('drops page titles', () => {
+    expect(scrubProperties({ title: 'my brag', plan: 'free' })).toEqual({
+      plan: 'free',
     });
   });
 
