@@ -7,3 +7,7 @@ const envSchema = z.object({
 export function parseEnv(source: Record<string, string | undefined>) {
   return envSchema.parse(source);
 }
+
+export function useEnv() {
+  return parseEnv(process.env);
+}

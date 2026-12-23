@@ -12,12 +12,12 @@ describe('connectionOptions', () => {
 
   it('verifies a hosted database against the Supabase CA', () => {
     const options = connectionOptions(
-      'postgresql://user:secret@aws-0-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require'
+      'postgresql://user:secret@aws-0-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require&ssl=0'
     );
 
     expect(options.ssl).toMatchObject({
       ca: expect.stringContaining('BEGIN CERTIFICATE'),
     });
-    expect(options.connectionString).not.toContain('sslmode');
+    expect(options.connectionString).not.toContain('ssl');
   });
 });
