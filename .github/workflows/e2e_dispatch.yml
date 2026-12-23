@@ -68,7 +68,8 @@ jobs:
         # A cache saved here would land in the default branch's scope.
         with:
           cache: ''
-      - run: pnpm exec playwright install --with-deps chromium
+      # No --with-deps: the runner image has Chromium's libraries, and apt downloads can take minutes.
+      - run: pnpm exec playwright install --only-shell chromium
       - run: pnpm test:e2e
         env:
           BASE_URL: ${{ github.event.client_payload.url }}
