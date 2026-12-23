@@ -31,6 +31,7 @@ server/
   db/       Drizzle schema, migrations, queries
   crypto/   encryption of brag content (see security-and-privacy.md)
   utils/    env/config, logger, small helpers
+  plugins/  server startup and shutdown hooks
 shared/     types and Zod schemas used by both app and server
 e2e/        Playwright specs
 docs/       design docs
