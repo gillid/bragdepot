@@ -3,12 +3,6 @@ import posthogCli from './posthog.json';
 const posthogToken = process.env.NUXT_PUBLIC_POSTHOG_PUBLIC_KEY ?? '';
 const posthogApiKey = process.env.POSTHOG_PERSONAL_API_KEY;
 
-if (!posthogToken && process.env.NODE_ENV !== 'production') {
-  console.warn(
-    'NUXT_PUBLIC_POSTHOG_PUBLIC_KEY variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NUXT_PUBLIC_POSTHOG_PUBLIC_KEY is configured'
-  );
-}
-
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: ['@nuxt/ui', '@nuxt/eslint', '@posthog/nuxt'],
@@ -20,13 +14,6 @@ export default defineNuxtConfig({
   posthogConfig: {
     publicKey: posthogToken,
     host: 'https://eu.i.posthog.com',
-    serverConfig: {
-      enableExceptionAutocapture: true,
-      // Ties server errors to the visitor who triggered them.
-      requestContext: true,
-      flushAt: 1,
-      flushInterval: 0,
-    },
     sourcemaps: {
       enabled: Boolean(posthogApiKey),
       personalApiKey: posthogApiKey ?? '',
