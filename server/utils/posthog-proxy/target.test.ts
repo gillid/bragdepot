@@ -20,10 +20,13 @@ describe('proxyTarget', () => {
     });
   });
 
-  it.each(['api/projects/', 'e/../api/', 'array/../config', 's/'])(
-    'refuses %s',
-    (path) => {
-      expect(proxyTarget(path, '')).toBeUndefined();
-    }
-  );
+  it.each([
+    'api/projects/',
+    'e/../api/',
+    'array/../config',
+    's/',
+    'array/phc_test/config.js',
+  ])('refuses %s', (path) => {
+    expect(proxyTarget(path, '')).toBeUndefined();
+  });
 });

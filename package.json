@@ -34,7 +34,6 @@
     "@posthog/nuxt": "^3.1.0",
     "nuxt": "^4.7.1",
     "posthog-js": "^1.467.8",
-    "posthog-node": "^6.13.4",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.48",
     "vue-router": "^5.7.6",

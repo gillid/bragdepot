@@ -20,9 +20,6 @@ importers:
       posthog-js:
         specifier: ^1.467.8
         version: 1.467.8
-      posthog-node:
-        specifier: ^6.13.4
-        version: 6.13.4(@opentelemetry/api@1.9.1)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
