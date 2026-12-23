@@ -33,6 +33,10 @@
       "lefthook",
       "esbuild",
       "@parcel/watcher"
+    ],
+    "ignoredBuiltDependencies": [
+      "core-js",
+      "vue-demi"
     ]
   },
   "dependencies": {
