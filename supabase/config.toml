@@ -1,0 +1,8 @@
+# Local database only; see docs/database.md. Schema changes are Drizzle migrations, not supabase/migrations.
+project_id = "bragdepot"
+
+[db]
+major_version = 17
+# Not the default 54322, so another local Supabase project can run alongside.
+port = 54332
+shadow_port = 54330

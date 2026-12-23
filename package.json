@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt build",
+    "vercel-build": "tsx scripts/migrate.ts && nuxt build",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "lint": "eslint --max-warnings 0",
@@ -20,6 +21,11 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "db:start": "supabase db start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset && pnpm db:migrate",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
     "docs:index": "tsx scripts/index-docs.ts"
   },
   "pnpm": {
@@ -32,7 +38,10 @@
   "dependencies": {
     "@nuxt/ui": "^4.13.3",
     "@posthog/nuxt": "^3.1.0",
+    "@vercel/functions": "^3.13.0",
+    "drizzle-orm": "^0.45.4",
     "nuxt": "^4.7.1",
+    "pg": "^8.23.1",
     "posthog-js": "^1.467.8",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.48",
@@ -45,6 +54,8 @@
     "@nuxt/eslint": "^1.17.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "glob": "^15.0.9",
@@ -54,6 +65,7 @@
     "prettier": "^3.10.3",
     "prettier-plugin-multiline-arrays": "^4.1.11",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "supabase": "^3.8.0",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2",
