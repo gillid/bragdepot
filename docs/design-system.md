@@ -68,6 +68,7 @@ Nuxt UI is the component base; restyle it through theme tokens rather than overr
 - **Inputs**: graphite fill (same as the page), a visible 1px border (at least 3:1 against the page), mono text; focus switches the border to amber.
 - **Links**: concrete, underlined; hover amber.
 - **Confirmations and errors** use the CLI voice from `tone-and-voice.md`, for example `Saved ✓` in a plain line, not a toast with an illustration.
+- **Notice**: a small asphalt box with a 1px border, fixed in the bottom right above the footer (full width on narrow screens), for information that asks nothing of the user. A close cross is its only control: no accept or decline buttons, no amber.
 - **Hazard stripe** (diagonal amber and graphite): reserved for boundaries that matter, such as destructive actions (delete account, restore that replaces all entries) and key-handling warnings. It is a thin band (a few pixels) around the element; it is never a background for body text, and never wider than the warning it marks.
 - **Disabled and loading**: amber means "the action", so a disabled control drops amber: asphalt fill, muted text, no border change. Loading keeps the normal state with a spinner, so the two never look alike.
 - **Decorative fillers** (`X X X X` cells flanking the tagline banner) are for hero and empty-state banners only, never in working screens.

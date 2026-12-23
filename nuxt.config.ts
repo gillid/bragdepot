@@ -1,7 +1,25 @@
+import posthogCli from './posthog.json';
+
+const posthogToken = process.env.NUXT_PUBLIC_POSTHOG_PUBLIC_KEY ?? '';
+const posthogApiKey = process.env.POSTHOG_PERSONAL_API_KEY;
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ['@nuxt/ui', '@nuxt/eslint'],
+  modules: ['@nuxt/ui', '@nuxt/eslint', '@posthog/nuxt'],
   css: ['~/assets/css/main.css'],
+  runtimeConfig: {
+    public: { environment: process.env.VERCEL_ENV ?? 'local' },
+  },
+  // Browser options are in app/utils/posthog-options.ts.
+  posthogConfig: {
+    publicKey: posthogToken,
+    host: 'https://eu.i.posthog.com',
+    sourcemaps: {
+      enabled: Boolean(posthogApiKey),
+      personalApiKey: posthogApiKey ?? '',
+      projectId: String(posthogCli.projectId),
+    },
+  },
   // Also bundles icons named in .vue files, so none are fetched at runtime.
   icon: { clientBundle: { scan: true } },
   // New storage key so a mode saved before the UI went dark-only is ignored.

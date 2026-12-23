@@ -1,19 +1,48 @@
 ---
-description: PostHog usage policy, whitelisted server events, opt-in via env, no session replay, feature flags
+description: PostHog analytics, error tracking and feature flags on client and server, what is scrubbed, what stays off, and how it is configured
 ---
 
 # Observability (PostHog)
 
-PostHog will be used for product analytics, feature flags and remote config.
+PostHog provides product and web analytics, error tracking and feature flags, in the browser and on the server, through `@posthog/nuxt`.
 
 ## Rules
 
-- **Opt-in via env.** Without the PostHog env vars, the integration is inert (local development and forks).
-- **Server events only, from a typed catalog.** Each event and its allowed properties are declared in code; a capture call outside the catalog does not compile. Properties are ids, counts, durations, sizes, plan names or flag values, never content.
-- **No session replay.** No autocapture, no raw prompts or completions.
-- **No content or personal data in events.** See the data-flow rules in `security-and-privacy.md`.
-- **Feature flags and payloads.** They are read server-side. Every flag must fail safe: if PostHog is unreachable, the flag resolves to its default (`false`).
+- **Opt-in via env.** Without a project token nothing is sent (local development and forks).
+- **No content or personal data leaves the app.** See the data-flow rules in `security-and-privacy.md`.
+- **Custom events are declared.** None exist yet. The first one adds a typed catalog in `shared/analytics/`, so that an undeclared event does not compile. Properties are ids, counts, durations, sizes, plan names or flag values, never content.
+- **Nothing reads the page.** Pages show decrypted content, so autocapture, session replay, heatmaps, dead clicks, surveys and web vitals attribution stay off. Turning one on needs a change to this doc and to `security-and-privacy.md`.
+- **No scripts from PostHog.** The SDK parts in use are bundled and external loading is disabled, so no remote code runs next to the key and plaintext.
+- **Flags fail safe.** A flag counts as off when PostHog is unreachable or not yet loaded, so frame it as turning something on. In a server-rendered component, read it after mount.
+
+## Scrubbing
+
+`shared/analytics/scrub.ts` runs on every event from both sides. It replaces each error message, because messages can quote the input that failed, and keeps the type and the stack frames that point at code. It drops page titles and removes query strings, hashes and UUIDs from URLs. Server stack frames include the surrounding source lines, which are public. Server errors are reported for 5xx responses and failures without a status, not for expected 4xx.
+
+Feature flag requests from the browser do not pass through it, so the proxy scrubs them.
+
+## Proxy
+
+The browser talks only to `/api/ev`, which forwards to PostHog's EU hosts. That keeps events from being lost to ad blockers and gives one place to control what leaves. It forwards only the paths the SDK uses and only the content type, user agent and client IP, never cookies or authorization. The SDK sends uncompressed, and a flag request that is not plain JSON is rejected rather than forwarded. The server SDK talks to PostHog directly.
+
+## Identity
+
+One id follows a visitor across visits, anonymous and logged in, in a first-party cookie and local storage. Logging in calls `identify()` with the user id (never email or name), which joins the earlier anonymous activity to the account; logging out resets it. The browser adds its visitor and session ids to our API calls, so server errors join the same person. Both are controlled by the client, so they are for analytics only, never authorization.
+
+Cookies are set without asking for consent. A notice with only a close button says so; closing it is remembered in a cookie, so the server knows whether to render it. This is a deliberate choice of the maintainer.
+
+## Delivery
+
+A serverless instance can be frozen once it has responded, so server code sends with the `Immediate` variant of a capture call and hands the promise to `waitUntil`, without stalling or failing the request.
+
+## Configuration
+
+Variables are listed in `.env.example`; the ingestion host (EU cloud) is set in `nuxt.config.ts`. The token is public by design and is read at build time, so changing it needs a new build. `POSTHOG_PERSONAL_API_KEY` is a secret, used only to upload source maps during a build. `posthog.json` names the project for that upload and for the `hog` CLI.
+
+## Tooling
+
+PostHog's CLI runs as `pnpm dlx hog@1.3.4`. The rules here override what its skills suggest, such as autocapture or session replay.
 
 ## Open details
 
-Identity (which distinct id, if any) and the event catalog itself.
+The first custom events and flags.
