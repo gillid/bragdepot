@@ -20,6 +20,9 @@ pnpm format            # Prettier check
 pnpm format:write      # Prettier fix
 pnpm test              # Vitest unit tests
 pnpm test:e2e          # Playwright (starts dev server unless BASE_URL is set)
+pnpm db:start          # local database (needs Docker); db:stop, db:reset
+pnpm db:generate       # generate a migration from the schema
+pnpm db:migrate        # apply migrations
 pnpm docs:index        # print the docs index (path + description)
 ```
 
@@ -27,7 +30,7 @@ Before reporting work as done: `pnpm lint --fix && pnpm format:write && pnpm typ
 
 ## Documentation
 
-Docs live in `docs/*.md`, each with a frontmatter `description` (run `pnpm docs:index` to list them). Each fact lives in exactly one doc: link to it instead of restating it. Record the goal and the "why", not a step-by-step cookbook. Update docs in the same change that alters the design, and keep descriptions current. Read `docs/dependencies.md` before bumping any dependency, `docs/tone-and-voice.md` before writing user-facing text or MCP responses, `docs/design-system.md` before building or styling UI, and `docs/observability.md` before touching analytics, error tracking or feature flags.
+Docs live in `docs/*.md`, each with a frontmatter `description` (run `pnpm docs:index` to list them). Each fact lives in exactly one doc: link to it instead of restating it. Record the goal and the "why", not a step-by-step cookbook. Update docs in the same change that alters the design, and keep descriptions current. Read `docs/dependencies.md` before bumping any dependency, `docs/tone-and-voice.md` before writing user-facing text or MCP responses, `docs/design-system.md` before building or styling UI, `docs/database.md` before touching the database, and `docs/observability.md` before touching analytics, error tracking or feature flags.
 
 ## Working with the maintainer
 

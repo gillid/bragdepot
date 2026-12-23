@@ -15,3 +15,11 @@ Match the major in `.node-version`, not the latest release.
 ## pnpm build scripts
 
 Only packages listed in `pnpm.onlyBuiltDependencies` in `package.json` may run install scripts. Add to that list deliberately.
+
+## `@vercel/functions` stays on `^3`
+
+Nitro's storage layer (`unstorage`) declares a peer range that excludes 4.
+
+## Supabase CLI is a dev dependency
+
+So everyone runs the same major: v3 changed which database commands target by default.

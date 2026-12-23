@@ -50,4 +50,4 @@ Drizzle connects to Postgres with a privileged role, so Supabase row-level polic
 
 - Authentication resolves to one `userId` (from the Supabase session or an MCP token).
 - Services receive that `userId` and scope every query by it. Request input never supplies it.
-- Enabling RLS as defense in depth is an option to revisit; it does not replace the rule above.
+- RLS is enabled on tables as defense in depth (see `database.md`); it does not replace the rule above.
