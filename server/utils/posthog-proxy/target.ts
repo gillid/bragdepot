@@ -15,12 +15,6 @@ export function proxyTarget(
 ): ProxyTarget | undefined {
   if (!ALLOWED_PATH.test(path)) return undefined;
 
-  const isFlags = path === 'flags/';
-  const query = new URLSearchParams(search);
-  // The scrubbed flags body is sent on as plain JSON.
-  if (isFlags) query.delete('compression');
-
   const origin = path.startsWith('array/') ? ASSETS_ORIGIN : API_ORIGIN;
-  const suffix = query.size ? `?${query}` : '';
-  return { url: `${origin}/${path}${suffix}`, isFlags };
+  return { url: `${origin}/${path}${search}`, isFlags: path === 'flags/' };
 }

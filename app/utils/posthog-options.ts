@@ -1,7 +1,10 @@
 import type { BeforeSendFn, PostHogConfig } from 'posthog-js';
 import { scrubProperties } from '#shared/analytics/scrub';
 
-export function clientOptions(environment: string): Partial<PostHogConfig> {
+export function clientOptions(
+  environment: string,
+  hostname: string
+): Partial<PostHogConfig> {
   const scrub: BeforeSendFn = (event) =>
     event && {
       ...event,
@@ -13,11 +16,13 @@ export function clientOptions(environment: string): Partial<PostHogConfig> {
   return {
     defaults: '2026-08-30',
     before_send: scrub,
-    // Keeps one id across visits, anonymous and logged in, and lets the server read it.
+    // Keeps one id across visits, anonymous and logged in.
     persistence: 'localStorage+cookie',
+    // Keeps flag requests plain JSON, which the proxy scrubs.
+    disable_compression: true,
     cross_subdomain_cookie: false,
     // Adds the visitor and session ids to our own API calls.
-    tracing_headers: [window.location.hostname],
+    tracing_headers: [hostname],
     person_profiles: 'identified_only',
     capture_pageview: 'history_change',
     capture_pageleave: true,

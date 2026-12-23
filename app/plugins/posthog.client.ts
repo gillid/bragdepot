@@ -5,8 +5,7 @@ import 'posthog-js/dist/web-vitals';
 import posthog from 'posthog-js';
 import { clientOptions } from '~/utils/posthog-options';
 
-// Initialized ahead of the module's plugin, which then leaves it alone: only
-// this way does scrubbing cover the events sent during init.
+// Runs before the module's plugin, so scrubbing covers events sent during init.
 export default defineNuxtPlugin({
   name: 'posthog-scrubbed',
   enforce: 'pre',
@@ -15,7 +14,7 @@ export default defineNuxtPlugin({
     if (!config.posthog.publicKey) return;
 
     posthog.init(config.posthog.publicKey, {
-      ...clientOptions(config.environment),
+      ...clientOptions(config.environment, window.location.hostname),
       // Same origin, see server/api/ev.
       api_host: '/api/ev',
       ui_host: 'https://eu.posthog.com',
@@ -28,7 +27,9 @@ export default defineNuxtPlugin({
     watch(
       () => user.value?.id,
       (id, previousId) => {
-        if (previousId) posthog.reset();
+        // The identity outlives a reload, so a logout may only show as no user.
+        const stale = posthog.get_property('$user_state') === 'identified';
+        if (previousId || (!id && stale)) posthog.reset();
         if (id) posthog.identify(id);
       },
       { immediate: true }

@@ -13,8 +13,8 @@ describe('proxyTarget', () => {
     });
   });
 
-  it('drops the compression hint of a flags request, whose body is rewritten', () => {
-    expect(proxyTarget('flags/', '?v=2&compression=base64')).toEqual({
+  it('marks a flags request, whose body gets scrubbed', () => {
+    expect(proxyTarget('flags/', '?v=2')).toEqual({
       url: 'https://eu.i.posthog.com/flags/?v=2',
       isFlags: true,
     });

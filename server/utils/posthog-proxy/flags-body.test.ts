@@ -2,35 +2,27 @@ import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { scrubFlagsBody } from './flags-body';
 
+const json = JSON.stringify({
+  token: 'phc_test',
+  person_properties: {
+    $initial_current_url: 'https://example.test/entries?project=secret',
+  },
+});
+
 describe('scrubFlagsBody', () => {
-  const json = JSON.stringify({
-    token: 'phc_test',
-    person_properties: {
-      $initial_current_url: 'https://example.test/entries?project=secret',
-    },
+  it('strips URL queries from person properties', () => {
+    expect(JSON.parse(scrubFlagsBody(json))).toEqual({
+      token: 'phc_test',
+      person_properties: {
+        $initial_current_url: 'https://example.test/entries',
+      },
+    });
   });
-  const scrubbed = {
-    token: 'phc_test',
-    person_properties: {
-      $initial_current_url: 'https://example.test/entries',
-    },
-  };
 
   it.each([
-    ['plain JSON', Buffer.from(json)],
-    ['gzip', gzipSync(json)],
-    ['base64', Buffer.from(Buffer.from(json).toString('base64'))],
-    [
-      'form data',
-      Buffer.from(
-        `data=${encodeURIComponent(Buffer.from(json).toString('base64'))}`
-      ),
-    ],
-  ])('strips URL queries from a %s body', (_, body) => {
-    expect(JSON.parse(scrubFlagsBody(body))).toEqual(scrubbed);
-  });
-
-  it('throws on a body it cannot read', () => {
-    expect(() => scrubFlagsBody(Buffer.from('not a flags body'))).toThrow();
+    ['gzipped', gzipSync(json).toString()],
+    ['base64', Buffer.from(json).toString('base64')],
+  ])('refuses a %s body instead of decoding it', (_, body) => {
+    expect(() => scrubFlagsBody(body)).toThrow();
   });
 });
