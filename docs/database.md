@@ -26,7 +26,7 @@ With Docker running: `pnpm db:start`, then `pnpm db:migrate`. Copy `DATABASE_URL
 
 ## Migrations
 
-Drizzle owns the schema: there are no `supabase/migrations`, and schema changes are never made by hand on a hosted database. Generate with `pnpm db:generate`. Vercel builds apply pending migrations before building (`vercel-build`), so code and schema ship together. The build runs before the new deployment serves traffic, so a migration must stay compatible with the code that is still live.
+Drizzle owns the schema: there are no `supabase/migrations`, and schema changes are never made by hand on a hosted database. Generate with `pnpm db:generate`. Vercel builds apply pending migrations after a successful `nuxt build` (`vercel-build`), so code and schema ship together and a build error leaves the schema alone. That is still before the new deployment serves traffic, so a migration must stay compatible with the code that is still live.
 
 ## Access defaults
 
