@@ -1,6 +1,6 @@
 name: E2E (Vercel dispatch)
 
-# Runs from the default branch, so a pull request cannot change these steps.
+# This file is read from the default branch; the setup action it calls comes from the tested commit.
 on:
   repository_dispatch:
     types:
@@ -8,6 +8,8 @@ on:
       - vercel.deployment.error
       - vercel.deployment.failed
       - vercel.deployment.canceled
+      - vercel.deployment.ignored
+      - vercel.deployment.skipped
 
 concurrency:
   group: e2e-dispatch-${{ github.event.client_payload.git.sha }}
@@ -33,19 +35,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TYPE: ${{ github.event.action }}
-          REF: ${{ github.event.client_payload.git.ref }}
         run: |
           report() {
             gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f context=e2e -f state="$1" -f description="$2" -f target_url="$RUN_URL"
           }
           if [ "$TYPE" != vercel.deployment.success ]; then
             report failure 'Preview deployment did not succeed'
-          # A fork's commit is not the head of a branch here, and its code must not see the secret.
-          elif [ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$REF" --jq .object.sha)" != "$SHA" ]; then
-            report failure 'Not run: not the head of a branch in this repository'
           else
-            report pending 'Running against the preview'
-            echo run=true >> "$GITHUB_OUTPUT"
+            # Assigned first, so that an API error fails the step instead of looking like a fork.
+            heads=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/branches-where-head" --jq length)
+            # A fork's commit heads no branch here, and its code must not see the secret.
+            if [ "$heads" = 0 ]; then
+              report failure 'Not run: not the head of a branch in this repository'
+            else
+              report pending 'Running against the preview'
+              echo run=true >> "$GITHUB_OUTPUT"
+            fi
           fi
 
   test:
@@ -60,6 +65,9 @@ jobs:
           ref: ${{ env.SHA }}
           persist-credentials: false
       - uses: ./.github/actions/setup
+        # A cache saved here would land in the default branch's scope.
+        with:
+          cache: ''
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
         env:
