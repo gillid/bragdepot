@@ -8,12 +8,18 @@ export default async function globalSetup(config: FullConfig) {
   if (!baseURL || !secret) return;
 
   const context = await request.newContext({ baseURL });
-  const response = await context.get('/', {
-    headers: {
-      'x-vercel-protection-bypass': secret,
-      'x-vercel-set-bypass-cookie': 'true',
-    },
-  });
+  let response;
+  try {
+    response = await context.get('/', {
+      headers: {
+        'x-vercel-protection-bypass': secret,
+        'x-vercel-set-bypass-cookie': 'true',
+      },
+    });
+  } catch {
+    // Playwright's error lists the request headers, and CI uploads the report from a public repository.
+    throw new Error(`Protection bypass request to ${baseURL} failed`);
+  }
   if (!response.ok()) {
     throw new Error(`Protection bypass failed: ${response.status()}`);
   }
