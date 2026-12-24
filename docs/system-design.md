@@ -54,7 +54,7 @@ The whole flow runs in Nitro (`server/api/auth/`), and no Supabase client runs i
 Two limits are accepted for now:
 
 - While Supabase Auth is unreachable, a visitor whose access token has expired waits about 25 seconds, the library's own retry window, and then appears logged out. Cutting it short would take hand-built handling around the library.
-- Auth calls come from the server, so its per-IP rate limits are shared by all users, and a refresh refused for that reason ends the session. Supabase can be given the visitor's IP, which needs a secret key; not set up.
+- Auth calls come from the server, so its per-IP rate limits are shared by all users, and a refresh refused for that reason ends the session. Anyone can use a limit up on purpose with forged cookies and so sign others out. Supabase can be given the visitor's IP, which needs a secret key; not set up.
 
 ## Authorization
 
