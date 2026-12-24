@@ -1,17 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const paths = [
-  '/',
-  '/auth',
-  '/privacy',
-  '/terms',
+const paths = ['/', '/auth', '/privacy', '/terms', '/no-such-page'];
+
+const protectedPaths = [
   '/dashboard',
   '/access-token',
   '/encryption-key',
   '/backup',
   '/usage',
-  '/no-such-page',
 ];
 
 for (const path of paths) {
@@ -26,6 +23,26 @@ for (const path of paths) {
     expect(violations).toEqual([]);
   });
 }
+
+for (const path of protectedPaths) {
+  test(`${path} sends a logged-out visitor to log in`, async ({ page }) => {
+    await page.goto(path);
+
+    await expect(page).toHaveURL(/\/auth$/);
+  });
+}
+
+test('the GitHub button starts the sign-in', async ({ page, request }) => {
+  await page.goto('/auth');
+  const button = page.getByRole('link', { name: 'Continue with GitHub' });
+  await expect(button).toHaveAttribute('href', '/api/auth/github');
+
+  const response = await request.get('/api/auth/github', { maxRedirects: 0 });
+
+  expect(response.headers().location).toContain(
+    '/auth/v1/authorize?provider=github'
+  );
+});
 
 test('the header button leads to log in', async ({ page }) => {
   await page.goto('/');
