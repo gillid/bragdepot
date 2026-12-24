@@ -48,8 +48,13 @@ export async function startGithubSignIn(event: H3Event, callbackUrl: string) {
 }
 
 // Declining on GitHub is a choice; any other error means sign-in is broken.
-export function reportRefusedSignIn(event: H3Event, reason: string) {
-  if (reason !== 'access_denied') {
+export function reportRefusedSignIn(
+  event: H3Event,
+  reason: string,
+  code?: string
+) {
+  // Supabase's own refusals also say access_denied, but carry a code.
+  if (reason !== 'access_denied' || code) {
     reportError(event, new Error('GitHub sign-in was refused'));
   }
 }

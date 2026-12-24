@@ -99,10 +99,11 @@ describe('completeSignIn', () => {
 
 describe('reportRefusedSignIn', () => {
   it.each([
-    ['access_denied', 0],
-    ['server_error', 1],
-  ])('%s is reported %i times', async (reason, times) => {
-    await call('', async (event) => reportRefusedSignIn(event, reason));
+    ['access_denied', undefined, 0],
+    ['access_denied', 'signup_disabled', 1],
+    ['server_error', undefined, 1],
+  ])('%s with code %s is reported %i times', async (reason, code, times) => {
+    await call('', async (event) => reportRefusedSignIn(event, reason, code));
 
     expect(reportError).toHaveBeenCalledTimes(times);
   });
