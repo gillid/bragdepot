@@ -12,7 +12,8 @@ port = 54331
 
 [auth]
 site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000/**"]
+# The dev server moves to another port when 3000 is taken.
+additional_redirect_urls = ["http://localhost:*/**", "http://127.0.0.1:*/**"]
 
 # GitHub is the only way in.
 [auth.email]

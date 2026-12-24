@@ -18,7 +18,7 @@ Both hosted projects are in Frankfurt, the same region the Vercel functions run 
 
 ## Local setup
 
-With Docker running: `pnpm db:start`, which runs Postgres and Supabase Auth, then `pnpm db:migrate`. Copy `.env.example` to `.env` and fill in the values it describes. Signing in locally needs your own GitHub OAuth app, with `http://127.0.0.1:54331/auth/v1/callback` as its callback URL. `pnpm db:reset` starts over from an empty database. The port differs from the Supabase default so that another project's local stack can run at the same time.
+Signing in locally needs your own GitHub OAuth app, with `http://127.0.0.1:54331/auth/v1/callback` as its callback URL. Copy `.env.example` to `.env` and put the app's client id and secret there first: the local stack reads them only when it starts, so restart it after changing them. Then, with Docker running, `pnpm db:start` runs Postgres and Supabase Auth, and `pnpm db:migrate` applies the migrations. `pnpm db:reset` starts over from an empty database. The port differs from the Supabase default so that another project's local stack can run at the same time.
 
 ## Connection
 
