@@ -43,7 +43,7 @@ async function call<T>(cookie: string, run: (event: H3Event) => Promise<T>) {
   return { result, cookies: response.headers.getSetCookie() };
 }
 
-// Fake timers skip the deadline and the library's retry pauses.
+// Fake timers skip the library's retry pauses.
 async function skippingWaits<T>(work: Promise<T>) {
   await vi.advanceTimersByTimeAsync(60_000);
 
@@ -88,9 +88,15 @@ describe('completeSignIn', () => {
     );
   });
 
-  it('reports a code that cannot be exchanged', async () => {
+  it.each([
+    [400, 0],
+    [404, 0],
+    [401, 1],
+    [429, 1],
+    [500, 1],
+  ])('reports a %i from the exchange %i times', async (status, times) => {
     vi.stubGlobal('fetch', () =>
-      Promise.resolve(Response.json({ msg: 'nope' }, { status: 400 }))
+      Promise.resolve(Response.json({ msg: 'nope' }, { status }))
     );
 
     const { result } = await call(verifier, (event) =>
@@ -98,7 +104,7 @@ describe('completeSignIn', () => {
     );
 
     expect(result).toBe(false);
-    expect(reportError).toHaveBeenCalledOnce();
+    expect(reportError).toHaveBeenCalledTimes(times);
   });
 });
 

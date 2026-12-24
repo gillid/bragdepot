@@ -1,5 +1,4 @@
-// supabase-js can reject in the background, for example on a forged session cookie.
-// Nitro traps this on a plain Node server, but not in its Vercel preset.
+// A forged cookie makes supabase-js reject in the background, which Nitro's Vercel preset does not trap.
 export default defineNitroPlugin((nitroApp) => {
   process.on('unhandledRejection', (error) => {
     nitroApp.captureError(

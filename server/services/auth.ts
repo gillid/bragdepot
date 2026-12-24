@@ -1,18 +1,23 @@
-import { isAuthRetryableFetchError } from '@supabase/supabase-js';
+import type { AuthError } from '@supabase/supabase-js';
 import type { H3Event } from 'h3';
 import { createAuthClient } from '../auth/client';
 import { toCurrentUser } from '../auth/current-user';
 import { reportError } from '../utils/report-error';
 
-// An expired or revoked session is ordinary; an unreachable Auth server is not.
-function reportOutage(event: H3Event, error: unknown) {
-  if (isAuthRetryableFetchError(error)) reportError(event, error);
+// Other 4xx answers are ordinary ends of a session or sign-in; a rejected key or rate limit is not.
+function reportBreakage(event: H3Event, error: AuthError | null) {
+  if (!error) return;
+
+  const status = error.status ?? 0;
+  if (status === 0 || status === 401 || status === 429 || status >= 500) {
+    reportError(event, error);
+  }
 }
 
 export async function getCurrentUser(event: H3Event) {
   try {
     const { data, error } = await createAuthClient(event).auth.getClaims();
-    reportOutage(event, error);
+    reportBreakage(event, error);
 
     return toCurrentUser(data?.claims);
   } catch (error) {
@@ -48,7 +53,7 @@ export function reportRefusedSignIn(
 export async function completeSignIn(event: H3Event, code: string) {
   const { error } =
     await createAuthClient(event).auth.exchangeCodeForSession(code);
-  if (error) reportError(event, error);
+  reportBreakage(event, error);
 
   return !error;
 }
@@ -58,5 +63,5 @@ export async function signOut(event: H3Event) {
   const { error } = await createAuthClient(event).auth.signOut({
     scope: 'local',
   });
-  reportOutage(event, error);
+  reportBreakage(event, error);
 }
