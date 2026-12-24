@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { parseCookies, setCookie, setResponseHeaders, type H3Event } from 'h3';
 import { useAuthEnv } from '../utils/env';
 import { authFetch } from './fetch';
+import { withoutUnusableSessions } from './session-cookie';
 
 declare module 'h3' {
   interface H3EventContext {
@@ -18,7 +19,9 @@ export function useAuthClient(event: H3Event) {
 
 function createAuthClient(event: H3Event) {
   const env = useAuthEnv();
-  const jar = new Map(Object.entries(parseCookies(event)));
+  const jar = withoutUnusableSessions(
+    new Map(Object.entries(parseCookies(event)))
+  );
 
   return createServerClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
     // Only the server reads the session, so page scripts never need the tokens.
