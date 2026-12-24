@@ -29,6 +29,7 @@ server/
   services/ business logic; every function takes the authenticated user explicitly
   ai/       LLM calls and prompts (see entry-processing.md)
   db/       Drizzle schema, migrations, queries
+  auth/     Supabase Auth client and session reading
   crypto/   encryption of brag content (see security-and-privacy.md)
   utils/    env/config, logger, small helpers
   plugins/  server startup and shutdown hooks
@@ -41,8 +42,14 @@ scripts/    repo tooling
 ## Layer rules
 
 - `api/` and `mcp/` do transport only: authenticate, validate with Zod, call a service, shape the response. No business logic, no direct database access.
-- `services/` hold the rules and are the only callers of `db/`, `crypto/` and `ai/`.
-- Imports flow downward: transport, then services, then db, crypto and ai.
+- `services/` hold the rules and are the only callers of `db/`, `auth/`, `crypto/` and `ai/`.
+- Imports flow downward: transport, then services, then db, auth, crypto and ai.
+
+## Web login
+
+GitHub is the only way to sign in, and the first sign-in creates the account. Email and password would bring an email sender, confirmation and reset flows and passwords to protect, which is not worth it for an audience of developers. Other providers can be added later.
+
+The whole flow runs in Nitro (`server/api/auth/`), and no Supabase client runs in the browser. The session therefore lives in `HttpOnly` cookies, out of reach of page scripts, which matters in an app that handles encryption keys there. Server middleware verifies the session on each request, and responses to signed-in users are not cacheable.
 
 ## Authorization
 
