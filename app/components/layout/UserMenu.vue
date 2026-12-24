@@ -5,9 +5,15 @@ import type { CurrentUser } from '#shared/types/auth';
 defineProps<{ user: CurrentUser }>();
 
 const currentUser = useCurrentUser();
+const toast = useToast();
 
 async function logOut() {
-  await $fetch('/api/auth/logout', { method: 'POST' });
+  try {
+    await $fetch('/api/auth/logout', { method: 'POST' });
+  } catch {
+    toast.add({ title: 'Log out failed. Try again.', color: 'error' });
+    return;
+  }
   currentUser.value = null;
   await navigateTo('/');
 }
