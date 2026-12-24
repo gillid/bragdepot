@@ -1,4 +1,4 @@
-# Local database only; see docs/database.md. Schema changes are Drizzle migrations, not supabase/migrations.
+# Local stack only; see docs/database.md. Schema changes are Drizzle migrations, not supabase/migrations.
 project_id = "bragdepot"
 
 [db]
@@ -6,3 +6,19 @@ major_version = 17
 # Not the default 54322, so another local Supabase project can run alongside.
 port = 54332
 shadow_port = 54330
+
+[api]
+port = 54331
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/**"]
+
+# GitHub is the only way in.
+[auth.email]
+enabled = false
+
+[auth.external.github]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET)"
