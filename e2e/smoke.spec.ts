@@ -1,7 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const paths = ['/', '/auth', '/privacy', '/terms', '/no-such-page'];
+const paths = [
+  '/',
+  '/auth',
+  '/auth?error=sign-in',
+  '/privacy',
+  '/terms',
+  '/no-such-page',
+];
 
 const protectedPaths = [
   '/dashboard',
@@ -42,6 +49,13 @@ test('the GitHub button starts the sign-in', async ({ page, request }) => {
   expect(response.headers().location).toContain(
     '/auth/v1/authorize?provider=github'
   );
+});
+
+test('a cancelled sign-in comes back with an explanation', async ({ page }) => {
+  await page.goto('/api/auth/callback?error=access_denied');
+
+  await expect(page).toHaveURL(/\/auth\?error=sign-in$/);
+  await expect(page.getByRole('alert')).toContainText('did not finish');
 });
 
 test('the header button leads to log in', async ({ page }) => {
