@@ -154,6 +154,35 @@ describe('getCurrentUser', () => {
 });
 
 describe('signOut', () => {
+  it('leaves no cookie behind after refreshing an expired session', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(
+        Response.json({
+          access_token: 'access',
+          refresh_token: 'refresh',
+          token_type: 'bearer',
+          expires_in: 3600,
+          user,
+        })
+      )
+    );
+    // In two chunks, while the refreshed session fits in one cookie.
+    const half = Math.ceil(expiredSession.length / 2);
+    const chunks = `sb-auth-auth-token.0=${expiredSession.slice(0, half)}; sb-auth-auth-token.1=${expiredSession.slice(half)}`;
+
+    const { cookies } = await call(chunks, signOut);
+
+    // The browser keeps the last Set-Cookie of each name.
+    const kept = new Map(
+      cookies.map((cookie) => {
+        const [name = '', value = ''] = cookie.split(';')[0]?.split('=') ?? [];
+
+        return [name, value];
+      })
+    );
+    expect([...kept.values()].filter(Boolean)).toEqual([]);
+  });
+
   it('clears the session even when Auth is down', async () => {
     vi.useFakeTimers();
     vi.stubGlobal('fetch', authIsDown);
