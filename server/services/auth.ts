@@ -47,6 +47,13 @@ export async function startGithubSignIn(event: H3Event, callbackUrl: string) {
   return data.url;
 }
 
+// Declining on GitHub is a choice; any other error means sign-in is broken.
+export function reportRefusedSignIn(event: H3Event, reason: string) {
+  if (reason !== 'access_denied') {
+    reportError(event, new Error('GitHub sign-in was refused'));
+  }
+}
+
 export async function completeSignIn(event: H3Event, code: string) {
   const { error } =
     await useAuthClient(event).auth.exchangeCodeForSession(code);

@@ -1,7 +1,12 @@
 import { createApp, eventHandler, toWebHandler, type H3Event } from 'h3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reportError } from '../utils/report-error';
-import { completeSignIn, getCurrentUser, signOut } from './auth';
+import {
+  completeSignIn,
+  getCurrentUser,
+  reportRefusedSignIn,
+  signOut,
+} from './auth';
 
 vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
 
@@ -89,6 +94,17 @@ describe('completeSignIn', () => {
     expect(session).toMatchObject({ refresh_token: 'refresh' });
     expect(session).not.toHaveProperty('provider_token');
     expect(session).not.toHaveProperty('provider_refresh_token');
+  });
+});
+
+describe('reportRefusedSignIn', () => {
+  it.each([
+    ['access_denied', 0],
+    ['server_error', 1],
+  ])('%s is reported %i times', async (reason, times) => {
+    await call('', async (event) => reportRefusedSignIn(event, reason));
+
+    expect(reportError).toHaveBeenCalledTimes(times);
   });
 });
 
