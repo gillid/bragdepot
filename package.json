@@ -37,7 +37,10 @@
     "ignoredBuiltDependencies": [
       "core-js",
       "vue-demi"
-    ]
+    ],
+    "patchedDependencies": {
+      "@supabase/auth-js@2.121.0": "patches/@supabase__auth-js@2.121.0.patch"
+    }
   },
   "dependencies": {
     "@nuxt/ui": "^4.13.3",

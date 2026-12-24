@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@supabase/auth-js@2.121.0':
+    hash: 31b1e62fcac95fe53eea2b00ea14a1040b8b0f3df21324914e7445f3f70cd02f
+    path: patches/@supabase__auth-js@2.121.0.patch
+
 importers:
 
   .:
@@ -7785,7 +7790,7 @@ snapshots:
       estraverse: 5.3.0
       picomatch: 4.0.7
 
-  '@supabase/auth-js@2.121.0':
+  '@supabase/auth-js@2.121.0(patch_hash=31b1e62fcac95fe53eea2b00ea14a1040b8b0f3df21324914e7445f3f70cd02f)':
     dependencies:
       tslib: 2.8.1
 
@@ -7840,7 +7845,7 @@ snapshots:
 
   '@supabase/supabase-js@2.121.0(@opentelemetry/api@1.9.1)':
     dependencies:
-      '@supabase/auth-js': 2.121.0
+      '@supabase/auth-js': 2.121.0(patch_hash=31b1e62fcac95fe53eea2b00ea14a1040b8b0f3df21324914e7445f3f70cd02f)
       '@supabase/functions-js': 2.121.0
       '@supabase/postgrest-js': 2.121.0
       '@supabase/realtime-js': 2.121.0

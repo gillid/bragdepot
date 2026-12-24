@@ -23,3 +23,7 @@ Nitro's storage layer (`unstorage`) declares a peer range that excludes 4.
 ## Supabase CLI is a dev dependency
 
 So everyone runs the same major: v3 changed which database commands target by default.
+
+## `@supabase/auth-js` is patched
+
+`onAuthStateChange`, which `@supabase/ssr` calls for every client, starts a task with no error handling. A forged session cookie makes it reject, and Vercel ends the function instance on an unhandled rejection. `patches/` adds the handling. The patch is tied to the exact version, so upgrading `@supabase/supabase-js` makes pnpm stop on it: check whether the new release handles the error, and drop or redo the patch. The forged-cookie test in `server/services/auth.test.ts` fails without a fix.

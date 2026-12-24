@@ -143,6 +143,24 @@ describe('getCurrentUser', () => {
     expect(reportError).toHaveBeenCalled();
   });
 
+  // Fails as an unhandled rejection if the auth-js patch is lost.
+  it('survives a forged session cookie', async () => {
+    const forged = toCookie({
+      access_token: '',
+      refresh_token: '',
+      expires_at: 1,
+    });
+
+    const { result } = await call(
+      `sb-auth-auth-token=${forged}`,
+      getCurrentUser
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(result).toBeUndefined();
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
   it('keeps pages up when auth is not configured', async () => {
     vi.stubEnv('SUPABASE_URL', '');
 
