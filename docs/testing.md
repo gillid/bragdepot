@@ -18,6 +18,7 @@ description: Testing strategy, Vitest unit tests versus Playwright e2e, conventi
 
 ## UI
 
+- **Sign-in:** e2e stops where the browser leaves for GitHub, which cannot be automated reliably. Check a full sign-in by hand when the flow changes. Without a signed-in test session, the account pages, the account menu and log out have neither e2e coverage nor an axe scan; add one before those pages get real content.
 - **Accessibility:** scan each main page with axe (`@axe-core/playwright`) inside the e2e specs. `design-system.md` promises AA contrast, visible focus and status that never relies on color alone; the scan is what keeps those promises. Add the dependency with the first real page.
 - **Assert state through roles and attributes** (disabled, busy, invalid), never through classes or colors, so tests survive restyling.
 - **No visual snapshot tests for now.** Fonts and rendering differ between local machines and CI, so screenshot diffs would be flaky. Revisit once the UI has settled.

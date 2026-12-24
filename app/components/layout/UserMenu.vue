@@ -1,10 +1,22 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui';
-import type { CurrentUser } from '~/composables/useCurrentUser';
+import type { CurrentUser } from '#shared/types/auth';
 
 defineProps<{ user: CurrentUser }>();
 
 const currentUser = useCurrentUser();
+const toast = useToast();
+
+async function logOut() {
+  try {
+    await $fetch('/api/auth/logout', { method: 'POST' });
+  } catch {
+    toast.add({ title: 'Log out failed. Try again.', color: 'error' });
+    return;
+  }
+  currentUser.value = null;
+  await navigateTo('/');
+}
 
 const items: DropdownMenuItem[][] = [
   [
@@ -18,10 +30,7 @@ const items: DropdownMenuItem[][] = [
     {
       label: 'Log out',
       icon: 'i-carbon-logout',
-      onSelect: () => {
-        currentUser.value = null;
-        return navigateTo('/');
-      },
+      onSelect: logOut,
     },
   ],
 ];

@@ -1,0 +1,50 @@
+import { createApp, eventHandler, toWebHandler } from 'h3';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import middleware from '../middleware/auth';
+import { getCurrentUser } from '../services/auth';
+
+vi.mock('../services/auth', () => ({ getCurrentUser: vi.fn() }));
+
+const user = { id: '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11', name: 'octocat' };
+
+async function request(path: string) {
+  const app = createApp()
+    .use(middleware)
+    .use(eventHandler((event) => event.context.user?.name ?? 'anonymous'));
+  const response = await toWebHandler(app)(
+    new Request(`http://localhost${path}`)
+  );
+
+  return {
+    body: await response.text(),
+    cache: response.headers.get('cache-control'),
+  };
+}
+
+afterEach(() => {
+  vi.resetAllMocks();
+});
+
+describe('auth middleware', () => {
+  it('identifies the user and forbids caching the response', async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(user);
+
+    expect(await request('/dashboard')).toEqual({
+      body: 'octocat',
+      cache: 'private, no-store',
+    });
+  });
+
+  it('leaves an anonymous response cacheable', async () => {
+    expect(await request('/')).toEqual({ body: 'anonymous', cache: null });
+  });
+
+  it.each(['/api/auth/logout', '/api/ev/e/', '/api/health'])(
+    'does not look up the caller of %s',
+    async (path) => {
+      await request(path);
+
+      expect(getCurrentUser).not.toHaveBeenCalled();
+    }
+  );
+});

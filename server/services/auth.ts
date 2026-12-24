@@ -1,0 +1,67 @@
+import type { AuthError } from '@supabase/supabase-js';
+import type { H3Event } from 'h3';
+import { createAuthClient } from '../auth/client';
+import { toCurrentUser } from '../auth/current-user';
+import { reportError } from '../utils/report-error';
+
+// Other 4xx answers are ordinary ends of a session or sign-in; a rejected key or rate limit is not.
+function reportBreakage(event: H3Event, error: AuthError | null) {
+  if (!error) return;
+
+  const status = error.status ?? 0;
+  if (status === 0 || status === 401 || status === 429 || status >= 500) {
+    reportError(event, error);
+  }
+}
+
+export async function getCurrentUser(event: H3Event) {
+  try {
+    const { data, error } = await createAuthClient(event).auth.getClaims();
+    reportBreakage(event, error);
+
+    return toCurrentUser(data?.claims);
+  } catch (error) {
+    // Broken auth must not take the public pages with it.
+    reportError(event, error);
+
+    return undefined;
+  }
+}
+
+export async function startGithubSignIn(event: H3Event, callbackUrl: string) {
+  const { data, error } = await createAuthClient(event).auth.signInWithOAuth({
+    provider: 'github',
+    options: { redirectTo: callbackUrl },
+  });
+  if (error) throw error;
+
+  return data.url;
+}
+
+// Declining on GitHub is a choice; any other error means sign-in is broken.
+export function reportRefusedSignIn(
+  event: H3Event,
+  reason: string,
+  code?: string
+) {
+  // Supabase's own refusals also say access_denied, but carry a code.
+  if (reason !== 'access_denied' || code) {
+    reportError(event, new Error('GitHub sign-in was refused'));
+  }
+}
+
+export async function completeSignIn(event: H3Event, code: string) {
+  const { error } =
+    await createAuthClient(event).auth.exchangeCodeForSession(code);
+  reportBreakage(event, error);
+
+  return !error;
+}
+
+export async function signOut(event: H3Event) {
+  // Local scope: other devices stay signed in. The cookies go even if Auth is down.
+  const { error } = await createAuthClient(event).auth.signOut({
+    scope: 'local',
+  });
+  reportBreakage(event, error);
+}

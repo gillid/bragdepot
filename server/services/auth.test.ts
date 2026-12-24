@@ -1,0 +1,216 @@
+import { createApp, eventHandler, toWebHandler, type H3Event } from 'h3';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { reportError } from '../utils/report-error';
+import {
+  completeSignIn,
+  getCurrentUser,
+  reportRefusedSignIn,
+  signOut,
+} from './auth';
+
+vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
+
+const user = { id: '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11' };
+
+function toCookie(value: unknown) {
+  return 'base64-' + Buffer.from(JSON.stringify(value)).toString('base64url');
+}
+
+const expiredSession = toCookie({
+  access_token: 'eyJhbGciOiJFUzI1NiJ9.eyJleHAiOjF9.x',
+  refresh_token: 'refresh',
+  token_type: 'bearer',
+  expires_in: 1,
+  expires_at: 1,
+  user,
+});
+
+const authIsDown = () => Promise.reject(new TypeError('fetch failed'));
+
+async function call<T>(cookie: string, run: (event: H3Event) => Promise<T>) {
+  let result: T | undefined;
+  const app = createApp().use(
+    eventHandler(async (event) => {
+      result = await run(event);
+
+      return 'done';
+    })
+  );
+  const response = await toWebHandler(app)(
+    new Request('http://localhost/', { headers: { cookie } })
+  );
+
+  return { result, cookies: response.headers.getSetCookie() };
+}
+
+// Fake timers skip the library's retry pauses.
+async function skippingWaits<T>(work: Promise<T>) {
+  await vi.advanceTimersByTimeAsync(60_000);
+
+  return work;
+}
+
+beforeEach(() => {
+  vi.stubEnv('SUPABASE_URL', 'http://auth.test');
+  vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_example');
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+
+describe('completeSignIn', () => {
+  const verifier = `sb-auth-auth-token-code-verifier=${toCookie('verifier')}`;
+
+  it('saves the session out of reach of page scripts', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(
+        Response.json({
+          access_token: 'access',
+          refresh_token: 'refresh',
+          token_type: 'bearer',
+          expires_in: 3600,
+          user,
+        })
+      )
+    );
+
+    const { result, cookies } = await call(verifier, (event) =>
+      completeSignIn(event, 'code')
+    );
+
+    expect(result).toBe(true);
+    expect(cookies).toContainEqual(
+      expect.stringMatching(/^sb-auth-auth-token=base64-.*HttpOnly/)
+    );
+  });
+
+  it.each([
+    [400, 0],
+    [404, 0],
+    [401, 1],
+    [429, 1],
+    [500, 1],
+  ])('reports a %i from the exchange %i times', async (status, times) => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(Response.json({ msg: 'nope' }, { status }))
+    );
+
+    const { result } = await call(verifier, (event) =>
+      completeSignIn(event, 'code')
+    );
+
+    expect(result).toBe(false);
+    expect(reportError).toHaveBeenCalledTimes(times);
+  });
+});
+
+describe('reportRefusedSignIn', () => {
+  it.each([
+    ['access_denied', undefined, 0],
+    ['access_denied', 'signup_disabled', 1],
+    ['server_error', undefined, 1],
+  ])('%s with code %s is reported %i times', async (reason, code, times) => {
+    await call('', async (event) => reportRefusedSignIn(event, reason, code));
+
+    expect(reportError).toHaveBeenCalledTimes(times);
+  });
+});
+
+describe('getCurrentUser', () => {
+  it('asks Auth nothing for an anonymous visitor', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+
+    const { result } = await call('theme=dark', getCurrentUser);
+
+    expect(result).toBeUndefined();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('treats the visitor as anonymous and reports when Auth is down', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', authIsDown);
+
+    const { result } = await skippingWaits(
+      call(`sb-auth-auth-token=${expiredSession}`, getCurrentUser)
+    );
+
+    expect(result).toBeUndefined();
+    expect(reportError).toHaveBeenCalled();
+  });
+
+  // Fails as an unhandled rejection if the auth-js patch is lost.
+  it('survives a forged session cookie', async () => {
+    const forged = toCookie({
+      access_token: '',
+      refresh_token: '',
+      expires_at: 1,
+    });
+
+    const { result } = await call(
+      `sb-auth-auth-token=${forged}`,
+      getCurrentUser
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(result).toBeUndefined();
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it('keeps pages up when auth is not configured', async () => {
+    vi.stubEnv('SUPABASE_URL', '');
+
+    const { result } = await call('', getCurrentUser);
+
+    expect(result).toBeUndefined();
+    expect(reportError).toHaveBeenCalled();
+  });
+});
+
+describe('signOut', () => {
+  it('leaves no cookie behind after refreshing an expired session', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(
+        Response.json({
+          access_token: 'access',
+          refresh_token: 'refresh',
+          token_type: 'bearer',
+          expires_in: 3600,
+          user,
+        })
+      )
+    );
+    // In two chunks, while the refreshed session fits in one cookie.
+    const half = Math.ceil(expiredSession.length / 2);
+    const chunks = `sb-auth-auth-token.0=${expiredSession.slice(0, half)}; sb-auth-auth-token.1=${expiredSession.slice(half)}`;
+
+    const { cookies } = await call(chunks, signOut);
+
+    // The browser keeps the last Set-Cookie of each name.
+    const kept = new Map(
+      cookies.map((cookie) => {
+        const [name = '', value = ''] = cookie.split(';')[0]?.split('=') ?? [];
+
+        return [name, value];
+      })
+    );
+    expect([...kept.values()].filter(Boolean)).toEqual([]);
+  });
+
+  it('clears the session even when Auth is down', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', authIsDown);
+
+    const { cookies } = await skippingWaits(
+      call(`sb-auth-auth-token=${expiredSession}`, signOut)
+    );
+
+    expect(cookies).toContainEqual(
+      expect.stringMatching(/^sb-auth-auth-token=; Max-Age=0/)
+    );
+  });
+});

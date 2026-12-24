@@ -21,7 +21,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "db:start": "supabase db start",
+    "db:start": "supabase start -x realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset && pnpm db:migrate --local",
     "db:generate": "drizzle-kit generate",
@@ -37,13 +37,19 @@
     "ignoredBuiltDependencies": [
       "core-js",
       "vue-demi"
-    ]
+    ],
+    "patchedDependencies": {
+      "@supabase/auth-js@2.121.0": "patches/@supabase__auth-js@2.121.0.patch"
+    }
   },
   "dependencies": {
     "@nuxt/ui": "^4.13.3",
     "@posthog/nuxt": "^3.1.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "@vercel/functions": "^3.13.0",
     "drizzle-orm": "^0.45.4",
+    "h3": "^1.15.11",
     "nuxt": "^4.7.1",
     "pg": "^8.23.1",
     "posthog-js": "^1.467.8",

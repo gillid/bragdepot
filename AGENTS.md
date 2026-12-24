@@ -20,7 +20,7 @@ pnpm format            # Prettier check
 pnpm format:write      # Prettier fix
 pnpm test              # Vitest unit tests
 pnpm test:e2e          # Playwright (starts dev server unless BASE_URL is set)
-pnpm db:start          # local database (needs Docker); db:stop, db:reset
+pnpm db:start          # local database and auth (needs Docker); db:stop, db:reset
 pnpm db:generate       # generate a migration from the schema
 pnpm db:migrate        # apply migrations
 pnpm docs:index        # print the docs index (path + description)

@@ -29,6 +29,7 @@ server/
   services/ business logic; every function takes the authenticated user explicitly
   ai/       LLM calls and prompts (see entry-processing.md)
   db/       Drizzle schema, migrations, queries
+  auth/     Supabase Auth client and session reading
   crypto/   encryption of brag content (see security-and-privacy.md)
   utils/    env/config, logger, small helpers
   plugins/  server startup and shutdown hooks
@@ -41,8 +42,19 @@ scripts/    repo tooling
 ## Layer rules
 
 - `api/` and `mcp/` do transport only: authenticate, validate with Zod, call a service, shape the response. No business logic, no direct database access.
-- `services/` hold the rules and are the only callers of `db/`, `crypto/` and `ai/`.
-- Imports flow downward: transport, then services, then db, crypto and ai.
+- `services/` hold the rules and are the only callers of `db/`, `auth/`, `crypto/` and `ai/`.
+- Imports flow downward: transport, then services, then db, auth, crypto and ai.
+
+## Web login
+
+GitHub is the only way to sign in, and the first sign-in creates the account. Email and password would bring an email sender, confirmation and reset flows and passwords to protect, which is not worth it for an audience of developers. Other providers can be added later.
+
+The whole flow runs in Nitro (`server/api/auth/`), and no Supabase client runs in the browser. The session therefore lives in `HttpOnly` cookies, out of reach of page scripts, which matters in an app that handles encryption keys there. Server middleware verifies the session on each request, and responses to signed-in users are not cacheable.
+
+Two limits are accepted for now:
+
+- While Supabase Auth is unreachable, a visitor whose access token has expired waits about 25 seconds, the library's own retry window, and then appears logged out. Cutting it short would take hand-built handling around the library.
+- Auth calls come from the server, so its per-IP rate limits are shared by all users, and a refresh refused for that reason ends the session. Anyone can use a limit up on purpose with forged cookies and so sign others out. Supabase can be given the visitor's IP, which needs a secret key; not set up.
 
 ## Authorization
 
