@@ -1,8 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
-import type { H3Event } from 'h3';
+import { parseCookies, setCookie, setResponseHeaders, type H3Event } from 'h3';
 import { useAuthEnv } from '../utils/env';
-
-const REQUEST_TIMEOUT_MS = 5_000;
+import { authFetch } from './fetch';
 
 declare module 'h3' {
   interface H3EventContext {
@@ -43,12 +42,6 @@ function createAuthClient(event: H3Event) {
         setResponseHeaders(event, headers);
       },
     },
-    global: {
-      fetch: (input, init) =>
-        fetch(input, {
-          ...init,
-          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        }),
-    },
+    global: { fetch: authFetch },
   });
 }

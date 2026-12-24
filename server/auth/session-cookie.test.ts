@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { hasSessionCookie } from './session-cookie';
+import { sessionCookies } from './session-cookie';
 
-describe('hasSessionCookie', () => {
-  it.each(['sb-abcd-auth-token', 'sb-127-auth-token.0'])(
-    'recognizes %s',
-    (name) => {
-      expect(hasSessionCookie(['other', name])).toBe(true);
-    }
-  );
+describe('sessionCookies', () => {
+  it('picks the session and its chunks', () => {
+    const names = [
+      'sb-abcd-auth-token',
+      'sb-127-auth-token.0',
+      'sb-abcd-auth-token-code-verifier',
+      'bragdepot-color-mode',
+    ];
 
-  it.each(['sb-abcd-auth-token-code-verifier', 'bragdepot-color-mode'])(
-    'ignores %s',
-    (name) => {
-      expect(hasSessionCookie([name])).toBe(false);
-    }
-  );
+    expect(sessionCookies(names)).toEqual([
+      'sb-abcd-auth-token',
+      'sb-127-auth-token.0',
+    ]);
+  });
 });
