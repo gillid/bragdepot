@@ -1,3 +1,4 @@
+import { defineEventHandler, setResponseHeader } from 'h3';
 import { getCurrentUser } from '../services/auth';
 
 // Routes that never ask who is calling.
