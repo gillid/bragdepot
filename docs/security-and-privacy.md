@@ -36,7 +36,7 @@ description: How brag content is protected (encryption at rest with a user-held 
 
 - Plaintext and keys exist only in memory for the duration of a request. They are never kept in module-level or other cross-request state, because server instances are reused across requests.
 - Plaintext and keys are never logged, never in error reports, never in analytics. Keys travel in headers or request bodies, never in URLs.
-- Supabase Auth holds what GitHub shares at sign-in (email, user name, avatar) and the sessions. It receives no content or keys.
+- Supabase Auth holds what GitHub shares at sign-in (email, user name, avatar) and the sessions. The GitHub tokens are dropped from the session cookie at sign-in. It receives no content or keys.
 - Third parties receive no content, except the LLM provider while it processes a push or framed pull. Any new third-party data flow needs an update to this doc first.
 - PostHog (EU cloud), when configured, receives a visitor id (the account id once logged in), usage events, page paths, device and browser details, approximate location derived from the IP address, and error types with stack traces, never error messages. See `observability.md`.
 - MCP tokens are stored as SHA-256 hashes, never in plaintext.

@@ -2,8 +2,24 @@ import { createServerClient } from '@supabase/ssr';
 import type { H3Event } from 'h3';
 import { useAuthEnv } from '../utils/env';
 
-export function createAuthClient(event: H3Event) {
+const REQUEST_TIMEOUT_MS = 5_000;
+
+declare module 'h3' {
+  interface H3EventContext {
+    authClient?: ReturnType<typeof createAuthClient>;
+  }
+}
+
+// One per request, so that a token rotated by one step is what the next one reads.
+export function useAuthClient(event: H3Event) {
+  event.context.authClient ??= createAuthClient(event);
+
+  return event.context.authClient;
+}
+
+function createAuthClient(event: H3Event) {
   const env = useAuthEnv();
+  const jar = new Map(Object.entries(parseCookies(event)));
 
   return createServerClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
     // Only the server reads the session, so page scripts never need the tokens.
@@ -14,17 +30,25 @@ export function createAuthClient(event: H3Event) {
       path: '/',
     },
     cookies: {
-      getAll: () =>
-        Object.entries(parseCookies(event)).map(([name, value]) => ({
-          name,
-          value,
-        })),
+      getAll: () => Array.from(jar, ([name, value]) => ({ name, value })),
       setAll: (cookies, headers) => {
+        // A refresh that outlived its deadline can finish after the response.
+        if (event.node.res.headersSent) return;
+
         for (const { name, value, options } of cookies) {
+          if (value) jar.set(name, value);
+          else jar.delete(name);
           setCookie(event, name, value, options);
         }
         setResponseHeaders(event, headers);
       },
+    },
+    global: {
+      fetch: (input, init) =>
+        fetch(input, {
+          ...init,
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        }),
     },
   });
 }
