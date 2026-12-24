@@ -133,6 +133,18 @@ describe('getCurrentUser', () => {
   });
 });
 
+describe('an unusable session cookie', () => {
+  it('is expired, so that it cannot shadow the next session', async () => {
+    vi.stubGlobal('fetch', vi.fn());
+
+    const { cookies } = await call('sb-auth-auth-token=junk', getCurrentUser);
+
+    expect(cookies).toContainEqual(
+      expect.stringMatching(/^sb-auth-auth-token=; Max-Age=0/)
+    );
+  });
+});
+
 describe('signOut', () => {
   it('clears the session even when Auth is down', async () => {
     vi.useFakeTimers();

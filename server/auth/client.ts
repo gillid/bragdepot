@@ -1,5 +1,11 @@
 import { createServerClient } from '@supabase/ssr';
-import { parseCookies, setCookie, setResponseHeaders, type H3Event } from 'h3';
+import {
+  deleteCookie,
+  parseCookies,
+  setCookie,
+  setResponseHeaders,
+  type H3Event,
+} from 'h3';
 import { useAuthEnv } from '../utils/env';
 import { authFetch } from './fetch';
 import { withoutUnusableSessions } from './session-cookie';
@@ -19,9 +25,12 @@ export function useAuthClient(event: H3Event) {
 
 function createAuthClient(event: H3Event) {
   const env = useAuthEnv();
-  const jar = withoutUnusableSessions(
-    new Map(Object.entries(parseCookies(event)))
-  );
+  const received = new Map(Object.entries(parseCookies(event)));
+  const jar = withoutUnusableSessions(received);
+  // Left in the browser, junk would shadow the chunks of the next session.
+  for (const name of received.keys()) {
+    if (!jar.has(name)) deleteCookie(event, name, { path: '/' });
+  }
 
   return createServerClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
     // Only the server reads the session, so page scripts never need the tokens.
