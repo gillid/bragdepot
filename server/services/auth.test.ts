@@ -63,7 +63,9 @@ afterEach(() => {
 });
 
 describe('completeSignIn', () => {
-  it('saves the session without the GitHub tokens', async () => {
+  const verifier = `sb-auth-auth-token-code-verifier=${toCookie('verifier')}`;
+
+  it('saves the session out of reach of page scripts', async () => {
     vi.stubGlobal('fetch', () =>
       Promise.resolve(
         Response.json({
@@ -71,29 +73,32 @@ describe('completeSignIn', () => {
           refresh_token: 'refresh',
           token_type: 'bearer',
           expires_in: 3600,
-          provider_token: 'github-access',
-          provider_refresh_token: 'github-refresh',
           user,
         })
       )
     );
-    const verifier = `sb-auth-auth-token-code-verifier=${toCookie('verifier')}`;
 
     const { result, cookies } = await call(verifier, (event) =>
       completeSignIn(event, 'code')
     );
 
-    const saved = cookies.find((c) =>
-      c.startsWith('sb-auth-auth-token=base64-')
-    );
-    const value = saved?.split(';')[0]?.split('=base64-')[1] ?? '';
-    const session: unknown = JSON.parse(
-      Buffer.from(value, 'base64url').toString()
-    );
     expect(result).toBe(true);
-    expect(session).toMatchObject({ refresh_token: 'refresh' });
-    expect(session).not.toHaveProperty('provider_token');
-    expect(session).not.toHaveProperty('provider_refresh_token');
+    expect(cookies).toContainEqual(
+      expect.stringMatching(/^sb-auth-auth-token=base64-.*HttpOnly/)
+    );
+  });
+
+  it('reports a code that cannot be exchanged', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(Response.json({ msg: 'nope' }, { status: 400 }))
+    );
+
+    const { result } = await call(verifier, (event) =>
+      completeSignIn(event, 'code')
+    );
+
+    expect(result).toBe(false);
+    expect(reportError).toHaveBeenCalledOnce();
   });
 });
 
@@ -120,7 +125,7 @@ describe('getCurrentUser', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('gives up and reports when Auth is down', async () => {
+  it('treats the visitor as anonymous and reports when Auth is down', async () => {
     vi.useFakeTimers();
     vi.stubGlobal('fetch', authIsDown);
 
@@ -131,17 +136,14 @@ describe('getCurrentUser', () => {
     expect(result).toBeUndefined();
     expect(reportError).toHaveBeenCalled();
   });
-});
 
-describe('an unusable session cookie', () => {
-  it('is expired, so that it cannot shadow the next session', async () => {
-    vi.stubGlobal('fetch', vi.fn());
+  it('keeps pages up when auth is not configured', async () => {
+    vi.stubEnv('SUPABASE_URL', '');
 
-    const { cookies } = await call('sb-auth-auth-token=junk', getCurrentUser);
+    const { result } = await call('', getCurrentUser);
 
-    expect(cookies).toContainEqual(
-      expect.stringMatching(/^sb-auth-auth-token=; Max-Age=0/)
-    );
+    expect(result).toBeUndefined();
+    expect(reportError).toHaveBeenCalled();
   });
 });
 

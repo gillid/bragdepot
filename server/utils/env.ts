@@ -18,10 +18,6 @@ export function useEnv() {
   return parseEnv(process.env);
 }
 
-export function parseAuthEnv(source: Record<string, string | undefined>) {
-  return authEnvSchema.parse(source);
-}
-
 export function useAuthEnv() {
-  return parseAuthEnv(process.env);
+  return authEnvSchema.parse(process.env);
 }
