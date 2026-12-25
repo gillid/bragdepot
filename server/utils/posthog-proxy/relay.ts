@@ -6,6 +6,7 @@ import {
   setResponseStatus,
   type H3Event,
 } from 'h3';
+import { reportError } from '../report-error';
 import { withDefaultEventPath } from './config-body';
 import { scrubFlagsBody } from './flags-body';
 import { forwardedHeaders } from './headers';
@@ -26,6 +27,17 @@ async function forwardedBody(event: H3Event, { isFlags }: ProxyTarget) {
   }
 }
 
+// Left as it came if it cannot be read: blockers then drop events, but the SDK still works.
+function rewrittenConfig(event: H3Event, payload: Uint8Array) {
+  try {
+    return withDefaultEventPath(new TextDecoder().decode(payload));
+  } catch (error) {
+    reportError(event, error);
+
+    return payload;
+  }
+}
+
 export async function relay(event: H3Event, target: ProxyTarget) {
   const body = await forwardedBody(event, target);
   const ip = getRequestIP(event, { xForwardedFor: true });
@@ -37,15 +49,14 @@ export async function relay(event: H3Event, target: ProxyTarget) {
       body,
       signal: AbortSignal.timeout(10_000),
     });
-    const payload =
-      target.isConfig && response.ok
-        ? withDefaultEventPath(await response.text())
-        : new Uint8Array(await response.arrayBuffer());
+    const payload = new Uint8Array(await response.arrayBuffer());
 
     setResponseStatus(event, response.status);
     const contentType = response.headers.get('content-type');
     if (contentType) setResponseHeader(event, 'content-type', contentType);
-    return payload;
+    return target.isConfig && response.ok
+      ? rewrittenConfig(event, payload)
+      : payload;
   } catch {
     setResponseStatus(event, 502);
     return null;

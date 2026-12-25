@@ -3,12 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { relay } from './relay';
 import { proxyTarget } from './target';
 
+const reportError = vi.hoisted(() => vi.fn());
+
+vi.mock('../report-error', () => ({ reportError }));
+
 const config = '{"analytics":{"endpoint":"/i/v0/e/"},"hasFeatureFlags":false}';
 
-async function relayed(path: string, status = 200) {
-  vi.stubGlobal('fetch', () =>
-    Promise.resolve(new Response(config, { status }))
-  );
+async function relayed(path: string, status = 200, body = config) {
+  vi.stubGlobal('fetch', () => Promise.resolve(new Response(body, { status })));
   const app = createApp().use(
     eventHandler((event) => {
       const target = proxyTarget(path, '');
@@ -30,6 +32,13 @@ describe('relay', () => {
     expect(await relayed('array/phc_test/config')).toBe(
       '{"hasFeatureFlags":false}'
     );
+  });
+
+  it('passes on and reports a config it cannot read', async () => {
+    expect(await relayed('array/phc_test/config', 200, 'nonsense')).toBe(
+      'nonsense'
+    );
+    expect(reportError).toHaveBeenCalled();
   });
 
   it.each([
