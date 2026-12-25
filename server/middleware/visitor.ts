@@ -17,5 +17,6 @@ export default defineEventHandler((event) => {
 
   // Signing in merges this id into the account, so it must not be used again.
   if (event.context.user) dropVisitorId(event);
-  else if (!readVisitorId(event)) issueVisitorId(event);
+  // Issued again on every visit, so a returning visitor's cookie never expires.
+  else issueVisitorId(event, readVisitorId(event));
 });

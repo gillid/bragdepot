@@ -9,8 +9,10 @@ export function readVisitorId(event: H3Event) {
   );
 }
 
-export function issueVisitorId(event: H3Event) {
-  const id = crypto.randomUUID();
+export function issueVisitorId(
+  event: H3Event,
+  id: string = crypto.randomUUID()
+) {
   event.context.visitorId = id;
   // Not HttpOnly: the browser SDK starts from this id.
   setCookie(event, VISITOR_COOKIE, id, {
