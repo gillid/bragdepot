@@ -16,7 +16,6 @@ async function relayed(path: string, status = 200) {
       return target && relay(event, target);
     })
   );
-  // Bound before the stub, so this reaches h3 and not the fake PostHog.
   const response = await toWebHandler(app)(new Request('http://localhost/'));
 
   return response.text();
