@@ -51,10 +51,14 @@ describe('visitor id', () => {
     ]);
   });
 
-  it('is kept on later visits', async () => {
+  it('is kept and renewed on later visits', async () => {
     expect(await request({ ...page, cookie })).toEqual({
       distinctId: visitor,
-      cookies: [],
+      cookies: [
+        expect.stringContaining(
+          `bragdepot-visitor=${visitor}; Max-Age=31536000`
+        ),
+      ],
     });
   });
 
@@ -93,11 +97,21 @@ describe('visitor id', () => {
   );
 
   it('comes from the browser SDK on API calls', async () => {
+    const sdkId = '0192f0c4-7b1a-7c3e-9a2d-1f4b5c6d7e8f';
     const { distinctId } = await request(
-      { 'x-posthog-distinct-id': 'sdk-id' },
+      { 'x-posthog-distinct-id': sdkId },
       { path: '/api/entries' }
     );
 
-    expect(distinctId).toBe('sdk-id');
+    expect(distinctId).toBe(sdkId);
+  });
+
+  it('ignores a header that is not an id', async () => {
+    const { distinctId } = await request(
+      { 'x-posthog-distinct-id': 'someone@example.com' },
+      { path: '/api/entries' }
+    );
+
+    expect(distinctId).toBe('server');
   });
 });

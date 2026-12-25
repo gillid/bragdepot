@@ -2,6 +2,7 @@ import { createApp, eventHandler, toWebHandler } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { track } from './track';
 
+const anonymousId = '7d8e4c1a-2b3f-4a6d-9c0e-5f1a2b3c4d5e';
 const captureImmediate = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 
 vi.mock('@posthog/nuxt/server', () => ({
@@ -18,7 +19,7 @@ async function send(userId?: string) {
   );
   await toWebHandler(app)(
     new Request('http://localhost/', {
-      headers: { 'x-posthog-distinct-id': 'anonymous-id' },
+      headers: { 'x-posthog-distinct-id': anonymousId },
     })
   );
 }
@@ -42,7 +43,7 @@ describe('track', () => {
     await send();
 
     expect(captureImmediate).toHaveBeenCalledWith({
-      distinctId: 'anonymous-id',
+      distinctId: anonymousId,
       event: 'signed_in',
       properties: { $session_id: undefined, $process_person_profile: false },
     });
