@@ -208,6 +208,36 @@ describe('getCurrentUser', () => {
 });
 
 describe('signOut', () => {
+  const toBase64Url = (value: unknown) =>
+    Buffer.from(JSON.stringify(value)).toString('base64url');
+  const liveSession = toCookie({
+    access_token: `${toBase64Url({ alg: 'HS256', typ: 'JWT' })}.${toBase64Url({ sub: user.id, exp: 4102444800 })}.c2ln`,
+    refresh_token: 'refresh',
+    token_type: 'bearer',
+    expires_in: 3600,
+    expires_at: 4102444800,
+    user,
+  });
+
+  it('records it against the account that signed out', async () => {
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json(user)));
+
+    await call(`sb-auth-auth-token=${liveSession}`, signOut);
+
+    expect(track).toHaveBeenCalledWith(
+      expect.anything(),
+      'signed_out',
+      {},
+      user.id
+    );
+  });
+
+  it('records nothing when nobody was signed in', async () => {
+    await call('', signOut);
+
+    expect(track).not.toHaveBeenCalled();
+  });
+
   it('leaves no cookie behind after refreshing an expired session', async () => {
     vi.stubGlobal('fetch', () =>
       Promise.resolve(
