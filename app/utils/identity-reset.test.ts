@@ -11,6 +11,7 @@ describe('needsIdentityReset', () => {
       undefined,
       'account',
     ],
+    ['another account signing in unnoticed', 'other', undefined, 'account'],
   ])('is true after %s', (_, userId, previous, stored) => {
     expect(needsIdentityReset(userId, previous, stored)).toBe(true);
   });

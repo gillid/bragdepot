@@ -4,5 +4,7 @@ export function needsIdentityReset(
   previousUserId: string | undefined,
   storedUserId: unknown
 ) {
-  return Boolean(previousUserId) || (!userId && Boolean(storedUserId));
+  if (previousUserId) return true;
+
+  return Boolean(storedUserId) && storedUserId !== userId;
 }
