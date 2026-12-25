@@ -1,5 +1,6 @@
 import { getPostHogServerClient } from '@posthog/nuxt/server';
 import { scrubProperties } from '#shared/analytics/scrub';
+import { analyticsIdentity } from '../analytics/identity';
 import { isServerFailure } from '../utils/server-failure';
 
 export default defineNitroPlugin((nitroApp) => {
@@ -19,14 +20,13 @@ export default defineNitroPlugin((nitroApp) => {
   nitroApp.hooks.hook('error', (error, { event }) => {
     if (!isServerFailure(error)) return;
 
-    // Sent by the browser SDK; client controlled, so for analytics only.
-    const visitor = event && getRequestHeader(event, 'x-posthog-distinct-id');
-    const session = event && getRequestHeader(event, 'x-posthog-session-id');
+    const { distinctId, sessionId, isAccount } = analyticsIdentity(event);
     const delivery = client
       .captureExceptionImmediate(error.cause ?? error, {
-        distinctId: visitor,
+        distinctId,
         properties: {
-          $session_id: session,
+          $session_id: sessionId,
+          ...(!isAccount && { $process_person_profile: false }),
           path: event?.path,
           method: event?.method,
         },

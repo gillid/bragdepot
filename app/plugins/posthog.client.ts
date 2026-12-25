@@ -1,8 +1,8 @@
 // Bundled so no script is fetched from PostHog at runtime.
 import 'posthog-js/dist/exception-autocapture';
-import 'posthog-js/dist/tracing-headers';
 import 'posthog-js/dist/web-vitals';
 import posthog from 'posthog-js';
+import { needsIdentityReset } from '~/utils/identity-reset';
 import { clientOptions } from '~/utils/posthog-options';
 
 // Runs before the module's plugin, so scrubbing covers events sent during init.
@@ -13,8 +13,10 @@ export default defineNuxtPlugin({
     const config = useRuntimeConfig().public;
     if (!config.posthog.publicKey) return;
 
+    const user = useCurrentUser();
+
     posthog.init(config.posthog.publicKey, {
-      ...clientOptions(config.environment, window.location.hostname),
+      ...clientOptions(config.environment),
       // Same origin, see server/api/ev.
       api_host: '/api/ev',
       ui_host: 'https://eu.posthog.com',
@@ -23,13 +25,11 @@ export default defineNuxtPlugin({
       posthog.captureException(error);
     });
 
-    const user = useCurrentUser();
     watch(
       () => user.value?.id,
       (id, previousId) => {
-        // The identity outlives a reload, so a logout may only show as no user.
-        const stale = posthog.get_property('$user_state') === 'identified';
-        if (previousId || (!id && stale)) posthog.reset();
+        const storedId: unknown = posthog.get_property('$user_id');
+        if (needsIdentityReset(id, previousId, storedId)) posthog.reset();
         if (id) posthog.identify(id);
       },
       { immediate: true }

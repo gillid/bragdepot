@@ -3,10 +3,7 @@ import { clientOptions } from './posthog-options';
 
 describe('clientOptions', () => {
   it('scrubs event and person properties before anything is sent', () => {
-    const { before_send: beforeSend } = clientOptions(
-      'preview',
-      'example.test'
-    );
+    const { before_send: beforeSend } = clientOptions('preview');
     if (typeof beforeSend !== 'function') throw new Error('no scrubber');
     const url = 'https://example.test/entries?q=secret';
 

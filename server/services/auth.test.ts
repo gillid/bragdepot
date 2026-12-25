@@ -1,13 +1,15 @@
 import { createApp, eventHandler, toWebHandler, type H3Event } from 'h3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { track } from '../analytics/track';
 import { reportError } from '../utils/report-error';
 import {
   completeSignIn,
   getCurrentUser,
-  reportRefusedSignIn,
+  recordRefusedSignIn,
   signOut,
 } from './auth';
 
+vi.mock('../analytics/track', () => ({ track: vi.fn() }));
 vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
 
 const user = { id: '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11' };
@@ -51,6 +53,9 @@ async function skippingWaits<T>(work: Promise<T>) {
 }
 
 beforeEach(() => {
+  vi.stubGlobal('useRuntimeConfig', () => ({
+    public: { posthog: { publicKey: 'phc_example' } },
+  }));
   vi.stubEnv('SUPABASE_URL', 'http://auth.test');
   vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_example');
 });
@@ -105,19 +110,51 @@ describe('completeSignIn', () => {
 
     expect(result).toBe(false);
     expect(reportError).toHaveBeenCalledTimes(times);
+    expect(track).toHaveBeenCalledWith(expect.anything(), 'sign_in_failed', {
+      reason: 'exchange_failed',
+    });
+  });
+
+  it('records the sign-in against the account', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(
+        Response.json({
+          access_token: 'access',
+          refresh_token: 'refresh',
+          token_type: 'bearer',
+          expires_in: 3600,
+          user,
+        })
+      )
+    );
+
+    await call(verifier, (event) => completeSignIn(event, 'code'));
+
+    expect(track).toHaveBeenCalledWith(
+      expect.anything(),
+      'signed_in',
+      {},
+      user.id
+    );
   });
 });
 
-describe('reportRefusedSignIn', () => {
+describe('recordRefusedSignIn', () => {
   it.each([
-    ['access_denied', undefined, 0],
-    ['access_denied', 'signup_disabled', 1],
-    ['server_error', undefined, 1],
-  ])('%s with code %s is reported %i times', async (reason, code, times) => {
-    await call('', async (event) => reportRefusedSignIn(event, reason, code));
+    ['access_denied', undefined, 0, 'cancelled'],
+    ['access_denied', 'signup_disabled', 1, 'refused'],
+    ['server_error', undefined, 1, 'refused'],
+  ])(
+    '%s with code %s is reported %i times as %s',
+    async (error, code, times, reason) => {
+      await call('', async (event) => recordRefusedSignIn(event, error, code));
 
-    expect(reportError).toHaveBeenCalledTimes(times);
-  });
+      expect(reportError).toHaveBeenCalledTimes(times);
+      expect(track).toHaveBeenCalledWith(expect.anything(), 'sign_in_failed', {
+        reason,
+      });
+    }
+  );
 });
 
 describe('getCurrentUser', () => {
@@ -172,6 +209,25 @@ describe('getCurrentUser', () => {
 });
 
 describe('signOut', () => {
+  const identified = `ph_phc_example_posthog=${encodeURIComponent(JSON.stringify({ distinct_id: user.id, $user_state: 'identified' }))}`;
+
+  it('records it for a signed-in browser even when Auth is down', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', authIsDown);
+
+    await skippingWaits(
+      call(`sb-auth-auth-token=${expiredSession}; ${identified}`, signOut)
+    );
+
+    expect(track).toHaveBeenCalledWith(expect.anything(), 'signed_out', {});
+  });
+
+  it('records nothing when nobody was signed in', async () => {
+    await call('', signOut);
+
+    expect(track).not.toHaveBeenCalled();
+  });
+
   it('leaves no cookie behind after refreshing an expired session', async () => {
     vi.stubGlobal('fetch', () =>
       Promise.resolve(
@@ -199,6 +255,18 @@ describe('signOut', () => {
       })
     );
     expect([...kept.values()].filter(Boolean)).toEqual([]);
+  });
+
+  it('reports a rejected key met while refreshing', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(
+        Response.json({ message: 'Invalid API key' }, { status: 401 })
+      )
+    );
+
+    await call(`sb-auth-auth-token=${expiredSession}`, signOut);
+
+    expect(reportError).toHaveBeenCalled();
   });
 
   it('clears the session even when Auth is down', async () => {

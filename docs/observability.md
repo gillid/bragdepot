@@ -10,7 +10,9 @@ PostHog provides product and web analytics, error tracking and feature flags, in
 
 - **Opt-in via env.** Without a project token nothing is sent (local development and forks).
 - **No content or personal data leaves the app.** See the data-flow rules in `security-and-privacy.md`.
-- **Custom events are declared.** None exist yet. The first one adds a typed catalog in `shared/analytics/`, so that an undeclared event does not compile. Properties are ids, counts, durations, sizes, plan names or flag values, never content.
+- **Every user action has an event.** A change that adds or alters something a user can do, in the web UI or over MCP, ships with its event or says in the pull request why not.
+- **Custom events are declared.** `shared/analytics/events.ts` is the catalog, so that an undeclared event does not compile. Properties are ids, counts, durations, sizes, plan names, flag values or categories fixed in the code, never content.
+- **Events are sent by the server,** with `server/analytics/track.ts`: MCP has no browser, and ad blockers cannot drop them.
 - **Nothing reads the page.** Pages show decrypted content, so autocapture, session replay, heatmaps, dead clicks, surveys and web vitals attribution stay off. Turning one on needs a change to this doc and to `security-and-privacy.md`.
 - **No scripts from PostHog.** The SDK parts in use are bundled and external loading is disabled, so no remote code runs next to the key and plaintext.
 - **Flags fail safe.** A flag counts as off when PostHog is unreachable or not yet loaded, so frame it as turning something on. In a server-rendered component, read it after mount.
@@ -27,7 +29,9 @@ The browser talks only to `/api/ev`, which forwards to PostHog's EU hosts. That 
 
 ## Identity
 
-One id follows a visitor across visits, anonymous and logged in, in a first-party cookie and local storage. Logging in calls `identify()` with the user id (never email or name), which joins the earlier anonymous activity to the account; logging out resets it. The browser adds its visitor and session ids to our API calls, so server errors join the same person. Both are controlled by the client, so they are for analytics only, never authorization.
+One id follows a visitor across visits, anonymous and logged in. The browser SDK owns it, in local storage and a first-party cookie, and the server reads that cookie, with the session id, for its own events and errors. Logging in calls `identify()` with the user id (never email or name), which joins the earlier anonymous activity to the account; logging out resets it.
+
+Server events use the signed-in user, then the id in the cookie, and otherwise the fixed id `server`. The cookie is controlled by the client, so it is for analytics only, never authorization. Only signed-in activity creates a person in PostHog.
 
 Cookies are set without asking for consent. A notice with only a close button says so; closing it is remembered in a cookie, so the server knows whether to render it. This is a deliberate choice of the maintainer.
 
@@ -45,4 +49,4 @@ PostHog's CLI runs as `pnpm dlx hog@1.3.4`. The rules here override what its ski
 
 ## Open details
 
-The first custom events and flags.
+The first feature flags.

@@ -43,7 +43,7 @@ Docs live in `docs/*.md`, each with a frontmatter `description` (run `pnpm docs:
 2. **Authorization lives in Nitro.** Scope every query by the authenticated user id, never one taken from request input. See `docs/system-design.md`.
 3. **Validate all input with Zod** at system boundaries: server routes, MCP tool arguments, env.
 4. **No direct `process.env` in app and server code** (tooling configs such as `playwright.config.ts` are exempt). All configuration is read and validated in one typed module.
-5. **Analytics are whitelisted and opt-in.** See `docs/observability.md`.
+5. **Analytics are whitelisted and opt-in, and every new user action has an event.** See `docs/observability.md`.
 6. **Migrations are append-only.** Never edit an applied Drizzle migration; schema changes ship with a generated migration.
 7. **Avoid `as` type assertions** in production code. Prefer narrowing, type guards, `satisfies` or fixing the types.
 8. **No import cycles, no `console.*`** in app code (both are lint errors).

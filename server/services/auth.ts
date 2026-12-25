@@ -1,5 +1,7 @@
 import type { AuthError } from '@supabase/supabase-js';
 import type { H3Event } from 'h3';
+import { analyticsIdentity } from '../analytics/identity';
+import { track } from '../analytics/track';
 import { createAuthClient } from '../auth/client';
 import { toCurrentUser } from '../auth/current-user';
 import { reportError } from '../utils/report-error';
@@ -39,23 +41,34 @@ export async function startGithubSignIn(event: H3Event, callbackUrl: string) {
 }
 
 // Declining on GitHub is a choice; any other error means sign-in is broken.
-export function reportRefusedSignIn(
+export function recordRefusedSignIn(
   event: H3Event,
   reason: string,
   code?: string
 ) {
   // Supabase's own refusals also say access_denied, but carry a code.
-  if (reason !== 'access_denied' || code) {
+  const cancelled = reason === 'access_denied' && !code;
+  track(event, 'sign_in_failed', {
+    reason: cancelled ? 'cancelled' : 'refused',
+  });
+  if (!cancelled) {
     reportError(event, new Error('GitHub sign-in was refused'));
   }
 }
 
 export async function completeSignIn(event: H3Event, code: string) {
-  const { error } =
+  const { data, error } =
     await createAuthClient(event).auth.exchangeCodeForSession(code);
   reportBreakage(event, error);
 
-  return !error;
+  if (error) {
+    track(event, 'sign_in_failed', { reason: 'exchange_failed' });
+
+    return false;
+  }
+  track(event, 'signed_in', {}, data.user.id);
+
+  return true;
 }
 
 export async function signOut(event: H3Event) {
@@ -64,4 +77,6 @@ export async function signOut(event: H3Event) {
     scope: 'local',
   });
   reportBreakage(event, error);
+  // From the browser's own id, so Auth being down does not lose the event.
+  if (analyticsIdentity(event).isAccount) track(event, 'signed_out', {});
 }
