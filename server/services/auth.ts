@@ -1,5 +1,6 @@
 import type { AuthError } from '@supabase/supabase-js';
 import type { H3Event } from 'h3';
+import { analyticsIdentity } from '../analytics/identity';
 import { track } from '../analytics/track';
 import { createAuthClient } from '../auth/client';
 import { toCurrentUser } from '../auth/current-user';
@@ -71,17 +72,11 @@ export async function completeSignIn(event: H3Event, code: string) {
 }
 
 export async function signOut(event: H3Event) {
-  const { auth } = createAuthClient(event);
-  // Logout skips the auth middleware, and the account is unknown once signed out.
-  const claims = await auth.getClaims().catch((error: unknown) => {
-    reportError(event, error);
-
-    return undefined;
-  });
-  const user = toCurrentUser(claims?.data?.claims);
   // Local scope: other devices stay signed in. The cookies go even if Auth is down.
-  const { error } = await auth.signOut({ scope: 'local' });
-  // An expired session is refreshed by `getClaims`, which then holds the only error.
-  reportBreakage(event, error ?? claims?.error ?? null);
-  if (user) track(event, 'signed_out', {}, user.id);
+  const { error } = await createAuthClient(event).auth.signOut({
+    scope: 'local',
+  });
+  reportBreakage(event, error);
+  // From the browser's own id, so Auth being down does not lose the event.
+  if (analyticsIdentity(event).isAccount) track(event, 'signed_out', {});
 }

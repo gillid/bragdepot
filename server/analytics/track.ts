@@ -12,17 +12,16 @@ export function track<Name extends keyof AnalyticsEvents>(
   const client = getPostHogServerClient();
   if (!client) return;
 
-  const { distinctId, sessionId } = analyticsIdentity(event);
-  const account = userId ?? event.context.user?.id;
+  const { distinctId, sessionId, isAccount } = analyticsIdentity(event);
   const delivery = client
     .captureImmediate({
-      distinctId: account ?? distinctId,
+      distinctId: userId ?? distinctId,
       event: name,
       properties: {
         ...properties,
         $session_id: sessionId,
         // Otherwise every anonymous id would become a person.
-        ...(!account && { $process_person_profile: false }),
+        ...(!userId && !isAccount && { $process_person_profile: false }),
       },
     })
     .catch(() => {});

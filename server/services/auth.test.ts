@@ -53,6 +53,9 @@ async function skippingWaits<T>(work: Promise<T>) {
 }
 
 beforeEach(() => {
+  vi.stubGlobal('useRuntimeConfig', () => ({
+    public: { posthog: { publicKey: 'phc_example' } },
+  }));
   vi.stubEnv('SUPABASE_URL', 'http://auth.test');
   vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_example');
 });
@@ -206,28 +209,17 @@ describe('getCurrentUser', () => {
 });
 
 describe('signOut', () => {
-  const toBase64Url = (value: unknown) =>
-    Buffer.from(JSON.stringify(value)).toString('base64url');
-  const liveSession = toCookie({
-    access_token: `${toBase64Url({ alg: 'HS256', typ: 'JWT' })}.${toBase64Url({ sub: user.id, exp: 4102444800 })}.c2ln`,
-    refresh_token: 'refresh',
-    token_type: 'bearer',
-    expires_in: 3600,
-    expires_at: 4102444800,
-    user,
-  });
+  const identified = `ph_phc_example_posthog=${encodeURIComponent(JSON.stringify({ distinct_id: user.id, $user_state: 'identified' }))}`;
 
-  it('records it against the account that signed out', async () => {
-    vi.stubGlobal('fetch', () => Promise.resolve(Response.json(user)));
+  it('records it for a signed-in browser even when Auth is down', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', authIsDown);
 
-    await call(`sb-auth-auth-token=${liveSession}`, signOut);
-
-    expect(track).toHaveBeenCalledWith(
-      expect.anything(),
-      'signed_out',
-      {},
-      user.id
+    await skippingWaits(
+      call(`sb-auth-auth-token=${expiredSession}; ${identified}`, signOut)
     );
+
+    expect(track).toHaveBeenCalledWith(expect.anything(), 'signed_out', {});
   });
 
   it('records nothing when nobody was signed in', async () => {

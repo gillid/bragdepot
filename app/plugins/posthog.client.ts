@@ -1,9 +1,7 @@
 // Bundled so no script is fetched from PostHog at runtime.
 import 'posthog-js/dist/exception-autocapture';
-import 'posthog-js/dist/tracing-headers';
 import 'posthog-js/dist/web-vitals';
 import posthog from 'posthog-js';
-import { visitorIdIn } from '#shared/analytics/visitor';
 import { needsIdentityReset } from '~/utils/identity-reset';
 import { clientOptions } from '~/utils/posthog-options';
 
@@ -16,15 +14,9 @@ export default defineNuxtPlugin({
     if (!config.posthog.publicKey) return;
 
     const user = useCurrentUser();
-    // Read from the document each time: logging out changes it behind Nuxt's back.
-    const readVisitorId = () => visitorIdIn(document.cookie);
 
     posthog.init(config.posthog.publicKey, {
-      ...clientOptions(
-        config.environment,
-        window.location.hostname,
-        user.value ? undefined : readVisitorId()
-      ),
+      ...clientOptions(config.environment),
       // Same origin, see server/api/ev.
       api_host: '/api/ev',
       ui_host: 'https://eu.posthog.com',
@@ -36,16 +28,9 @@ export default defineNuxtPlugin({
     watch(
       () => user.value?.id,
       (id, previousId) => {
+        // A logout may only show as no user, so what the SDK stored counts too.
         const storedId: unknown = posthog.get_property('$user_id');
-        if (needsIdentityReset(id, previousId, storedId)) {
-          // Logging out issued a new visitor id.
-          const distinctID = readVisitorId();
-          posthog.reset(
-            distinctID
-              ? { bootstrap: { distinctID, isIdentifiedID: false } }
-              : undefined
-          );
-        }
+        if (needsIdentityReset(id, previousId, storedId)) posthog.reset();
         if (id) posthog.identify(id);
       },
       { immediate: true }

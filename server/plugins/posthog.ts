@@ -20,13 +20,13 @@ export default defineNitroPlugin((nitroApp) => {
   nitroApp.hooks.hook('error', (error, { event }) => {
     if (!isServerFailure(error)) return;
 
-    const { distinctId, sessionId } = analyticsIdentity(event);
+    const { distinctId, sessionId, isAccount } = analyticsIdentity(event);
     const delivery = client
       .captureExceptionImmediate(error.cause ?? error, {
         distinctId,
         properties: {
           $session_id: sessionId,
-          ...(!event?.context.user && { $process_person_profile: false }),
+          ...(!isAccount && { $process_person_profile: false }),
           path: event?.path,
           method: event?.method,
         },

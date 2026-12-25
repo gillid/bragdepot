@@ -1,5 +1,5 @@
 import { createApp, eventHandler, toWebHandler } from 'h3';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { track } from './track';
 
 const anonymousId = '7d8e4c1a-2b3f-4a6d-9c0e-5f1a2b3c4d5e';
@@ -22,12 +22,21 @@ async function send(userId?: string) {
   );
   await toWebHandler(app)(
     new Request('http://localhost/', {
-      headers: { 'x-posthog-distinct-id': anonymousId },
+      headers: {
+        cookie: `ph_phc_example_posthog=${encodeURIComponent(JSON.stringify({ distinct_id: anonymousId }))}`,
+      },
     })
   );
 }
 
+beforeEach(() => {
+  vi.stubGlobal('useRuntimeConfig', () => ({
+    public: { posthog: { publicKey: 'phc_example' } },
+  }));
+});
+
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
 

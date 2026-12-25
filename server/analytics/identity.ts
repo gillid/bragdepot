@@ -1,19 +1,39 @@
-import { getRequestHeader, type H3Event } from 'h3';
+import { getCookie, type H3Event } from 'h3';
 import { z } from 'zod';
-import { readVisitorId } from './visitor';
 
-const sdkId = z.uuid().optional().catch(undefined);
+// What posthog-js keeps in its cookie.
+const sdkState = z.object({
+  distinct_id: z.uuid().optional().catch(undefined),
+  $sesid: z
+    .tuple([z.number(), z.uuid()], z.unknown())
+    .optional()
+    .catch(undefined),
+  $user_state: z.string().optional().catch(undefined),
+});
 
-// Header and cookie are client controlled, so for analytics only.
+function readSdkState(event: H3Event) {
+  const { publicKey } = useRuntimeConfig(event).public.posthog;
+  const cookie = getCookie(event, `ph_${publicKey}_posthog`);
+
+  try {
+    return sdkState.parse(JSON.parse(cookie ?? '{}'));
+  } catch {
+    return {};
+  }
+}
+
+// The cookie is client controlled, so for analytics only.
 export function analyticsIdentity(event: H3Event | undefined) {
-  if (!event) return { distinctId: 'server', sessionId: undefined };
+  if (!event) {
+    return { distinctId: 'server', sessionId: undefined, isAccount: false };
+  }
+
+  const state = readSdkState(event);
+  const { user } = event.context;
 
   return {
-    distinctId:
-      event.context.user?.id ??
-      sdkId.parse(getRequestHeader(event, 'x-posthog-distinct-id')) ??
-      readVisitorId(event) ??
-      'server',
-    sessionId: sdkId.parse(getRequestHeader(event, 'x-posthog-session-id')),
+    distinctId: user?.id ?? state.distinct_id ?? 'server',
+    sessionId: state.$sesid?.[1],
+    isAccount: Boolean(user) || state.$user_state === 'identified',
   };
 }

@@ -12,7 +12,9 @@ vi.mock('@posthog/nuxt/server', () => ({
 async function reportedProperties(userId?: string) {
   let onError: ((error: Error, context: object) => void) | undefined;
   vi.stubGlobal('defineNitroPlugin', (plugin: unknown) => plugin);
-  vi.stubGlobal('useRuntimeConfig', () => ({ public: {} }));
+  vi.stubGlobal('useRuntimeConfig', () => ({
+    public: { posthog: { publicKey: 'phc_example' } },
+  }));
   const { default: plugin } = await import('./posthog');
   Reflect.apply(plugin, undefined, [
     {
