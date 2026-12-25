@@ -86,6 +86,7 @@ describe('visitor id', () => {
   it.each([
     ['/api/health', 'text/html'],
     ['/sw.js', '*/*'],
+    ['/__nuxt_error?statusCode=500', 'text/html'],
   ])(
     'is not issued for %s, which counts as the server',
     async (path, accept) => {

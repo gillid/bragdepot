@@ -8,6 +8,8 @@ import {
 const isPageLoad = (event: H3Event) =>
   event.method === 'GET' &&
   !event.path.startsWith('/api/') &&
+  // Nuxt renders an error page through a second, internal request.
+  !event.path.startsWith('/__nuxt_error') &&
   Boolean(getRequestHeader(event, 'accept')?.includes('text/html'));
 
 // Runs after auth.ts (file name order), which says who is signed in.
