@@ -28,7 +28,6 @@ export default defineNuxtPlugin({
     watch(
       () => user.value?.id,
       (id, previousId) => {
-        // A logout may only show as no user, so what the SDK stored counts too.
         const storedId: unknown = posthog.get_property('$user_id');
         if (needsIdentityReset(id, previousId, storedId)) posthog.reset();
         if (id) posthog.identify(id);
