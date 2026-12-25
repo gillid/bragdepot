@@ -9,7 +9,12 @@ vi.mock('../report-error', () => ({ reportError }));
 
 const config = '{"analytics":{"endpoint":"/i/v0/e/"},"hasFeatureFlags":false}';
 
-async function relayed(path: string, status = 200, body = config) {
+async function relayed(
+  path: string,
+  status = 200,
+  body = config,
+  method = 'GET'
+) {
   vi.stubGlobal('fetch', () => Promise.resolve(new Response(body, { status })));
   const app = createApp().use(
     eventHandler((event) => {
@@ -18,7 +23,9 @@ async function relayed(path: string, status = 200, body = config) {
       return target && relay(event, target);
     })
   );
-  const response = await toWebHandler(app)(new Request('http://localhost/'));
+  const response = await toWebHandler(app)(
+    new Request('http://localhost/', { method })
+  );
 
   return response.text();
 }
@@ -39,6 +46,12 @@ describe('relay', () => {
       'nonsense'
     );
     expect(reportError).toHaveBeenCalled();
+  });
+
+  it('leaves a request without a body alone', async () => {
+    await relayed('array/phc_test/config', 200, '', 'HEAD');
+
+    expect(reportError).not.toHaveBeenCalled();
   });
 
   it.each([

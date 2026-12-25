@@ -54,7 +54,8 @@ export async function relay(event: H3Event, target: ProxyTarget) {
     setResponseStatus(event, response.status);
     const contentType = response.headers.get('content-type');
     if (contentType) setResponseHeader(event, 'content-type', contentType);
-    return target.isConfig && response.ok
+    // Only a GET has a body to rewrite.
+    return target.isConfig && event.method === 'GET' && response.ok
       ? rewrittenConfig(event, payload)
       : payload;
   } catch {
