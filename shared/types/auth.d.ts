@@ -6,5 +6,6 @@ export interface CurrentUser {
 declare module 'h3' {
   interface H3EventContext {
     user?: CurrentUser;
+    visitorId?: string;
   }
 }

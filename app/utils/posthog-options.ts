@@ -3,7 +3,8 @@ import { scrubProperties } from '#shared/analytics/scrub';
 
 export function clientOptions(
   environment: string,
-  hostname: string
+  hostname: string,
+  visitorId?: string
 ): Partial<PostHogConfig> {
   const scrub: BeforeSendFn = (event) =>
     event && {
@@ -16,6 +17,10 @@ export function clientOptions(
   return {
     defaults: '2026-08-30',
     before_send: scrub,
+    // The server's id wins over a stored one, so both sides report the same visitor.
+    bootstrap: visitorId
+      ? { distinctID: visitorId, isIdentifiedID: false }
+      : {},
     // Keeps one id across visits, anonymous and logged in.
     persistence: 'localStorage+cookie',
     // Keeps flag requests plain JSON, which the proxy scrubs.
