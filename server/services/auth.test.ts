@@ -267,6 +267,18 @@ describe('signOut', () => {
     expect([...kept.values()].filter(Boolean)).toEqual([]);
   });
 
+  it('reports a rejected key met while refreshing', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(
+        Response.json({ message: 'Invalid API key' }, { status: 401 })
+      )
+    );
+
+    await call(`sb-auth-auth-token=${expiredSession}`, signOut);
+
+    expect(reportError).toHaveBeenCalled();
+  });
+
   it('clears the session even when Auth is down', async () => {
     vi.useFakeTimers();
     vi.stubGlobal('fetch', authIsDown);

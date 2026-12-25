@@ -83,6 +83,7 @@ export async function signOut(event: H3Event) {
   const user = toCurrentUser(claims?.data?.claims);
   // Local scope: other devices stay signed in. The cookies go even if Auth is down.
   const { error } = await auth.signOut({ scope: 'local' });
-  reportBreakage(event, error);
+  // An expired session is refreshed by `getClaims`, which then holds the only error.
+  reportBreakage(event, error ?? claims?.error ?? null);
   if (user) track(event, 'signed_out', {}, user.id);
 }
