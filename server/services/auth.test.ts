@@ -1,13 +1,15 @@
 import { createApp, eventHandler, toWebHandler, type H3Event } from 'h3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { track } from '../analytics/track';
 import { reportError } from '../utils/report-error';
 import {
   completeSignIn,
   getCurrentUser,
-  reportRefusedSignIn,
+  recordRefusedSignIn,
   signOut,
 } from './auth';
 
+vi.mock('../analytics/track', () => ({ track: vi.fn() }));
 vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
 
 const user = { id: '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11' };
@@ -105,19 +107,53 @@ describe('completeSignIn', () => {
 
     expect(result).toBe(false);
     expect(reportError).toHaveBeenCalledTimes(times);
+    expect(track).toHaveBeenCalledWith(expect.anything(), 'sign_in_failed', {
+      reason: 'exchange_failed',
+    });
+  });
+
+  it.each([
+    ['2026-01-01T10:00:00.200Z', 'signed_up'],
+    ['2026-03-05T08:00:00Z', 'signed_in'],
+  ])('records a sign-in at %s as %s', async (lastSignIn, name) => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(
+        Response.json({
+          access_token: 'access',
+          refresh_token: 'refresh',
+          token_type: 'bearer',
+          expires_in: 3600,
+          user: {
+            ...user,
+            created_at: '2026-01-01T10:00:00Z',
+            last_sign_in_at: lastSignIn,
+          },
+        })
+      )
+    );
+
+    await call(verifier, (event) => completeSignIn(event, 'code'));
+
+    expect(track).toHaveBeenCalledWith(expect.anything(), name, {}, user.id);
   });
 });
 
-describe('reportRefusedSignIn', () => {
+describe('recordRefusedSignIn', () => {
   it.each([
-    ['access_denied', undefined, 0],
-    ['access_denied', 'signup_disabled', 1],
-    ['server_error', undefined, 1],
-  ])('%s with code %s is reported %i times', async (reason, code, times) => {
-    await call('', async (event) => reportRefusedSignIn(event, reason, code));
+    ['access_denied', undefined, 0, 'cancelled'],
+    ['access_denied', 'signup_disabled', 1, 'refused'],
+    ['server_error', undefined, 1, 'refused'],
+  ])(
+    '%s with code %s is reported %i times as %s',
+    async (error, code, times, reason) => {
+      await call('', async (event) => recordRefusedSignIn(event, error, code));
 
-    expect(reportError).toHaveBeenCalledTimes(times);
-  });
+      expect(reportError).toHaveBeenCalledTimes(times);
+      expect(track).toHaveBeenCalledWith(expect.anything(), 'sign_in_failed', {
+        reason,
+      });
+    }
+  );
 });
 
 describe('getCurrentUser', () => {

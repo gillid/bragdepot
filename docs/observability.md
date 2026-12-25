@@ -10,7 +10,8 @@ PostHog provides product and web analytics, error tracking and feature flags, in
 
 - **Opt-in via env.** Without a project token nothing is sent (local development and forks).
 - **No content or personal data leaves the app.** See the data-flow rules in `security-and-privacy.md`.
-- **Custom events are declared.** None exist yet. The first one adds a typed catalog in `shared/analytics/`, so that an undeclared event does not compile. Properties are ids, counts, durations, sizes, plan names or flag values, never content.
+- **Custom events are declared.** `shared/analytics/events.ts` is the catalog, so that an undeclared event does not compile. Properties are ids, counts, durations, sizes, plan names or flag values, never content.
+- **Events are sent by the server,** with `server/analytics/track.ts`: MCP has no browser, and ad blockers cannot drop them.
 - **Nothing reads the page.** Pages show decrypted content, so autocapture, session replay, heatmaps, dead clicks, surveys and web vitals attribution stay off. Turning one on needs a change to this doc and to `security-and-privacy.md`.
 - **No scripts from PostHog.** The SDK parts in use are bundled and external loading is disabled, so no remote code runs next to the key and plaintext.
 - **Flags fail safe.** A flag counts as off when PostHog is unreachable or not yet loaded, so frame it as turning something on. In a server-rendered component, read it after mount.
@@ -47,4 +48,4 @@ PostHog's CLI runs as `pnpm dlx hog@1.3.4`. The rules here override what its ski
 
 ## Open details
 
-The first custom events and flags.
+The first feature flags.
