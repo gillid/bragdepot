@@ -1,4 +1,4 @@
-// A logout may only show as no user; bootstrap resets `$user_state` but not `$user_id`.
+// A logout may only show as no user, so the account the SDK stored counts too.
 export function needsIdentityReset(
   userId: string | undefined,
   previousUserId: string | undefined,
