@@ -6,10 +6,12 @@ describe('proxyTarget', () => {
     expect(proxyTarget('e/', '?ip=0')).toEqual({
       url: 'https://eu.i.posthog.com/e/?ip=0',
       isFlags: false,
+      isConfig: false,
     });
     expect(proxyTarget('array/phc_test/config', '')).toEqual({
       url: 'https://eu-assets.i.posthog.com/array/phc_test/config',
       isFlags: false,
+      isConfig: true,
     });
   });
 
@@ -17,6 +19,7 @@ describe('proxyTarget', () => {
     expect(proxyTarget('flags/', '?v=2')).toEqual({
       url: 'https://eu.i.posthog.com/flags/?v=2',
       isFlags: true,
+      isConfig: false,
     });
   });
 

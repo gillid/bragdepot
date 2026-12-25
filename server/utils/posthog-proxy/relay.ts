@@ -1,4 +1,5 @@
 import type { H3Event } from 'h3';
+import { withDefaultEventPath } from './config-body';
 import { scrubFlagsBody } from './flags-body';
 import { forwardedHeaders } from './headers';
 import type { ProxyTarget } from './target';
@@ -29,7 +30,10 @@ export async function relay(event: H3Event, target: ProxyTarget) {
       body,
       signal: AbortSignal.timeout(10_000),
     });
-    const payload = new Uint8Array(await response.arrayBuffer());
+    const payload =
+      target.isConfig && response.ok
+        ? withDefaultEventPath(await response.text())
+        : new Uint8Array(await response.arrayBuffer());
 
     setResponseStatus(event, response.status);
     const contentType = response.headers.get('content-type');
