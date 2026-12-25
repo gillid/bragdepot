@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { track } from './track';
 
 const anonymousId = '7d8e4c1a-2b3f-4a6d-9c0e-5f1a2b3c4d5e';
+const waitUntil = vi.fn();
 const captureImmediate = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 
 vi.mock('@posthog/nuxt/server', () => ({
@@ -12,6 +13,8 @@ vi.mock('@posthog/nuxt/server', () => ({
 async function send(userId?: string) {
   const app = createApp().use(
     eventHandler((event) => {
+      // Nitro adds this; a bare h3 event has none.
+      event.waitUntil = waitUntil;
       track(event, 'signed_in', {}, userId);
 
       return 'done';
@@ -37,6 +40,12 @@ describe('track', () => {
       event: 'signed_in',
       properties: { $session_id: undefined },
     });
+  });
+
+  it('keeps the function alive until the event is sent', async () => {
+    await send();
+
+    expect(waitUntil).toHaveBeenCalledWith(expect.any(Promise));
   });
 
   it('creates no person for an anonymous visitor', async () => {
