@@ -6,7 +6,6 @@ const user = { id: '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11', name: 'octocat' };
 const visitor = '0192f0c4-7b1a-7c3e-9a2d-1f4b5c6d7e8f';
 const session = '0192f0c4-8c2b-7d4f-8b3e-2a5c6d7e8f90';
 
-// The shape posthog-js writes, as seen in the running app.
 // The SDK sets a second, `_cpm` cookie that holds no identity.
 function toCookie(state: object) {
   return `ph_phc_example_posthog_cpm=%7B%22p%22%3A1%7D; ph_phc_example_posthog=${encodeURIComponent(JSON.stringify(state))}`;
@@ -14,7 +13,7 @@ function toCookie(state: object) {
 
 const anonymous = {
   distinct_id: visitor,
-  $sesid: [1766650000000, session, 1766649000000],
+  $sesid: [Date.now(), session, Date.now()],
   $user_state: 'anonymous',
 };
 
@@ -58,6 +57,28 @@ describe('analyticsIdentity', () => {
     const cookie = toCookie({ ...anonymous, $user_state: 'identified' });
 
     expect(await identify(cookie)).toMatchObject({ isAccount: true });
+  });
+
+  it('drops a session that has been idle too long', async () => {
+    const anHourAgo = Date.now() - 60 * 60 * 1000;
+    const cookie = toCookie({
+      ...anonymous,
+      $sesid: [anHourAgo, session, anHourAgo],
+    });
+
+    expect(await identify(cookie)).toMatchObject({
+      distinctId: visitor,
+      sessionId: undefined,
+    });
+  });
+
+  it('takes no account from a cookie without an id', async () => {
+    const cookie = toCookie({ $user_state: 'identified' });
+
+    expect(await identify(cookie)).toMatchObject({
+      distinctId: 'server',
+      isAccount: false,
+    });
   });
 
   it('prefers the signed-in user', async () => {
