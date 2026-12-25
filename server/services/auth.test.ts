@@ -112,10 +112,7 @@ describe('completeSignIn', () => {
     });
   });
 
-  it.each([
-    ['2026-01-01T10:00:00.200Z', 'signed_up'],
-    ['2026-03-05T08:00:00Z', 'signed_in'],
-  ])('records a sign-in at %s as %s', async (lastSignIn, name) => {
+  it('records the sign-in against the account', async () => {
     vi.stubGlobal('fetch', () =>
       Promise.resolve(
         Response.json({
@@ -123,18 +120,19 @@ describe('completeSignIn', () => {
           refresh_token: 'refresh',
           token_type: 'bearer',
           expires_in: 3600,
-          user: {
-            ...user,
-            created_at: '2026-01-01T10:00:00Z',
-            last_sign_in_at: lastSignIn,
-          },
+          user,
         })
       )
     );
 
     await call(verifier, (event) => completeSignIn(event, 'code'));
 
-    expect(track).toHaveBeenCalledWith(expect.anything(), name, {}, user.id);
+    expect(track).toHaveBeenCalledWith(
+      expect.anything(),
+      'signed_in',
+      {},
+      user.id
+    );
   });
 });
 

@@ -1,4 +1,4 @@
-import type { AuthError, User } from '@supabase/supabase-js';
+import type { AuthError } from '@supabase/supabase-js';
 import type { H3Event } from 'h3';
 import { track } from '../analytics/track';
 import { createAuthClient } from '../auth/client';
@@ -13,11 +13,6 @@ function reportBreakage(event: H3Event, error: AuthError | null) {
   if (status === 0 || status === 401 || status === 429 || status >= 500) {
     reportError(event, error);
   }
-}
-
-// Supabase has no sign-up flag: a first sign-in happens as the account is created.
-function isFirstSignIn({ created_at, last_sign_in_at = '' }: User) {
-  return Date.parse(last_sign_in_at) - Date.parse(created_at) < 10_000;
 }
 
 export async function getCurrentUser(event: H3Event) {
@@ -70,8 +65,7 @@ export async function completeSignIn(event: H3Event, code: string) {
 
     return false;
   }
-  const name = isFirstSignIn(data.user) ? 'signed_up' : 'signed_in';
-  track(event, name, {}, data.user.id);
+  track(event, 'signed_in', {}, data.user.id);
 
   return true;
 }
