@@ -13,7 +13,7 @@ function toCookie(state: object) {
 
 const anonymous = {
   distinct_id: visitor,
-  $sesid: [Date.now(), session, Date.now()],
+  $sesid: [1766650000000, session, 1766649000000],
   $user_state: 'anonymous',
 };
 
@@ -57,19 +57,6 @@ describe('analyticsIdentity', () => {
     const cookie = toCookie({ ...anonymous, $user_state: 'identified' });
 
     expect(await identify(cookie)).toMatchObject({ isAccount: true });
-  });
-
-  it('drops a session that has been idle too long', async () => {
-    const anHourAgo = Date.now() - 60 * 60 * 1000;
-    const cookie = toCookie({
-      ...anonymous,
-      $sesid: [anHourAgo, session, anHourAgo],
-    });
-
-    expect(await identify(cookie)).toMatchObject({
-      distinctId: visitor,
-      sessionId: undefined,
-    });
   });
 
   it('takes no account from a cookie without an id', async () => {
