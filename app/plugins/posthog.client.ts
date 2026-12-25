@@ -35,8 +35,7 @@ export default defineNuxtPlugin({
     watch(
       () => user.value?.id,
       (id, previousId) => {
-        // The identity outlives a reload, so a logout may only show as no user.
-        // Not `$user_state`, which the bootstrap above has already set to anonymous.
+        // A logout may only show as no user; bootstrap resets `$user_state` but not `$user_id`.
         const stale = Boolean(posthog.get_property('$user_id'));
         if (previousId || (!id && stale)) {
           // Logging out issued a new visitor id.
