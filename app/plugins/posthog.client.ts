@@ -4,6 +4,7 @@ import 'posthog-js/dist/tracing-headers';
 import 'posthog-js/dist/web-vitals';
 import posthog from 'posthog-js';
 import { visitorIdIn } from '#shared/analytics/visitor';
+import { needsIdentityReset } from '~/utils/identity-reset';
 import { clientOptions } from '~/utils/posthog-options';
 
 // Runs before the module's plugin, so scrubbing covers events sent during init.
@@ -35,9 +36,8 @@ export default defineNuxtPlugin({
     watch(
       () => user.value?.id,
       (id, previousId) => {
-        // A logout may only show as no user; bootstrap resets `$user_state` but not `$user_id`.
-        const stale = Boolean(posthog.get_property('$user_id'));
-        if (previousId || (!id && stale)) {
+        const storedId: unknown = posthog.get_property('$user_id');
+        if (needsIdentityReset(id, previousId, storedId)) {
           // Logging out issued a new visitor id.
           const distinctID = readVisitorId();
           posthog.reset(
