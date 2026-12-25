@@ -79,7 +79,11 @@ export async function completeSignIn(event: H3Event, code: string) {
 export async function signOut(event: H3Event) {
   const { auth } = createAuthClient(event);
   // Logout skips the auth middleware, and the account is unknown once signed out.
-  const claims = await auth.getClaims().catch(() => undefined);
+  const claims = await auth.getClaims().catch((error: unknown) => {
+    reportError(event, error);
+
+    return undefined;
+  });
   const user = toCurrentUser(claims?.data?.claims);
   // Local scope: other devices stay signed in. The cookies go even if Auth is down.
   const { error } = await auth.signOut({ scope: 'local' });
