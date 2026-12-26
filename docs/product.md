@@ -46,4 +46,4 @@ Storing entries, the MCP interface and encryption are free. Server-side LLM usag
 - The concrete usage limits.
 - The JSON export schema, which key encrypts restored entries, and how a mistyped one is caught before it replaces readable entries.
 - The MCP tool set: names, arguments, and whether pull is one tool or several.
-- Account and data deletion, including how to stop deleting and signing in again from resetting the weekly limit.
+- Account and data deletion, including the user's analytics events, and how to stop deleting and signing in again from resetting the weekly limit.

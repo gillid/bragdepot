@@ -8,7 +8,7 @@ description: Data model, database environments, local setup, connection, migrati
 
 The tables are defined in `server/db/schema.ts`. What the columns do not say:
 
-- **A user row** shares its id with the Supabase Auth account, and deleting that account removes all of the user's data.
+- **A user row** shares its id with the Supabase Auth account, and deleting that account removes all of the user's database rows.
 - **An entry's content is one encrypted payload:** `action`, and optionally `problem`, `result` and `occurred`. Every read fetches and decrypts all entries anyway (see `entry-processing.md`), so no query needs any of them in plaintext. What stays visible is listed in `security-and-privacy.md`.
 - **`occurred`** is as precise as what is known: a day (`2026-12-26`), week (`2026-W52`), month (`2026-12`), quarter (`2026-Q4`) or year (`2026`). An unknown date stays absent and is never filled in from the push date.
 - **No relations between entries.** How work is related depends on the goal of a pull and the material given with it, so it is worked out then.
