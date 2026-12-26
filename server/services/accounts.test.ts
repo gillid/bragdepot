@@ -111,7 +111,7 @@ describe('deleteAccount', () => {
       const fetch = answerDeletionWith(status, body);
 
       const { failure, cookies } = await call((event) =>
-        deleteAccount(event, userId)
+        deleteAccount(event, userId, userId)
       );
 
       expect(failure).toBeUndefined();
@@ -169,7 +169,7 @@ describe('deleteAccount', () => {
       .use(middleware)
       .use(
         eventHandler(async (event) => {
-          await deleteAccount(event, userId);
+          await deleteAccount(event, userId, userId);
 
           return 'done';
         })
@@ -195,11 +195,24 @@ describe('deleteAccount', () => {
     expect([...kept.values()].filter(Boolean)).toEqual([]);
   });
 
+  it('deletes nothing when the page showed another account', async () => {
+    const fetch = answerDeletionWith(200, {});
+
+    const { failure, cookies } = await call((event) =>
+      deleteAccount(event, userId, '7d9d1b52-57a4-4a43-9a53-0e4f4a0c9b77')
+    );
+
+    expect(failure).toMatchObject({ statusCode: 409 });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(cookies).toEqual([]);
+    expect(track).not.toHaveBeenCalled();
+  });
+
   it('keeps the session and records nothing when Auth refuses', async () => {
     answerDeletionWith(401, { message: 'Invalid API key' });
 
     const { failure, cookies } = await call((event) =>
-      deleteAccount(event, userId)
+      deleteAccount(event, userId, userId)
     );
 
     expect(failure).toEqual(new Error('Account deletion failed'));

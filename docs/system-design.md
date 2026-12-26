@@ -63,7 +63,7 @@ A route that needs a user answers 401 when there is no session and 503 when the 
 
 ## Account deletion
 
-Users delete their own account on the account page, and it takes effect at once: the server removes the Supabase Auth account with the secret key, and the database cascades to everything the user owns. There is no grace period or request queue, so there is nothing for the operator to process. An access token already issued elsewhere stays valid until it expires, so code that writes for a user relies on the foreign keys to refuse a deleted account.
+Users delete their own account on the account page, and it takes effect at once: the server removes the Supabase Auth account with the secret key, and the database cascades to everything the user owns. There is no grace period or request queue, so there is nothing for the operator to process. The page also sends the id of the account it shows, and the server refuses if the session belongs to another one, as happens after switching accounts in a second tab. An access token already issued elsewhere stays valid until it expires, so code that writes for a user relies on the foreign keys to refuse a deleted account.
 
 ## Authorization
 

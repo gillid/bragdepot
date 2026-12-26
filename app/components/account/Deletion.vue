@@ -8,11 +8,20 @@ const isDeleting = ref(false);
 async function deleteAccount() {
   isDeleting.value = true;
   try {
-    await api('/api/account', { method: 'DELETE' });
-  } catch {
+    await api('/api/account', {
+      method: 'DELETE',
+      body: { userId: currentUser.value?.id },
+    });
+  } catch (error) {
     // Cleared by useApi when the session has ended, and it has already moved on.
     if (currentUser.value) {
-      toast.add({ title: 'Deletion failed. Try again.', color: 'error' });
+      const title =
+        error instanceof Error &&
+        'statusCode' in error &&
+        error.statusCode === 409
+          ? 'You are now logged in to another account. Reload the page.'
+          : 'Deletion failed. Try again.';
+      toast.add({ title, color: 'error' });
     }
     return;
   } finally {
