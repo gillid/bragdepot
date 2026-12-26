@@ -171,6 +171,7 @@ describe('recordRefusedSignIn', () => {
     ],
     ['server_error', undefined, { reason: 'refused', cause: 'server_error' }],
     ['anything', '<script>', { reason: 'refused', cause: undefined }],
+    ['server_error', 'unlisted', { reason: 'refused', cause: 'server_error' }],
   ])(
     'records %s with code %s without an error report',
     async (error, code, properties) => {

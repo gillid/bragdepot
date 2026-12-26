@@ -62,8 +62,10 @@ const REFUSAL_CAUSES = [
   'bad_oauth_callback',
   'bad_oauth_state',
   'provider_disabled',
+  'provider_email_needs_verification',
   'signup_disabled',
   'unexpected_failure',
+  'user_banned',
   'validation_failed',
 ] as const;
 
@@ -78,7 +80,10 @@ export function recordRefusedSignIn(
     track(event, 'sign_in_failed', { reason: 'cancelled' });
     return;
   }
-  const cause = REFUSAL_CAUSES.find((known) => known === (code ?? reason));
+  // The code says more than the error, when it is one we know.
+  const cause =
+    REFUSAL_CAUSES.find((known) => known === code) ??
+    REFUSAL_CAUSES.find((known) => known === reason);
   track(event, 'sign_in_failed', { reason: 'refused', cause });
 }
 
