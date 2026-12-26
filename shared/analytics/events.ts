@@ -1,4 +1,5 @@
 export interface AnalyticsEvents {
+  signed_up: Record<string, never>;
   signed_in: Record<string, never>;
   sign_in_started: Record<string, never>;
   sign_in_failed: {

@@ -51,6 +51,8 @@ GitHub is the only way to sign in, and the first sign-in creates the account. Em
 
 The whole flow runs in Nitro (`server/api/auth/`), and no Supabase client runs in the browser. The session therefore lives in `HttpOnly` cookies, out of reach of page scripts, which matters in an app that handles encryption keys there. Server middleware verifies the session on each request, and responses to signed-in users are not cacheable.
 
+The first successful sign-in creates the account's row in the app database, which is how a sign-up is told from a returning sign-in. A failed write does not block sign-in; the next one tries again, so code that needs the row must not assume it exists.
+
 Auth calls come from the server, so with a secret key configured each one carries the visitor's IP, and Supabase's per-IP rate limits apply to each visitor instead of to all users together. The IP is taken from `x-forwarded-for`, which Vercel sets itself; a host that passes the client's header through would let callers choose it.
 
 One limit is accepted for now:

@@ -90,11 +90,11 @@ export async function completeSignIn(event: H3Event, code: string) {
   if (error) {
     track(event, 'sign_in_failed', { reason: 'exchange_failed' });
 
-    return false;
+    return undefined;
   }
   track(event, 'signed_in', {}, data.user.id);
 
-  return true;
+  return data.user.id;
 }
 
 // Local scope: other devices stay signed in.

@@ -109,7 +109,7 @@ describe('completeSignIn', () => {
       completeSignIn(event, 'code')
     );
 
-    expect(result).toBe(true);
+    expect(result).toBe(user.id);
     expect(cookies).toContainEqual(
       expect.stringMatching(/^sb-auth-auth-token=base64-.*HttpOnly/)
     );
@@ -130,7 +130,7 @@ describe('completeSignIn', () => {
       completeSignIn(event, 'code')
     );
 
-    expect(result).toBe(false);
+    expect(result).toBeUndefined();
     expect(reportError).toHaveBeenCalledTimes(times);
     expect(track).toHaveBeenCalledWith(expect.anything(), 'sign_in_failed', {
       reason: 'exchange_failed',
