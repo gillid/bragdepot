@@ -64,6 +64,20 @@ export default defineAppConfig({
         },
       },
     },
+    // Nuxt UI adds a shadow and a scale animation, which docs/design-system.md rules out.
+    modal: {
+      variants: {
+        transition: {
+          true: {
+            overlay:
+              'data-[state=closed]:animate-none data-[state=open]:animate-none',
+            content:
+              'data-[state=closed]:animate-none data-[state=open]:animate-none',
+          },
+        },
+        fullscreen: { false: { content: 'shadow-none' } },
+      },
+    },
     colors: {
       primary: 'safety',
       neutral: 'depot',

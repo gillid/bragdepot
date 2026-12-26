@@ -19,7 +19,7 @@ PostHog provides product and web analytics, error tracking and feature flags, in
 
 ## Scrubbing
 
-`shared/analytics/scrub.ts` runs on every event from both sides. It replaces each error message, because messages can quote the input that failed, and keeps the type and the stack frames that point at code. It drops page titles and removes query strings, hashes and UUIDs from URLs. Server stack frames include the surrounding source lines, which are public. Server errors are reported for 5xx responses and failures without a status, not for expected 4xx.
+`shared/analytics/scrub.ts` runs on every event from both sides. It replaces each error message, because messages can quote the input that failed, and keeps the type and the stack frames that point at code. It drops page titles and removes query strings, hashes and UUIDs from URLs. Server stack frames include the surrounding source lines, which are public. Server errors are reported for 5xx responses and failures without a status, not for expected 4xx. A refused sign-in is an event (`sign_in_failed`, with its cause), not an error report, and a session cookie that cannot be read is ignored.
 
 Feature flag requests from the browser do not pass through it, so the proxy scrubs them.
 
@@ -30,6 +30,8 @@ The browser talks only to `/api/ev`, which forwards to PostHog's EU hosts. That 
 ## Identity
 
 One id follows a visitor across visits, anonymous and logged in. The browser SDK owns it, in local storage and a first-party cookie, and the server reads that cookie, with the session id, for its own events and errors. Logging in calls `identify()` with the user id (never email or name), which joins the earlier anonymous activity to the account; logging out resets it.
+
+Deleting an account keeps its PostHog person and events and sets `account_deleted` on the person, so that it can be left out of insights. Signing up again makes a new account and a new person.
 
 Server events use the signed-in user, then the id in the cookie, and otherwise the fixed id `server`. The cookie is controlled by the client, so it is for analytics only, never authorization. Only signed-in activity creates a person in PostHog.
 
