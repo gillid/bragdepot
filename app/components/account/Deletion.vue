@@ -36,6 +36,7 @@ async function deleteAccount() {
         description="Your account and everything stored with it will be removed. This cannot be undone."
         :dismissible="!isDeleting"
         :close="!isDeleting"
+        :ui="{ content: 'before:h-1 before:shrink-0 before:hazard-stripe' }"
       >
         <UButton
           label="Delete account"
