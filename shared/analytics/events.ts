@@ -1,5 +1,30 @@
+// The error parameters are the caller's text, so only known values are recorded.
+export const REFUSAL_CAUSES = [
+  'access_denied',
+  'invalid_request',
+  'invalid_scope',
+  'server_error',
+  'temporarily_unavailable',
+  'unauthorized_client',
+  'unsupported_response_type',
+  'bad_oauth_callback',
+  'bad_oauth_state',
+  'provider_disabled',
+  'provider_email_needs_verification',
+  'signup_disabled',
+  'unexpected_failure',
+  'user_banned',
+  'validation_failed',
+] as const;
+
 export interface AnalyticsEvents {
+  signed_up: Record<string, never>;
   signed_in: Record<string, never>;
-  sign_in_failed: { reason: 'cancelled' | 'refused' | 'exchange_failed' };
+  sign_in_started: Record<string, never>;
+  sign_in_failed: {
+    reason: 'cancelled' | 'refused' | 'exchange_failed';
+    cause?: (typeof REFUSAL_CAUSES)[number];
+  };
   signed_out: Record<string, never>;
+  account_deleted: { $set: { account_deleted: true } };
 }

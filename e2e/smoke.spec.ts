@@ -16,6 +16,7 @@ const protectedPaths = [
   '/encryption-key',
   '/backup',
   '/usage',
+  '/account',
 ];
 
 for (const path of paths) {
@@ -56,6 +57,12 @@ test('a cancelled sign-in comes back with an explanation', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/auth\?error=sign-in$/);
   await expect(page.getByRole('alert')).toContainText('did not finish');
+});
+
+test('an ended session is explained on the log-in page', async ({ page }) => {
+  await page.goto('/auth?error=session');
+
+  await expect(page.getByRole('alert')).toContainText('session ended');
 });
 
 test('the header button leads to log in', async ({ page }) => {

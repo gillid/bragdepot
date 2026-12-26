@@ -54,6 +54,15 @@
   --ui-border-inverted: var(--color-depot-200);
 }
 
+/* Marks destructive actions; see docs/design-system.md. */
+@utility hazard-stripe {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-safety-500) 0 8px,
+    var(--color-depot-900) 8px 16px
+  );
+}
+
 @layer base {
   h1,
   h2,

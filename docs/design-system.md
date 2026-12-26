@@ -4,7 +4,7 @@ description: Visual identity and UI principles (industrial depot look, palette r
 
 # Design system
 
-Status: the identity, tokens and button theme are implemented; the panel, hazard stripe and banner are not. The layout is implemented. Tokens live in `app/assets/css/main.css` (colors, font, radius, control border), the Nuxt UI color and icon mapping and the button theme (uppercase, disabled and loading states) in `app/app.config.ts`, and the font and dark-only color mode in `nuxt.config.ts`. Change this doc first, then those files.
+Status: the identity, tokens and button theme are implemented; the panel and banner are not. The hazard stripe is the `hazard-stripe` utility in `main.css`. The layout is implemented. Tokens live in `app/assets/css/main.css` (colors, font, radius, control border), the Nuxt UI color and icon mapping and the button theme (uppercase, disabled and loading states) in `app/app.config.ts`, and the font and dark-only color mode in `nuxt.config.ts`. Change this doc first, then those files.
 
 ## Idea
 
@@ -80,7 +80,7 @@ No animations: nothing moves on its own, loops (loading spinners aside) or draws
 - Controls do not move when pressed; only their colors, borders and fills change, over 120ms.
 - Engaging (hover, focus, press) uses `ease-switch` from `main.css`: resistance, then snap. Leaving it (pointer or focus moving away) is a plain ease-out. Releasing a press while still on the control follows `ease-switch` too, since CSS cannot tell that apart from engaging.
 - A pressed button fades its text (or, when filled, its fill) and recovers on release. Fade colors, not `opacity`, which makes text appear to shift.
-- A menu opens and closes within 100ms, and its button's chevron flips.
+- A menu opens and closes within 100ms, and its button's chevron flips. A dialog opens and closes at once.
 - With reduced motion requested, the menu and chevron change instantly; color transitions stay.
 
 ## Status colors

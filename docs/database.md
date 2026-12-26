@@ -31,7 +31,7 @@ Both hosted projects are in Frankfurt, the same region the Vercel functions run 
 
 Signing in locally needs your own GitHub OAuth app, with `http://127.0.0.1:54331/auth/v1/callback` as its callback URL. Copy `.env.example` to `.env` and put the app's client id and secret there first: the local stack reads them only when it starts, so restart it after changing them. Then, with Docker running, `pnpm db:start` runs Postgres and Supabase Auth, and `pnpm db:migrate` applies the migrations. `pnpm db:reset` starts over from an empty database. The port differs from the Supabase default so that another project's local stack can run at the same time.
 
-Auth settings of the hosted projects are set by hand in each dashboard, since `supabase/config.toml` applies to the local stack only. Both enable GitHub, disable the email provider (which is on by default) and allow their own `/api/auth/callback` as a redirect URL.
+Auth settings of the hosted projects are set by hand in each dashboard, since `supabase/config.toml` applies to the local stack only. Both enable GitHub, disable the email provider (which is on by default) and allow their own `/api/auth/callback` as a redirect URL. Both also enable IP address forwarding (Authentication > Rate Limits), and their secret key is set in Vercel as `SUPABASE_SECRET_KEY`. Without the key, accounts cannot be deleted and rate limits are shared by all users.
 
 ## Connection
 

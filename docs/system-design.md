@@ -51,10 +51,19 @@ GitHub is the only way to sign in, and the first sign-in creates the account. Em
 
 The whole flow runs in Nitro (`server/api/auth/`), and no Supabase client runs in the browser. The session therefore lives in `HttpOnly` cookies, out of reach of page scripts, which matters in an app that handles encryption keys there. Server middleware verifies the session on each request, and responses to signed-in users are not cacheable.
 
-Two limits are accepted for now:
+The first successful sign-in creates the account's row in the app database, which is how a sign-up is told from a returning sign-in. A failed write does not block sign-in; the next one tries again, so code that needs the row must not assume it exists.
+
+Auth calls come from the server, so with a secret key configured each one carries the visitor's IP, and Supabase's per-IP rate limits apply to each visitor instead of to all users together. The IP is taken from `x-forwarded-for`, which Vercel sets itself; a host that passes the client's header through would let callers choose it.
+
+One limit is accepted for now:
 
 - While Supabase Auth is unreachable, a visitor whose access token has expired waits about 25 seconds, the library's own retry window, and then appears logged out. Cutting it short would take hand-built handling around the library.
-- Auth calls come from the server, so its per-IP rate limits are shared by all users, and a refresh refused for that reason ends the session. Anyone can use a limit up on purpose with forged cookies and so sign others out. Supabase can be given the visitor's IP, which needs a secret key; not set up.
+
+A route that needs a user answers 401 when there is no session and 503 when the session could not be checked. The client calls the app's API through one helper, which answers any 401 by sending the user to log in: the server refreshes sessions itself, so there is nothing for the client to retry.
+
+## Account deletion
+
+Users delete their own account on the account page, and it takes effect at once: the server removes the Supabase Auth account with the secret key, and the database cascades to everything the user owns. There is no grace period or request queue, so there is nothing for the operator to process. The page also sends the id of the account it shows, and the server refuses if the session belongs to another one, as happens after switching accounts in a second tab. An access token already issued elsewhere stays valid until it expires, so code that writes for a user relies on the foreign keys to refuse a deleted account.
 
 ## Authorization
 

@@ -1,0 +1,17 @@
+// The server refreshes the session itself, so a 401 means logging in again.
+export function useApi() {
+  const currentUser = useCurrentUser();
+
+  return $fetch.create({
+    onRequest() {
+      // A server-side request carries no cookies, so it would always get a 401.
+      if (import.meta.server) throw new Error('useApi is browser only');
+    },
+    async onResponseError({ response }) {
+      if (response.status !== 401) return;
+
+      currentUser.value = null;
+      await navigateTo('/auth?error=session');
+    },
+  });
+}
