@@ -1,31 +1,19 @@
 <script setup lang="ts">
 const currentUser = useCurrentUser();
+const api = useApi();
 const toast = useToast();
 const isOpen = ref(false);
 const isDeleting = ref(false);
 
-// The session ended elsewhere, so trying again cannot work.
-function isSignedOut(error: unknown) {
-  return (
-    error instanceof Error && 'statusCode' in error && error.statusCode === 401
-  );
-}
-
 async function deleteAccount() {
   isDeleting.value = true;
   try {
-    await $fetch('/api/account', { method: 'DELETE' });
-  } catch (error) {
-    if (isSignedOut(error)) {
-      currentUser.value = null;
-      await navigateTo('/auth');
-      toast.add({
-        title: 'Your session ended. Log in to check your account.',
-        color: 'error',
-      });
-      return;
+    await api('/api/account', { method: 'DELETE' });
+  } catch {
+    // Cleared by useApi when the session has ended, and it has already moved on.
+    if (currentUser.value) {
+      toast.add({ title: 'Deletion failed. Try again.', color: 'error' });
     }
-    toast.add({ title: 'Deletion failed. Try again.', color: 'error' });
     return;
   } finally {
     isDeleting.value = false;

@@ -59,6 +59,8 @@ One limit is accepted for now:
 
 - While Supabase Auth is unreachable, a visitor whose access token has expired waits about 25 seconds, the library's own retry window, and then appears logged out. Cutting it short would take hand-built handling around the library.
 
+A route that needs a user answers 401 when there is no session and 503 when the session could not be checked. The client calls the app's API through one helper, which answers any 401 by sending the user to log in: the server refreshes sessions itself, so there is nothing for the client to retry.
+
 ## Account deletion
 
 Users delete their own account on the account page, and it takes effect at once: the server removes the Supabase Auth account with the secret key, and the database cascades to everything the user owns. There is no grace period or request queue, so there is nothing for the operator to process. An access token already issued elsewhere stays valid until it expires, so code that writes for a user relies on the foreign keys to refuse a deleted account.

@@ -201,12 +201,19 @@ describe('getCurrentUser', () => {
   it('treats the visitor as anonymous and reports when Auth is down', async () => {
     vi.useFakeTimers();
     vi.stubGlobal('fetch', authIsDown);
+    let unavailable: boolean | undefined;
 
     const { result } = await skippingWaits(
-      call(`sb-auth-auth-token=${expiredSession}`, getCurrentUser)
+      call(`sb-auth-auth-token=${expiredSession}`, async (event) => {
+        const user = await getCurrentUser(event);
+        unavailable = event.context.authUnavailable;
+
+        return user;
+      })
     );
 
     expect(result).toBeUndefined();
+    expect(unavailable).toBe(true);
     expect(reportError).toHaveBeenCalled();
   });
 
@@ -265,6 +272,23 @@ describe('getCurrentUser', () => {
       expect(sent.get('sb-forwarded-for')).toBe(ip);
     }
   );
+
+  it('does not call a refused refresh an outage', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(Response.json({ msg: 'gone' }, { status: 400 }))
+    );
+
+    const { result } = await call(
+      `sb-auth-auth-token=${expiredSession}`,
+      async (event) => {
+        await getCurrentUser(event);
+
+        return event.context.authUnavailable;
+      }
+    );
+
+    expect(result).toBeUndefined();
+  });
 
   it('keeps pages up when auth is not configured', async () => {
     vi.stubEnv('SUPABASE_URL', '');

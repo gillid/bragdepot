@@ -3,6 +3,13 @@ definePageMeta({ middleware: 'guest' });
 usePageTitle('Log in / Sign up');
 
 const route = useRoute();
+const errorMessage = computed(() => {
+  if (!route.query.error) return undefined;
+
+  return route.query.error === 'session'
+    ? 'Your session ended. Log in again.'
+    : 'GitHub sign-in did not finish. Try again.';
+});
 </script>
 
 <template>
@@ -11,8 +18,8 @@ const route = useRoute();
     <p class="mt-4 text-muted">
       Your GitHub account is your BragDepot account.
     </p>
-    <p v-if="route.query.error" role="alert" class="mt-4 text-error">
-      GitHub sign-in did not finish. Try again.
+    <p v-if="errorMessage" role="alert" class="mt-4 text-error">
+      {{ errorMessage }}
     </p>
     <UButton
       to="/api/auth/github"

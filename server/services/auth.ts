@@ -1,4 +1,7 @@
-import type { AuthError } from '@supabase/supabase-js';
+import {
+  isAuthRetryableFetchError,
+  type AuthError,
+} from '@supabase/supabase-js';
 import type { H3Event } from 'h3';
 import { REFUSAL_CAUSES } from '#shared/analytics/events';
 import { analyticsIdentity } from '../analytics/identity';
@@ -25,6 +28,7 @@ export async function getCurrentUser(event: H3Event) {
   } catch (error) {
     // Broken auth must not take the public pages with it.
     reportError(event, error);
+    event.context.authUnavailable = true;
 
     return undefined;
   }
@@ -32,6 +36,7 @@ export async function getCurrentUser(event: H3Event) {
   try {
     const { data, error } = await auth.getClaims();
     reportBreakage(event, error);
+    if (isAuthRetryableFetchError(error)) event.context.authUnavailable = true;
 
     return toCurrentUser(data?.claims);
   } catch {

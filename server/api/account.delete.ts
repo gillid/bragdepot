@@ -1,10 +1,10 @@
 import { deleteAccount } from '../services/accounts';
+import { requireUser } from '../utils/require-user';
 
 export default defineEventHandler(async (event) => {
-  const { user } = event.context;
-  if (!user) throw createError({ statusCode: 401 });
+  const { id } = requireUser(event);
 
-  await deleteAccount(event, user.id);
+  await deleteAccount(event, id);
 
   return sendNoContent(event);
 });
