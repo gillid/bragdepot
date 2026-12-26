@@ -4,6 +4,7 @@ import { analyticsIdentity } from '../analytics/identity';
 import { track } from '../analytics/track';
 import { createAuthClient } from '../auth/client';
 import { toCurrentUser } from '../auth/current-user';
+import { clearSessionCookies } from '../auth/session-cookies';
 import { reportError } from '../utils/report-error';
 
 // Other 4xx answers are ordinary ends of a session or sign-in; a rejected key or rate limit is not.
@@ -17,15 +18,23 @@ function reportBreakage(event: H3Event, error: AuthError | null) {
 }
 
 export async function getCurrentUser(event: H3Event) {
+  let auth;
   try {
-    const { data, error } = await createAuthClient(event).auth.getClaims();
-    reportBreakage(event, error);
-
-    return toCurrentUser(data?.claims);
+    ({ auth } = createAuthClient(event));
   } catch (error) {
     // Broken auth must not take the public pages with it.
     reportError(event, error);
 
+    return undefined;
+  }
+
+  try {
+    const { data, error } = await auth.getClaims();
+    reportBreakage(event, error);
+
+    return toCurrentUser(data?.claims);
+  } catch {
+    // Auth failures are returned, so only a malformed cookie, which anyone can send, throws.
     return undefined;
   }
 }
@@ -36,24 +45,41 @@ export async function startGithubSignIn(event: H3Event, callbackUrl: string) {
     options: { redirectTo: callbackUrl },
   });
   if (error) throw error;
+  track(event, 'sign_in_started', {});
 
   return data.url;
 }
 
-// Declining on GitHub is a choice; any other error means sign-in is broken.
+// The error parameters are the caller's text, so only known values are recorded.
+const REFUSAL_CAUSES = [
+  'access_denied',
+  'invalid_request',
+  'invalid_scope',
+  'server_error',
+  'temporarily_unavailable',
+  'unauthorized_client',
+  'unsupported_response_type',
+  'bad_oauth_callback',
+  'bad_oauth_state',
+  'provider_disabled',
+  'signup_disabled',
+  'unexpected_failure',
+  'validation_failed',
+] as const;
+
+// Anyone can call the callback, so a refusal is an event and never an error report.
 export function recordRefusedSignIn(
   event: H3Event,
   reason: string,
   code?: string
 ) {
-  // Supabase's own refusals also say access_denied, but carry a code.
-  const cancelled = reason === 'access_denied' && !code;
-  track(event, 'sign_in_failed', {
-    reason: cancelled ? 'cancelled' : 'refused',
-  });
-  if (!cancelled) {
-    reportError(event, new Error('GitHub sign-in was refused'));
+  // Declining on GitHub is a choice. Supabase's own refusals also say access_denied, but carry a code.
+  if (reason === 'access_denied' && !code) {
+    track(event, 'sign_in_failed', { reason: 'cancelled' });
+    return;
   }
+  const cause = REFUSAL_CAUSES.find((known) => known === (code ?? reason));
+  track(event, 'sign_in_failed', { reason: 'refused', cause });
 }
 
 export async function completeSignIn(event: H3Event, code: string) {
@@ -71,12 +97,21 @@ export async function completeSignIn(event: H3Event, code: string) {
   return true;
 }
 
+// Local scope: other devices stay signed in.
+export async function endSession(event: H3Event) {
+  const { auth } = createAuthClient(event);
+  try {
+    // The cookies go even if Auth is down.
+    const { error } = await auth.signOut({ scope: 'local' });
+    reportBreakage(event, error);
+  } catch {
+    // A malformed cookie makes the library throw before it removes anything.
+    clearSessionCookies(event);
+  }
+}
+
 export async function signOut(event: H3Event) {
-  // Local scope: other devices stay signed in. The cookies go even if Auth is down.
-  const { error } = await createAuthClient(event).auth.signOut({
-    scope: 'local',
-  });
-  reportBreakage(event, error);
+  await endSession(event);
   // From the browser's own id, so Auth being down does not lose the event.
   if (analyticsIdentity(event).isAccount) track(event, 'signed_out', {});
 }

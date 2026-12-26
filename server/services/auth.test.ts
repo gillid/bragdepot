@@ -7,6 +7,7 @@ import {
   getCurrentUser,
   recordRefusedSignIn,
   signOut,
+  startGithubSignIn,
 } from './auth';
 
 vi.mock('../analytics/track', () => ({ track: vi.fn() }));
@@ -29,7 +30,11 @@ const expiredSession = toCookie({
 
 const authIsDown = () => Promise.reject(new TypeError('fetch failed'));
 
-async function call<T>(cookie: string, run: (event: H3Event) => Promise<T>) {
+async function call<T>(
+  cookie: string,
+  run: (event: H3Event) => Promise<T>,
+  headers: Record<string, string> = {}
+) {
   let result: T | undefined;
   const app = createApp().use(
     eventHandler(async (event) => {
@@ -39,7 +44,7 @@ async function call<T>(cookie: string, run: (event: H3Event) => Promise<T>) {
     })
   );
   const response = await toWebHandler(app)(
-    new Request('http://localhost/', { headers: { cookie } })
+    new Request('http://localhost/', { headers: { cookie, ...headers } })
   );
 
   return { result, cookies: response.headers.getSetCookie() };
@@ -51,6 +56,23 @@ async function skippingWaits<T>(work: Promise<T>) {
 
   return work;
 }
+
+describe('startGithubSignIn', () => {
+  it('records the start and keeps the secret key out of the URL', async () => {
+    vi.stubEnv('SUPABASE_SECRET_KEY', 'sb_secret_example');
+
+    const { result } = await call('', (event) =>
+      startGithubSignIn(event, 'http://localhost/api/auth/callback')
+    );
+
+    expect(result).not.toContain('sb_secret');
+    expect(track).toHaveBeenCalledWith(
+      expect.anything(),
+      'sign_in_started',
+      {}
+    );
+  });
+});
 
 beforeEach(() => {
   vi.stubGlobal('useRuntimeConfig', () => ({
@@ -141,18 +163,25 @@ describe('completeSignIn', () => {
 
 describe('recordRefusedSignIn', () => {
   it.each([
-    ['access_denied', undefined, 0, 'cancelled'],
-    ['access_denied', 'signup_disabled', 1, 'refused'],
-    ['server_error', undefined, 1, 'refused'],
+    ['access_denied', undefined, { reason: 'cancelled' }],
+    [
+      'access_denied',
+      'signup_disabled',
+      { reason: 'refused', cause: 'signup_disabled' },
+    ],
+    ['server_error', undefined, { reason: 'refused', cause: 'server_error' }],
+    ['anything', '<script>', { reason: 'refused', cause: undefined }],
   ])(
-    '%s with code %s is reported %i times as %s',
-    async (error, code, times, reason) => {
+    'records %s with code %s without an error report',
+    async (error, code, properties) => {
       await call('', async (event) => recordRefusedSignIn(event, error, code));
 
-      expect(reportError).toHaveBeenCalledTimes(times);
-      expect(track).toHaveBeenCalledWith(expect.anything(), 'sign_in_failed', {
-        reason,
-      });
+      expect(track).toHaveBeenCalledWith(
+        expect.anything(),
+        'sign_in_failed',
+        properties
+      );
+      expect(reportError).not.toHaveBeenCalled();
     }
   );
 });
@@ -198,6 +227,22 @@ describe('getCurrentUser', () => {
     expect(reportError).not.toHaveBeenCalled();
   });
 
+  it('reports nothing for a token whose header is not an object', async () => {
+    const forged = toCookie({
+      access_token: 'bnVsbA.eyJleHAiOjk5OTk5OTk5OTl9.x',
+      refresh_token: 'refresh',
+      expires_at: 9999999999,
+    });
+
+    const { result } = await call(
+      `sb-auth-auth-token=${forged}`,
+      getCurrentUser
+    );
+
+    expect(result).toBeUndefined();
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
   it('keeps pages up when auth is not configured', async () => {
     vi.stubEnv('SUPABASE_URL', '');
 
@@ -220,6 +265,20 @@ describe('signOut', () => {
     );
 
     expect(track).toHaveBeenCalledWith(expect.anything(), 'signed_out', {});
+  });
+
+  it('clears a forged session that makes the library throw', async () => {
+    const forged = toCookie({
+      access_token: 'x',
+      refresh_token: '',
+      expires_at: 1,
+    });
+
+    const { cookies } = await call(`sb-auth-auth-token=${forged}`, signOut);
+
+    expect(cookies).toContainEqual(
+      expect.stringMatching(/^sb-auth-auth-token=; Max-Age=0/)
+    );
   });
 
   it('records nothing when nobody was signed in', async () => {

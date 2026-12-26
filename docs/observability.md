@@ -19,7 +19,7 @@ PostHog provides product and web analytics, error tracking and feature flags, in
 
 ## Scrubbing
 
-`shared/analytics/scrub.ts` runs on every event from both sides. It replaces each error message, because messages can quote the input that failed, and keeps the type and the stack frames that point at code. It drops page titles and removes query strings, hashes and UUIDs from URLs. Server stack frames include the surrounding source lines, which are public. Server errors are reported for 5xx responses and failures without a status, not for expected 4xx.
+`shared/analytics/scrub.ts` runs on every event from both sides. It replaces each error message, because messages can quote the input that failed, and keeps the type and the stack frames that point at code. It drops page titles and removes query strings, hashes and UUIDs from URLs. Server stack frames include the surrounding source lines, which are public. Server errors are reported for 5xx responses and failures without a status, not for expected 4xx. A refused sign-in is an event (`sign_in_failed`, with its cause), not an error report, and a session cookie that cannot be read is ignored.
 
 Feature flag requests from the browser do not pass through it, so the proxy scrubs them.
 
