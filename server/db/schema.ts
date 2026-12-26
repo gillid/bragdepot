@@ -1,2 +1,74 @@
-// No tables yet; drizzle-kit needs the module to exist.
-export {};
+import { sql } from 'drizzle-orm';
+import {
+  customType,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import { authUsers } from 'drizzle-orm/supabase';
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
+
+function instant(name: string) {
+  return timestamp(name, { withTimezone: true });
+}
+
+function ownerId() {
+  return uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' });
+}
+
+export const users = pgTable('users', {
+  id: uuid('id')
+    .primaryKey()
+    .references(() => authUsers.id, { onDelete: 'cascade' }),
+  mcpTokenHash: bytea('mcp_token_hash').unique(),
+  savedKey: bytea('saved_key'),
+  rateLimitAt: instant('rate_limit_at').notNull().defaultNow(),
+  createdAt: instant('created_at').notNull().defaultNow(),
+});
+
+export const entries = pgTable(
+  'entries',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: ownerId(),
+    payload: bytea('payload').notNull(),
+    createdAt: instant('created_at').notNull().defaultNow(),
+    updatedAt: instant('updated_at')
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => sql`now()`),
+  },
+  (table) => [index('entries_user_id_index').on(table.userId)]
+);
+
+export const llmOperation = pgEnum('llm_operation', [
+  'push',
+  'pull',
+]);
+
+export const llmUsage = pgTable(
+  'llm_usage',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: ownerId(),
+    operation: llmOperation('operation').notNull(),
+    model: text('model').notNull(),
+    inputTokens: integer('input_tokens').notNull(),
+    outputTokens: integer('output_tokens').notNull(),
+    costMicroUsd: integer('cost_micro_usd').notNull(),
+    createdAt: instant('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('llm_usage_user_id_created_at_index').on(
+      table.userId,
+      table.createdAt
+    ),
+  ]
+);

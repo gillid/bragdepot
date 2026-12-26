@@ -24,9 +24,9 @@ Nothing derived from entry content is stored next to the entries: no embeddings,
 
 ## Push
 
-After selection, the LLM filters noise, deduplicates and links related work, and returns the records to create and update, if any. The server validates that list, encrypts it and writes it to the database. The MCP client gets back a short summary of what changed, and names anything useful that is missing, such as scale.
+After selection, the LLM filters noise, deduplicates, and returns the records to create and update, if any. The server validates that list, encrypts it and writes it to the database. The MCP client gets back a short summary of what changed, and names anything useful that is missing, such as scale.
 
-Links between related work are explicit relations between records, not keyword matches.
+Related work is not linked at rest (see `database.md`). A smart, multi-step pull over the raw entries connects it for the goal at hand.
 
 ## Raw pull
 
@@ -41,6 +41,5 @@ After selection, the LLM frames the records for the requested output (see `produ
 - How selection works (for example, in-memory full-text ranking built per request, a cheap LLM pass, or both), and whether it is always on.
 - Whether a raw pull accepts filters (for example, a date range or a text query) or always returns everything.
 - Cost and latency as the number of entries grows, since every request fetches and decrypts everything.
-- The record and link schema.
 - Two concurrent pushes touching the same entry.
 - Prompts, evaluation, and provider wiring.
