@@ -243,6 +243,28 @@ describe('getCurrentUser', () => {
     expect(reportError).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['sb_secret_example', 'sb_secret_example', '203.0.113.7'],
+    ['', 'sb_publishable_example', null],
+  ])(
+    'with secret key "%s" calls Auth as %s forwarding %s',
+    async (secret, key, ip) => {
+      vi.stubEnv('SUPABASE_SECRET_KEY', secret);
+      const fetch = vi.fn<typeof globalThis.fetch>(() =>
+        Promise.resolve(Response.json({}, { status: 400 }))
+      );
+      vi.stubGlobal('fetch', fetch);
+
+      await call(`sb-auth-auth-token=${expiredSession}`, getCurrentUser, {
+        'x-forwarded-for': '203.0.113.7',
+      });
+
+      const sent = new Headers(fetch.mock.calls[0]?.[1]?.headers);
+      expect(sent.get('apikey')).toBe(key);
+      expect(sent.get('sb-forwarded-for')).toBe(ip);
+    }
+  );
+
   it('keeps pages up when auth is not configured', async () => {
     vi.stubEnv('SUPABASE_URL', '');
 

@@ -51,10 +51,11 @@ GitHub is the only way to sign in, and the first sign-in creates the account. Em
 
 The whole flow runs in Nitro (`server/api/auth/`), and no Supabase client runs in the browser. The session therefore lives in `HttpOnly` cookies, out of reach of page scripts, which matters in an app that handles encryption keys there. Server middleware verifies the session on each request, and responses to signed-in users are not cacheable.
 
-Two limits are accepted for now:
+Auth calls come from the server, so with a secret key configured each one carries the visitor's IP, and Supabase's per-IP rate limits apply to each visitor instead of to all users together. The IP is taken from `x-forwarded-for`, which Vercel sets itself; a host that passes the client's header through would let callers choose it.
+
+One limit is accepted for now:
 
 - While Supabase Auth is unreachable, a visitor whose access token has expired waits about 25 seconds, the library's own retry window, and then appears logged out. Cutting it short would take hand-built handling around the library.
-- Auth calls come from the server, so its per-IP rate limits are shared by all users, and a refresh refused for that reason ends the session. Anyone can use a limit up on purpose with forged cookies and so sign others out. Supabase can be given the visitor's IP, which needs a secret key; not set up.
 
 ## Authorization
 

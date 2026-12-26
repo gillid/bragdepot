@@ -8,6 +8,7 @@ const envSchema = z.object({
 const authEnvSchema = z.object({
   SUPABASE_URL: z.url({ protocol: /^https?$/ }),
   SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+  SUPABASE_SECRET_KEY: z.string().optional(),
 });
 
 export function parseEnv(source: Record<string, string | undefined>) {
