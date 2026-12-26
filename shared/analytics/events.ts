@@ -7,4 +7,5 @@ export interface AnalyticsEvents {
     cause?: string;
   };
   signed_out: Record<string, never>;
+  account_deleted: { $set: { account_deleted: true } };
 }

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { track } from '../analytics/track';
 import { insertUserIfMissing } from '../db/users';
 import { reportError } from '../utils/report-error';
-import { recordAccount } from './accounts';
+import { deleteAccount, recordAccount } from './accounts';
 
 vi.mock('../analytics/track', () => ({ track: vi.fn() }));
 vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
@@ -80,6 +80,65 @@ describe('recordAccount', () => {
 
     expect(failure).toBeUndefined();
     expect(reportError).toHaveBeenCalled();
+    expect(track).not.toHaveBeenCalled();
+  });
+});
+
+describe('deleteAccount', () => {
+  function answerDeletionWith(status: number, body: object) {
+    const fetch = vi.fn<typeof globalThis.fetch>((_input, init) =>
+      Promise.resolve(
+        init?.method === 'POST'
+          ? new Response(null, { status: 204 })
+          : Response.json(body, {
+              status,
+              headers: { 'x-supabase-api-version': '2024-01-01' },
+            })
+      )
+    );
+    vi.stubGlobal('fetch', fetch);
+
+    return fetch;
+  }
+
+  it.each([
+    [200, {}],
+    [404, { code: 'user_not_found', message: 'User not found' }],
+  ])(
+    'ends the session and marks the person after a %i',
+    async (status, body) => {
+      const fetch = answerDeletionWith(status, body);
+
+      const { failure, cookies } = await call((event) =>
+        deleteAccount(event, userId)
+      );
+
+      expect(failure).toBeUndefined();
+      expect(fetch).toHaveBeenCalledWith(
+        `http://auth.test/auth/v1/admin/users/${userId}`,
+        expect.anything()
+      );
+      expect(cookies).toContainEqual(
+        expect.stringMatching(/^sb-auth-auth-token=; Max-Age=0/)
+      );
+      expect(track).toHaveBeenCalledWith(
+        expect.anything(),
+        'account_deleted',
+        { $set: { account_deleted: true } },
+        userId
+      );
+    }
+  );
+
+  it('keeps the session and records nothing when Auth refuses', async () => {
+    answerDeletionWith(401, { message: 'Invalid API key' });
+
+    const { failure, cookies } = await call((event) =>
+      deleteAccount(event, userId)
+    );
+
+    expect(failure).toEqual(new Error('Account deletion failed'));
+    expect(cookies).toEqual([]);
     expect(track).not.toHaveBeenCalled();
   });
 });

@@ -11,6 +11,11 @@ const authEnvSchema = z.object({
   SUPABASE_SECRET_KEY: z.string().optional(),
 });
 
+// Required only to delete accounts, so that sign-in works without it.
+const authAdminEnvSchema = authEnvSchema.extend({
+  SUPABASE_SECRET_KEY: z.string().min(1),
+});
+
 export function parseEnv(source: Record<string, string | undefined>) {
   return envSchema.parse(source);
 }
@@ -21,4 +26,8 @@ export function useEnv() {
 
 export function useAuthEnv() {
   return authEnvSchema.parse(process.env);
+}
+
+export function useAuthAdminEnv() {
+  return authAdminEnvSchema.parse(process.env);
 }

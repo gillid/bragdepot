@@ -16,6 +16,7 @@ const protectedPaths = [
   '/encryption-key',
   '/backup',
   '/usage',
+  '/account',
 ];
 
 for (const path of paths) {

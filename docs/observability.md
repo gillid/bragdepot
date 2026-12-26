@@ -31,6 +31,8 @@ The browser talks only to `/api/ev`, which forwards to PostHog's EU hosts. That 
 
 One id follows a visitor across visits, anonymous and logged in. The browser SDK owns it, in local storage and a first-party cookie, and the server reads that cookie, with the session id, for its own events and errors. Logging in calls `identify()` with the user id (never email or name), which joins the earlier anonymous activity to the account; logging out resets it.
 
+Deleting an account keeps its PostHog person and events and sets `account_deleted` on the person, so that it can be left out of insights. Signing up again makes a new account and a new person.
+
 Server events use the signed-in user, then the id in the cookie, and otherwise the fixed id `server`. The cookie is controlled by the client, so it is for analytics only, never authorization. Only signed-in activity creates a person in PostHog.
 
 Cookies are set without asking for consent. A notice with only a close button says so; closing it is remembered in a cookie, so the server knows whether to render it. This is a deliberate choice of the maintainer.

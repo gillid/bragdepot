@@ -4,7 +4,7 @@ description: Visual identity and UI principles (industrial depot look, palette r
 
 # Design system
 
-Status: the identity, tokens and button theme are implemented; the panel, hazard stripe and banner are not. The layout is implemented. Tokens live in `app/assets/css/main.css` (colors, font, radius, control border), the Nuxt UI color and icon mapping and the button theme (uppercase, disabled and loading states) in `app/app.config.ts`, and the font and dark-only color mode in `nuxt.config.ts`. Change this doc first, then those files.
+Status: the identity, tokens and button theme are implemented; the panel and banner are not. The hazard stripe is the `hazard-stripe` utility in `main.css`. The layout is implemented. Tokens live in `app/assets/css/main.css` (colors, font, radius, control border), the Nuxt UI color and icon mapping and the button theme (uppercase, disabled and loading states) in `app/app.config.ts`, and the font and dark-only color mode in `nuxt.config.ts`. Change this doc first, then those files.
 
 ## Idea
 
