@@ -20,7 +20,7 @@ async function deleteAccount() {
       currentUser.value = null;
       await navigateTo('/auth');
       toast.add({
-        title: 'Nothing was deleted. Log in and try again.',
+        title: 'Your session ended. Log in to check your account.',
         color: 'error',
       });
       return;
