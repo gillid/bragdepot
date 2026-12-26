@@ -80,7 +80,7 @@ No animations: nothing moves on its own, loops (loading spinners aside) or draws
 - Controls do not move when pressed; only their colors, borders and fills change, over 120ms.
 - Engaging (hover, focus, press) uses `ease-switch` from `main.css`: resistance, then snap. Leaving it (pointer or focus moving away) is a plain ease-out. Releasing a press while still on the control follows `ease-switch` too, since CSS cannot tell that apart from engaging.
 - A pressed button fades its text (or, when filled, its fill) and recovers on release. Fade colors, not `opacity`, which makes text appear to shift.
-- A menu opens and closes within 100ms, and its button's chevron flips.
+- A menu opens and closes within 100ms, and its button's chevron flips. A dialog opens and closes at once.
 - With reduced motion requested, the menu and chevron change instantly; color transitions stay.
 
 ## Status colors

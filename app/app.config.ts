@@ -64,6 +64,20 @@ export default defineAppConfig({
         },
       },
     },
+    // Dialogs are flat and appear at once.
+    modal: {
+      variants: {
+        transition: {
+          true: {
+            overlay:
+              'data-[state=closed]:animate-none data-[state=open]:animate-none',
+            content:
+              'data-[state=closed]:animate-none data-[state=open]:animate-none',
+          },
+        },
+        fullscreen: { false: { content: 'shadow-none' } },
+      },
+    },
     colors: {
       primary: 'safety',
       neutral: 'depot',
