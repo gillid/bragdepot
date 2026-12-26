@@ -13,7 +13,8 @@ Filling in a brag document means leaving the editor, so it gets skipped. Months 
 ## The model
 
 - **Capture-first.** You log work from your agent through a personal MCP endpoint instead of a dashboard. Each user gets the endpoint and setup instructions to give to their agent.
-- **Agent instructions.** The MCP instructions tell the agent to push unrelated achievements separately, and to take scale and metrics from the current PR or diff where possible, so the user is not interrupted.
+- **Agent instructions.** The MCP instructions tell the agent to push unrelated achievements separately, and to take scale and metrics from the current PR or diff where possible, so the user is not interrupted. An entry has no separate field for context, so the problem carries what is needed to understand it later, including the employer or project where that matters.
+- **One access token per user.** Replacing it disconnects every client.
 - **Neutral facts at rest.** Entries are stored concisely, without corporate fluff and without invented metrics.
 - **Framing on pull.** The same facts become different outputs depending on what you ask for.
 - **Processed on the fly.** Nothing is indexed. See `entry-processing.md`.
@@ -38,7 +39,7 @@ Users can download a complete backup of their data as a single JSON file and res
 
 ## Pricing (v1)
 
-Storing entries, the MCP interface and encryption are free. Server-side LLM usage is limited to keep hosting sustainable. There is no bring-your-own LLM API key in v1.
+Storing entries, the MCP interface and encryption are free. Server-side LLM usage is limited to keep hosting sustainable, per week, resetting on Monday at 00:00 UTC. There is no bring-your-own LLM API key in v1.
 
 ## Open details
 
