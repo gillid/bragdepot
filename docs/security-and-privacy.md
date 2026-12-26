@@ -34,7 +34,7 @@ description: How brag content is protected (encryption at rest with a user-held 
 
 ## Data-flow rules
 
-- Entry content is encrypted as a whole, `occurred` included. Ids, timestamps and LLM usage figures stay in plaintext, so someone with the database can still see when entries were pushed and edited, which is often close to when the work happened.
+- Entry content is encrypted as a whole, `occurred` included. Ids, timestamps and LLM usage figures stay in plaintext, and payload sizes follow the length of the content. Someone with the database can therefore see how long each entry is and when it was pushed and edited, which is often close to when the work happened.
 - A key is valid if it decrypts the user's entries. No separate check value is stored.
 - Plaintext and keys exist only in memory for the duration of a request. They are never kept in module-level or other cross-request state, because server instances are reused across requests.
 - Plaintext and keys are never logged, never in error reports, never in analytics. Keys travel in headers or request bodies, never in URLs.
