@@ -34,6 +34,8 @@ description: How brag content is protected (encryption at rest with a user-held 
 
 ## Data-flow rules
 
+- Entry content is encrypted as a whole, dates included. Ids, timestamps and LLM usage figures stay in plaintext (see `database.md`).
+- A key is valid if it decrypts the user's entries. No separate check value is stored.
 - Plaintext and keys exist only in memory for the duration of a request. They are never kept in module-level or other cross-request state, because server instances are reused across requests.
 - Plaintext and keys are never logged, never in error reports, never in analytics. Keys travel in headers or request bodies, never in URLs.
 - Supabase Auth holds what GitHub shares at sign-in (email, user name, avatar) and the sessions. The session cookie, which page scripts cannot read, also carries the GitHub tokens that Supabase's library saves with a session. The app does not use them. It receives no content or keys.
@@ -45,9 +47,8 @@ description: How brag content is protected (encryption at rest with a user-held 
 
 Not decided yet; do not treat the lines below as design:
 
-- Cipher specifics: key format, nonce generation and uniqueness, additional authenticated data (row and user binding), key versioning and rotation, and how a wrong key is detected before anything is written.
+- Cipher specifics: key format, nonce generation and uniqueness, additional authenticated data (row and user binding), and key versioning and rotation.
 - How the web UI and MCP clients transmit the key (header names, format). For MCP, a header in the client configuration keeps the key out of the agent's model context, which a tool argument does not.
 - Master key specifics (where the secret lives, rotation), and where a device-saved key lives.
-- Which metadata stays in plaintext (for example, what listing and ordering need).
 - MCP token format, prefix, revocation and usage tracking, and whether the personal MCP URL itself carries the token, since URLs end up in logs.
 - LLM provider wiring (direct provider package versus a gateway), and the provider plan and terms (for example, no training on submitted data).
