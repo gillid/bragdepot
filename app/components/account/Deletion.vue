@@ -19,6 +19,10 @@ async function deleteAccount() {
     if (isSignedOut(error)) {
       currentUser.value = null;
       await navigateTo('/auth');
+      toast.add({
+        title: 'Nothing was deleted. Log in and try again.',
+        color: 'error',
+      });
       return;
     }
     toast.add({ title: 'Deletion failed. Try again.', color: 'error' });
