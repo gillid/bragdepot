@@ -64,7 +64,7 @@ export default defineAppConfig({
         },
       },
     },
-    // Dialogs are flat and appear at once.
+    // Nuxt UI adds a shadow and a scale animation, which docs/design-system.md rules out.
     modal: {
       variants: {
         transition: {
