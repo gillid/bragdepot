@@ -1,9 +1,12 @@
-// For the app's own API. The server refreshes the session itself, so a 401 means logging in again.
-// For the browser only: during server rendering it would send no cookies and so get a 401.
+// The server refreshes the session itself, so a 401 means logging in again.
 export function useApi() {
   const currentUser = useCurrentUser();
 
   return $fetch.create({
+    onRequest() {
+      // A server-side request carries no cookies, so it would always get a 401.
+      if (import.meta.server) throw new Error('useApi is browser only');
+    },
     async onResponseError({ response }) {
       if (response.status !== 401) return;
 
