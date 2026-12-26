@@ -4,11 +4,23 @@ const toast = useToast();
 const isOpen = ref(false);
 const isDeleting = ref(false);
 
+// The session ended elsewhere, so trying again cannot work.
+function isSignedOut(error: unknown) {
+  return (
+    error instanceof Error && 'statusCode' in error && error.statusCode === 401
+  );
+}
+
 async function deleteAccount() {
   isDeleting.value = true;
   try {
     await $fetch('/api/account', { method: 'DELETE' });
-  } catch {
+  } catch (error) {
+    if (isSignedOut(error)) {
+      currentUser.value = null;
+      await navigateTo('/auth');
+      return;
+    }
     toast.add({ title: 'Deletion failed. Try again.', color: 'error' });
     return;
   } finally {
