@@ -1,5 +1,6 @@
 import type { AuthError } from '@supabase/supabase-js';
 import type { H3Event } from 'h3';
+import { REFUSAL_CAUSES } from '#shared/analytics/events';
 import { analyticsIdentity } from '../analytics/identity';
 import { track } from '../analytics/track';
 import { createAuthClient } from '../auth/client';
@@ -49,25 +50,6 @@ export async function startGithubSignIn(event: H3Event, callbackUrl: string) {
 
   return data.url;
 }
-
-// The error parameters are the caller's text, so only known values are recorded.
-const REFUSAL_CAUSES = [
-  'access_denied',
-  'invalid_request',
-  'invalid_scope',
-  'server_error',
-  'temporarily_unavailable',
-  'unauthorized_client',
-  'unsupported_response_type',
-  'bad_oauth_callback',
-  'bad_oauth_state',
-  'provider_disabled',
-  'provider_email_needs_verification',
-  'signup_disabled',
-  'unexpected_failure',
-  'user_banned',
-  'validation_failed',
-] as const;
 
 // Anyone can call the callback, so a refusal is an event and never an error report.
 export function recordRefusedSignIn(
