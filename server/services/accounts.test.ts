@@ -1,6 +1,7 @@
 import { createApp, eventHandler, toWebHandler, type H3Event } from 'h3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { track } from '../analytics/track';
+import middleware from '../middleware/auth';
 import { insertUserIfMissing } from '../db/users';
 import { reportError } from '../utils/report-error';
 import { deleteAccount, recordAccount } from './accounts';
@@ -129,6 +130,70 @@ describe('deleteAccount', () => {
       );
     }
   );
+
+  // The refreshed session fits in one cookie, while the old one came in two.
+  it('leaves no cookie when the session was refreshed on the way in', async () => {
+    const expired = `base64-${Buffer.from(
+      JSON.stringify({
+        access_token: 'eyJhbGciOiJFUzI1NiJ9.eyJleHAiOjF9.x',
+        refresh_token: 'refresh',
+        expires_at: 1,
+      })
+    ).toString('base64url')}`;
+    const half = Math.ceil(expired.length / 2);
+    let refreshes = 0;
+    vi.stubGlobal('fetch', (input: string, init?: RequestInit) => {
+      if (String(input).includes('/token') && refreshes++ === 0) {
+        return Promise.resolve(
+          Response.json({
+            access_token: 'access',
+            refresh_token: 'next',
+            token_type: 'bearer',
+            expires_in: 3600,
+            user: { id: userId },
+          })
+        );
+      }
+      if (init?.method === 'DELETE' || init?.method === 'GET') {
+        return Promise.resolve(Response.json({}));
+      }
+      if (init?.method === 'POST' && String(input).includes('/logout')) {
+        return Promise.resolve(new Response(null, { status: 204 }));
+      }
+      // The account is gone, so its refresh token is too.
+      return Promise.resolve(
+        Response.json({ msg: 'Invalid Refresh Token' }, { status: 400 })
+      );
+    });
+    const app = createApp()
+      .use(middleware)
+      .use(
+        eventHandler(async (event) => {
+          await deleteAccount(event, userId);
+
+          return 'done';
+        })
+      );
+
+    const response = await toWebHandler(app)(
+      new Request('http://localhost/api/account', {
+        headers: {
+          cookie: `sb-auth-auth-token.0=${expired.slice(0, half)}; sb-auth-auth-token.1=${expired.slice(half)}`,
+        },
+      })
+    );
+
+    // The browser keeps the last Set-Cookie of each name.
+    const kept = new Map(
+      response.headers.getSetCookie().map((cookie) => {
+        const [name = '', value = ''] = cookie.split(';')[0]?.split('=') ?? [];
+
+        return [name, value];
+      })
+    );
+    expect(refreshes).toBeGreaterThan(0);
+    expect([...kept.values()].filter(Boolean)).toEqual([]);
+  });
 
   it('keeps the session and records nothing when Auth refuses', async () => {
     answerDeletionWith(401, { message: 'Invalid API key' });
