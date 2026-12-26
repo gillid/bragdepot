@@ -290,6 +290,36 @@ describe('getCurrentUser', () => {
     expect(result).toBeUndefined();
   });
 
+  // A token with no key id is checked by asking Auth, without any refresh.
+  it.each([
+    [401, true],
+    [429, true],
+    [403, undefined],
+  ])(
+    'after a %i from the check, calls Auth unavailable: %s',
+    async (status, unavailable) => {
+      const live = toCookie({
+        access_token: 'eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjk5OTk5OTk5OTl9.c2ln',
+        refresh_token: 'refresh',
+        expires_at: 9999999999,
+      });
+      vi.stubGlobal('fetch', () =>
+        Promise.resolve(Response.json({ msg: 'no' }, { status }))
+      );
+
+      const { result } = await call(
+        `sb-auth-auth-token=${live}`,
+        async (event) => {
+          await getCurrentUser(event);
+
+          return event.context.authUnavailable;
+        }
+      );
+
+      expect(result).toBe(unavailable);
+    }
+  );
+
   it('keeps pages up when auth is not configured', async () => {
     vi.stubEnv('SUPABASE_URL', '');
 

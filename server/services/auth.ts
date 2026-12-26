@@ -1,7 +1,4 @@
-import {
-  isAuthRetryableFetchError,
-  type AuthError,
-} from '@supabase/supabase-js';
+import type { AuthError } from '@supabase/supabase-js';
 import type { H3Event } from 'h3';
 import { REFUSAL_CAUSES } from '#shared/analytics/events';
 import { analyticsIdentity } from '../analytics/identity';
@@ -13,12 +10,14 @@ import { reportError } from '../utils/report-error';
 
 // Other 4xx answers are ordinary ends of a session or sign-in; a rejected key or rate limit is not.
 function reportBreakage(event: H3Event, error: AuthError | null) {
-  if (!error) return;
+  if (!error) return false;
 
   const status = error.status ?? 0;
-  if (status === 0 || status === 401 || status === 429 || status >= 500) {
-    reportError(event, error);
-  }
+  const isBreakage =
+    status === 0 || status === 401 || status === 429 || status >= 500;
+  if (isBreakage) reportError(event, error);
+
+  return isBreakage;
 }
 
 export async function getCurrentUser(event: H3Event) {
@@ -35,8 +34,7 @@ export async function getCurrentUser(event: H3Event) {
 
   try {
     const { data, error } = await auth.getClaims();
-    reportBreakage(event, error);
-    if (isAuthRetryableFetchError(error)) event.context.authUnavailable = true;
+    if (reportBreakage(event, error)) event.context.authUnavailable = true;
 
     return toCurrentUser(data?.claims);
   } catch {
