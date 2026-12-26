@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   customType,
   index,
@@ -42,7 +43,7 @@ export const entries = pgTable(
     updatedAt: instant('updated_at')
       .notNull()
       .defaultNow()
-      .$onUpdate(() => new Date()),
+      .$onUpdate(() => sql`now()`),
   },
   (table) => [index('entries_user_id_index').on(table.userId)]
 );
