@@ -59,8 +59,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      # For the exchange of this job's identity for a short-lived Vercel token.
-      id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -72,29 +70,11 @@ jobs:
           cache: ''
       # No --with-deps: the runner image has Chromium's libraries, and apt downloads can take minutes.
       - run: pnpm exec playwright install --only-shell chromium
-      - uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
-        with:
-          team: ${{ vars.VERCEL_ORG_ID }}
-      # Logs are public, so the key is masked before anything can print it.
-      - name: Read the test-account key from Vercel
-        env:
-          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
-        run: |
-          file="$RUNNER_TEMP/preview.env"
-          pnpm dlx vercel@69.10.0 env pull "$file" --environment=preview --yes
-          key=$(sed -n 's/^E2E_KEY="\(.*\)"$/\1/p' "$file")
-          rm "$file"
-          # Also rejects the [SENSITIVE] placeholder of a Secret, and characters that would break the mask.
-          if [[ ! "$key" =~ ^[A-Za-z0-9_-]+$ ]]; then
-            echo '::error::E2E_KEY must be a preview Config variable in Vercel, of letters, digits, _ or -'
-            exit 1
-          fi
-          echo "::add-mask::$key"
-          echo "E2E_KEY=$key" >> "$GITHUB_ENV"
       - run: pnpm test:e2e
         env:
           BASE_URL: ${{ github.event.client_payload.url }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          E2E_KEY: ${{ secrets.E2E_KEY }}
       - uses: actions/upload-artifact@v5
         if: failure()
         with:

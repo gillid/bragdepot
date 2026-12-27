@@ -34,5 +34,3 @@ BASE_URL=https://example.vercel.app pnpm test:e2e
 If the target uses Vercel Deployment Protection, also set `VERCEL_AUTOMATION_BYPASS_SECRET` (the project's Protection Bypass for Automation secret).
 
 CI runs the suite only against the Vercel preview of each pull request, so it tests the build that would ship rather than the dev server. The workflow is triggered by Vercel's `repository_dispatch` events, so it runs from `main` and a change to it takes effect only after merging. It skips commits that are not the head of a branch in this repository, so fork code never receives the secret.
-
-The key for signed-in tests is kept only in Vercel, as a preview Config variable named `E2E_KEY`: a Secret cannot be read back. A Vercel OIDC policy lets workflows on `main` of this repository read the project's non-production variables, so GitHub stores no key and no Vercel token, only the `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` repository variables.
