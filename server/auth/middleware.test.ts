@@ -39,12 +39,22 @@ describe('auth middleware', () => {
     expect(await request('/')).toEqual({ body: 'anonymous', cache: null });
   });
 
-  it.each(['/api/auth/logout', '/api/e2e/users', '/api/ev/e/', '/api/health'])(
-    'does not look up the caller of %s',
-    async (path) => {
-      await request(path);
+  it.each([
+    '/api/auth/logout',
+    '/api/e2e/users',
+    '/api/ev/e/',
+    '/api/health',
+    '/mcp',
+    '/mcp/?from=client',
+  ])('does not look up the caller of %s', async (path) => {
+    await request(path);
 
-      expect(getCurrentUser).not.toHaveBeenCalled();
-    }
-  );
+    expect(getCurrentUser).not.toHaveBeenCalled();
+  });
+
+  it('looks up the caller of a page that only starts like /mcp', async () => {
+    await request('/mcp-setup');
+
+    expect(getCurrentUser).toHaveBeenCalled();
+  });
 });

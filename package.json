@@ -43,6 +43,7 @@
     }
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
     "@nuxt/ui": "^4.13.3",
     "@posthog/nuxt": "^3.1.0",
     "@supabase/ssr": "^0.12.7",
