@@ -27,6 +27,10 @@ Keep the token out of any file that gets committed. Then call the ping tool to c
       Replace &lt;your-token&gt; with your token. Right after you generate or
       rotate one, it is filled in for you.
     </p>
-    <AccessTokenSnippet label="Setup prompt" :text="prompt" />
+    <AccessTokenSnippet
+      label="Setup prompt"
+      :text="prompt"
+      :is-primary="Boolean(token)"
+    />
   </section>
 </template>

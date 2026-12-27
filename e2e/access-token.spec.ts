@@ -66,6 +66,27 @@ test.describe('signed in', { tag: '@auth' }, () => {
     await expect(page.getByText(token)).toBeHidden();
   });
 
+  test('the setup prompt is copied with the token in it', async ({
+    page,
+    context,
+    signedIn: _,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const token = await generateToken(page);
+
+    await page.getByRole('button', { name: 'Copy Setup prompt' }).click();
+
+    await expect(
+      page.getByRole('button', { name: 'Copied Setup prompt' })
+    ).toHaveText('Copied ✓');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+      `Bearer ${token}`
+    );
+    await expect(
+      page.getByRole('button', { name: 'Copy Setup prompt' })
+    ).toBeVisible();
+  });
+
   test('rotating swaps which token connects', async ({ page, signedIn: _ }) => {
     const first = await generateToken(page);
     expect(await pingStatus(page, first)).toBe(200);
