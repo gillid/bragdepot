@@ -6,8 +6,15 @@ async function openDeletionDialog(page: Page) {
   // The button does nothing until the page has hydrated.
   await page.goto('/account', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Delete account' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Delete account?' });
+  // A scan of a half-faded dialog would report contrast it does not have.
+  await dialog.evaluate((element) =>
+    Promise.all(
+      element.getAnimations({ subtree: true }).map(({ finished }) => finished)
+    )
+  );
 
-  return page.getByRole('dialog', { name: 'Delete account?' });
+  return dialog;
 }
 
 test.describe('signed in', { tag: '@auth' }, () => {
