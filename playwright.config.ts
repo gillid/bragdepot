@@ -16,7 +16,6 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   // Gets past Vercel Deployment Protection, see global-setup.ts.
   globalSetup: bypassSecret ? './e2e/global-setup.ts' : undefined,
-  globalTeardown: './e2e/global-teardown.ts',
   use: {
     baseURL,
     storageState: bypassSecret ? bypassStatePath : undefined,

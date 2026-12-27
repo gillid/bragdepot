@@ -5,12 +5,35 @@ import { createAuthClient } from '../auth/client';
 import {
   createSignInToken,
   createTestUser,
-  listTestUserIds,
+  listTestUsers,
 } from '../auth/test-users';
+import { reportError } from '../utils/report-error';
 import { recordAccount } from './accounts';
 
-export async function createTestAccount(event: H3Event) {
-  const { id, email } = await createTestUser();
+// Longer than any test run, so a sweep cannot take an account that is in use.
+const ABANDONED_AFTER_MS = 60 * 60 * 1000;
+
+type TestUser = Awaited<ReturnType<typeof listTestUsers>>[number];
+
+async function deleteTestUsers(matches: (user: TestUser) => boolean) {
+  const found = (await listTestUsers()).filter(matches);
+  await Promise.all(found.map(({ id }) => deleteAuthUser(id)));
+}
+
+// Accounts of runs that died before their own cleanup.
+async function sweepAbandoned(event: H3Event) {
+  const cutoff = Date.now() - ABANDONED_AFTER_MS;
+  try {
+    await deleteTestUsers(({ createdAt }) => createdAt.getTime() < cutoff);
+  } catch (error) {
+    reportError(event, error);
+  }
+}
+
+export async function createTestAccount(event: H3Event, tag: string) {
+  await sweepAbandoned(event);
+
+  const { id, email } = await createTestUser(tag);
   const { error } = await createAuthClient(event).auth.verifyOtp({
     token_hash: await createSignInToken(email),
     type: 'email',
@@ -20,8 +43,6 @@ export async function createTestAccount(event: H3Event) {
   await recordAccount(event, id);
 }
 
-// All of them, so that no caller ever names an account to delete.
-export async function deleteTestAccounts() {
-  const ids = await listTestUserIds();
-  await Promise.all(ids.map(deleteAuthUser));
+export async function deleteTestAccounts(tag: string) {
+  await deleteTestUsers((user) => user.tag === tag);
 }

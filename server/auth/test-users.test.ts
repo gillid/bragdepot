@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { adminAuth } from './admin';
-import { createTestUser, listTestUserIds } from './test-users';
+import { createTestUser, listTestUsers } from './test-users';
 
 vi.mock('./admin', () => ({ adminAuth: vi.fn() }));
 
+const createdAt = '2026-12-26T12:00:00Z';
+
 function user(id: string, app_metadata: object, user_metadata: object = {}) {
-  return { id, app_metadata, user_metadata };
+  return { id, app_metadata, user_metadata, created_at: createdAt };
 }
 
 // No mark, a mark the user wrote, and a mark that is not true.
@@ -27,24 +29,26 @@ afterEach(() => {
 });
 
 describe('createTestUser', () => {
-  it('marks the account where its user cannot edit', async () => {
+  it('marks and tags the account where its user cannot edit', async () => {
     const createUser = vi.fn(() =>
       Promise.resolve({ data: { user: { id: 'new' } }, error: null })
     );
     useAdmin({ createUser });
 
-    await createTestUser();
+    await createTestUser('some-tag');
 
     expect(createUser).toHaveBeenCalledWith(
-      expect.objectContaining({ app_metadata: { e2e_test: true } })
+      expect.objectContaining({
+        app_metadata: { e2e_test: true, e2e_tag: 'some-tag' },
+      })
     );
   });
 });
 
-describe('listTestUserIds', () => {
+describe('listTestUsers', () => {
   it('lists only test accounts, from every page', async () => {
     const full = [
-      user('first', { e2e_test: true }),
+      user('first', { e2e_test: true, e2e_tag: 'one' }),
       ...unmarked,
       ...Array.from({ length: 996 }, (_, index) => user(`real-${index}`, {})),
     ];
@@ -58,6 +62,9 @@ describe('listTestUserIds', () => {
         }),
     });
 
-    expect(await listTestUserIds()).toEqual(['first', 'second']);
+    expect(await listTestUsers()).toEqual([
+      { id: 'first', tag: 'one', createdAt: new Date(createdAt) },
+      { id: 'second', tag: undefined, createdAt: new Date(createdAt) },
+    ]);
   });
 });
