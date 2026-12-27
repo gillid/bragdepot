@@ -1,4 +1,7 @@
 import { expect, test as base } from '@playwright/test';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { signedInMarker } from './signed-in-marker';
 
 // `signedIn` leaves `page` logged in to a new test account; global-teardown.ts removes them all.
 export const test = base.extend<{ signedIn: undefined }>({
@@ -7,6 +10,9 @@ export const test = base.extend<{ signedIn: undefined }>({
       !process.env.E2E_KEY && !process.env.CI,
       'E2E_KEY is not set, see docs/testing.md'
     );
+    // Before the request, which can create an account and still fail.
+    mkdirSync(dirname(signedInMarker), { recursive: true });
+    writeFileSync(signedInMarker, '');
     // Sent by the page: Playwright's own requests put their headers in the reports and logs CI publishes.
     await page.goto('/robots.txt');
     const status = await page.evaluate(async (key) => {
