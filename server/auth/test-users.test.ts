@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { adminAuth } from './admin';
-import { listTestUserIds } from './test-users';
+import { createTestUser, listTestUserIds } from './test-users';
 
 vi.mock('./admin', () => ({ adminAuth: vi.fn() }));
 
@@ -24,6 +24,21 @@ function useAdmin(admin: object) {
 
 afterEach(() => {
   vi.resetAllMocks();
+});
+
+describe('createTestUser', () => {
+  it('marks the account where its user cannot edit', async () => {
+    const createUser = vi.fn(() =>
+      Promise.resolve({ data: { user: { id: 'new' } }, error: null })
+    );
+    useAdmin({ createUser });
+
+    await createTestUser();
+
+    expect(createUser).toHaveBeenCalledWith(
+      expect.objectContaining({ app_metadata: { e2e_test: true } })
+    );
+  });
 });
 
 describe('listTestUserIds', () => {
