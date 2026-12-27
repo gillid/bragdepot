@@ -26,11 +26,13 @@ description: Testing strategy, Vitest unit tests versus Playwright e2e, conventi
 
 ## Test accounts
 
-Signed-in tests get a temporary account from `/api/e2e/users`: one call creates it and signs the browser in through the app's own Auth client, another deletes it. The server, not the test, enforces the limits, so CI holds no key that reaches a real account:
+Signed-in tests get a temporary account from `/api/e2e/users`: `POST` creates one and signs the browser in through the app's own Auth client, and `DELETE` removes every test account, once after the run. The server, not the test, enforces the limits, so CI holds no key that reaches a real account:
 
 - Both calls answer 404 unless `E2E_KEY` is configured and sent in the `x-e2e-key` header, and always on production.
-- Test accounts carry a mark in `app_metadata`, which users cannot edit. Deletion refuses any account without it, and creation takes no input and removes marked accounts a failed run left behind.
-- Creating an account, and a refused deletion, are events (see `observability.md`). Neither is expected on production.
+- Neither takes input. Test accounts carry a mark in `app_metadata`, which users cannot edit, and only marked accounts are deleted.
+- Creating an account is an event (see `observability.md`), which is not expected on production.
+
+Runs that overlap on one database can delete each other's accounts. A retry gets a new one.
 
 Secrets and session cookies are sent by the page, never by Playwright's `request` API, whose headers end up in the reports and logs that CI publishes.
 

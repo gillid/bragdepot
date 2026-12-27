@@ -10,7 +10,7 @@ export function adminAuth() {
   }).auth;
 }
 
-// The secret key acts on any account, so pass only an id that authentication or the test mark vouches for.
+// The secret key acts on any account, so pass only an id that authentication resolved or that carries the test mark.
 export async function deleteAuthUser(userId: string) {
   const { error } = await adminAuth().admin.deleteUser(userId);
   // Already gone, for example deleted from another device.
