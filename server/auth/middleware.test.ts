@@ -39,7 +39,7 @@ describe('auth middleware', () => {
     expect(await request('/')).toEqual({ body: 'anonymous', cache: null });
   });
 
-  it.each(['/api/auth/logout', '/api/ev/e/', '/api/health'])(
+  it.each(['/api/auth/logout', '/api/e2e/users', '/api/ev/e/', '/api/health'])(
     'does not look up the caller of %s',
     async (path) => {
       await request(path);
