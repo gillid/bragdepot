@@ -5,12 +5,17 @@ import { insertUserIfMissing } from '../db/users';
 import { reportError } from '../utils/report-error';
 import { endSession } from './auth';
 
+// Creating the row is what counts as a sign-up, so every creation goes through here.
+export async function ensureAccount(event: H3Event, userId: string) {
+  if (await insertUserIfMissing(userId)) {
+    track(event, 'signed_up', {}, userId);
+  }
+}
+
 // A failed write must not block sign-in; the next one tries again.
 export async function recordAccount(event: H3Event, userId: string) {
   try {
-    if (await insertUserIfMissing(userId)) {
-      track(event, 'signed_up', {}, userId);
-    }
+    await ensureAccount(event, userId);
   } catch (error) {
     reportError(event, error);
   }
