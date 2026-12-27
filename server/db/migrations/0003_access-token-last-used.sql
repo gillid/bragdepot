@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "mcp_token_last_used_at" timestamp with time zone;
