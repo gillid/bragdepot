@@ -14,14 +14,25 @@ description: Testing strategy, Vitest unit tests versus Playwright e2e, conventi
 - Verify behavior through public interfaces, not implementation details.
 - Expected values come from an independent source (a literal, a worked example, the spec), never recomputed the way the code does.
 - E2E locators: prefer `getByRole` / `getByLabel`; they double as an accessibility check.
-- E2E data: tests that write use a disposable database, never a shared one. Read-only checks may use the shared preview database (see `database.md`).
+- E2E data: tests that write use a disposable database, or on the shared preview database (see `database.md`) touch only test accounts they created.
+- E2E files are named by feature, so signed-in and logged-out cases of one feature sit together. Signed-in tests are tagged `@auth`.
 
 ## UI
 
-- **Sign-in:** e2e stops where the browser leaves for GitHub, which cannot be automated reliably. Check a full sign-in by hand when the flow changes. Without a signed-in test session, the account pages, the account menu and log out have neither e2e coverage nor an axe scan; add one before those pages get real content. The account page already has content, so check it by hand when it changes until that session exists.
+- **Sign-in:** e2e stops where the browser leaves for GitHub, which cannot be automated reliably. Check a full sign-in by hand when the flow changes. Signed-in tests use a test account instead, see below.
 - **Accessibility:** scan each main page with axe (`@axe-core/playwright`) inside the e2e specs. `design-system.md` promises AA contrast, visible focus and status that never relies on color alone; the scan is what keeps those promises. Add the dependency with the first real page.
 - **Assert state through roles and attributes** (disabled, busy, invalid), never through classes or colors, so tests survive restyling.
 - **No visual snapshot tests for now.** Fonts and rendering differ between local machines and CI, so screenshot diffs would be flaky. Revisit once the UI has settled.
+
+## Test accounts
+
+Signed-in tests get a temporary account from `/api/e2e/users`: one call creates it and signs the browser in through the app's own Auth client, another deletes it. The server, not the test, enforces the limits, so CI holds no key that reaches a real account:
+
+- Both calls answer 404 unless `E2E_KEY` is configured and sent in the `x-e2e-key` header, and always on production.
+- Test accounts carry a mark in `app_metadata`, which users cannot edit. Deletion refuses any account without it, and creation takes no input and removes marked accounts a failed run left behind.
+- Creating an account, and a refused deletion, are events (see `observability.md`). Neither is expected on production.
+
+Without `E2E_KEY` the signed-in tests are skipped locally and fail in CI. They also need `SUPABASE_SECRET_KEY` on the server.
 
 ## Running against a deployment
 
@@ -31,6 +42,8 @@ Set `BASE_URL` to target an existing deployment instead of a local dev server:
 BASE_URL=https://example.vercel.app pnpm test:e2e
 ```
 
+Against production, leave the signed-in tests out with `--grep-invert @auth`. Against a preview, set `E2E_KEY` to the value configured there.
+
 If the target uses Vercel Deployment Protection, also set `VERCEL_AUTOMATION_BYPASS_SECRET` (the project's Protection Bypass for Automation secret).
 
-CI runs the suite only against the Vercel preview of each pull request, so it tests the build that would ship rather than the dev server. The workflow is triggered by Vercel's `repository_dispatch` events, so it runs from `main` and a change to it takes effect only after merging. It skips commits that are not the head of a branch in this repository, so fork code never receives the secret.
+CI runs the suite only against the Vercel preview of each pull request, so it tests the build that would ship rather than the dev server. The workflow is triggered by Vercel's `repository_dispatch` events, so it runs from `main` and a change to it takes effect only after merging. It skips commits that are not the head of a branch in this repository, so fork code never receives the secret. The `E2E_KEY` repository secret has to match the key configured on preview.
