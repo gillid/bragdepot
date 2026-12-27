@@ -2,8 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { bypassStatePath } from './e2e/bypass-state';
 
-// For E2E_KEY, which the dev server reads from the same file.
-if (existsSync('.env')) process.loadEnvFile('.env');
+// For the local server's E2E_KEY. A deployment's key is given explicitly, so the local one never leaves.
+if (!process.env.BASE_URL && existsSync('.env')) process.loadEnvFile('.env');
 
 const baseURL = process.env.BASE_URL ?? 'http://localhost:3000';
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
