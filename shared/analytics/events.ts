@@ -26,6 +26,8 @@ export interface AnalyticsEvents {
     cause?: (typeof REFUSAL_CAUSES)[number];
   };
   signed_out: Record<string, never>;
+  access_token_generated: { replaced: boolean };
+  mcp_tool_called: { tool: 'ping' };
   // Never expected on production.
   test_account_created: Record<string, never>;
   account_deleted: { $set: { account_deleted: true } };
