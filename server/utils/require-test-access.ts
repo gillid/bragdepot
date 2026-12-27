@@ -5,7 +5,7 @@ import { reportError } from './report-error';
 
 const digest = (value: string) => createHash('sha256').update(value).digest();
 
-// Every refusal is a 404, so that the routes cannot be told from missing ones.
+// Every refusal is the same 404, which says nothing about why.
 export function requireTestAccess(event: H3Event) {
   const { E2E_KEY: key, VERCEL_ENV: runtime } = useTestAccountEnv();
   if (!key) throw createError({ statusCode: 404 });
