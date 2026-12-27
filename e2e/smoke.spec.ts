@@ -48,8 +48,8 @@ test('an unknown page offers a way home', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'BragDepot' })).toBeVisible();
 });
 
-test('the health check reaches the database', async ({ request }) => {
-  const response = await request.get('/api/health');
+test('the health check reaches the database', async ({ page }) => {
+  const response = await page.goto('/api/health');
 
-  expect(await response.json()).toEqual({ status: 'ok' });
+  expect(await response?.json()).toEqual({ status: 'ok' });
 });

@@ -32,6 +32,8 @@ Signed-in tests get a temporary account from `/api/e2e/users`: one call creates 
 - Test accounts carry a mark in `app_metadata`, which users cannot edit. Deletion refuses any account without it, and creation takes no input and removes marked accounts a failed run left behind.
 - Creating an account, and a refused deletion, are events (see `observability.md`). Neither is expected on production.
 
+Secrets and session cookies are sent by the page, never by Playwright's `request` API, whose headers end up in the reports and logs that CI publishes.
+
 Without `E2E_KEY` the signed-in tests are skipped locally and fail in CI. They also need `SUPABASE_SECRET_KEY` on the server.
 
 ## Running against a deployment

@@ -27,16 +27,17 @@ for (const path of ['/auth', '/auth?error=sign-in']) {
   });
 }
 
-test('the GitHub button starts the sign-in', async ({ page, request }) => {
+test('the GitHub button starts the sign-in', async ({ page }) => {
   await page.goto('/auth');
   const button = page.getByRole('link', { name: 'Continue with GitHub' });
   await expect(button).toHaveAttribute('href', '/api/auth/github');
 
-  const response = await request.get('/api/auth/github', { maxRedirects: 0 });
-
-  expect(response.headers().location).toContain(
-    '/auth/v1/authorize?provider=github'
+  const authorize = page.waitForRequest(
+    /\/auth\/v1\/authorize\?provider=github/
   );
+  await button.click();
+
+  await authorize;
 });
 
 test('a cancelled sign-in comes back with an explanation', async ({ page }) => {

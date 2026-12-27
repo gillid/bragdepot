@@ -63,7 +63,8 @@ test.describe('signed in', { tag: '@auth' }, () => {
   }) => {
     const dialog = await openDeletionDialog(page);
     // As another tab would.
-    await page.request.post('/api/auth/logout');
+    // Sent by the page, which keeps its cookies out of the reports.
+    await page.evaluate(() => fetch('/api/auth/logout', { method: 'POST' }));
     await dialog.getByRole('button', { name: 'Delete for good' }).click();
 
     await expect(page).toHaveURL(/\/auth\?error=session$/);

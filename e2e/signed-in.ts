@@ -1,39 +1,49 @@
-import { expect, test as base, type APIRequestContext } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
 
+interface TestAccountCall {
+  method: 'POST' | 'DELETE';
+  userId?: string;
+  key: string;
+}
+
+// Sent by the page: the headers of Playwright's own requests end up in the reports and logs CI publishes.
 async function testAccounts(
-  request: APIRequestContext,
-  method: 'POST' | 'DELETE',
-  data?: { userId: string }
+  page: Page,
+  method: TestAccountCall['method'],
+  userId?: string
 ) {
-  let response;
-  try {
-    response = await request.fetch('/api/e2e/users', {
-      method,
-      data,
-      headers: { 'x-e2e-key': process.env.E2E_KEY ?? '' },
-    });
-  } catch {
-    // Playwright's error lists the request headers, and CI logs of a public repository are public.
-    throw new Error(`${method} of a test account failed`);
-  }
-  expect(response.status(), `${method} of a test account`).toBeLessThan(300);
+  // A static page, so that no navigation of the app can interrupt the request.
+  await page.goto('/robots.txt');
+  const { status, body } = await page.evaluate(
+    async ({ method, userId, key }: TestAccountCall) => {
+      const response = await fetch('/api/e2e/users', {
+        method,
+        headers: { 'x-e2e-key': key, 'content-type': 'application/json' },
+        body: userId ? JSON.stringify({ userId }) : undefined,
+      });
 
-  return response;
+      return { status: response.status, body: await response.text() };
+    },
+    { method, userId, key: process.env.E2E_KEY ?? '' }
+  );
+  expect(status, `${method} of a test account`).toBeLessThan(300);
+
+  return body;
 }
 
 // `signedIn` leaves `page` logged in to an account that exists only for this test.
 export const test = base.extend<{ signedIn: { userId: string } }>({
-  signedIn: async ({ page, request }, use) => {
+  signedIn: async ({ page }, use) => {
     base.skip(
       !process.env.E2E_KEY && !process.env.CI,
       'E2E_KEY is not set, see docs/testing.md'
     );
-    // page.request shares its cookies with the page.
-    const response = await testAccounts(page.request, 'POST');
-    const account: { userId: string } = await response.json();
+    const account: { userId: string } = JSON.parse(
+      await testAccounts(page, 'POST')
+    );
 
     await use(account);
 
-    await testAccounts(request, 'DELETE', account);
+    await testAccounts(page, 'DELETE', account.userId);
   },
 });
