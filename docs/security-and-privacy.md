@@ -29,7 +29,7 @@ description: How brag content is protected (encryption at rest with a user-held 
 - Anyone with access to the device or browser, for users who chose to save the key on that device.
 - Anyone with access to an MCP client's configuration or the machine that runs the agent, where the key is kept for MCP use.
 - The LLM provider: every push and framed pull is processed by an LLM (see `entry-processing.md`), so the selected entries, possibly all entries, reach the provider in plaintext, by design. The provider's own data-handling terms apply.
-- The user's own agent: whatever a raw pull returns enters that agent's context and transcripts.
+- The user's own agent: whatever a raw pull returns enters that agent's context and transcripts. So does the access token when the user sets up the connection with the suggested prompt.
 - An exported backup: it is decrypted plaintext (see `product.md`), so protecting the file is up to the user.
 
 ## Data-flow rules
@@ -42,7 +42,8 @@ description: How brag content is protected (encryption at rest with a user-held 
 - Deleting an account removes it and everything it owns from the database, except what remains in the host's backups until they expire, and in Supabase Auth's audit log, which keeps the email address. Analytics events already sent stay in PostHog, and the person is marked as deleted.
 - Third parties receive no content, except the LLM provider while it processes a push or framed pull. Any new third-party data flow needs an update to this doc first.
 - PostHog (EU cloud), when configured, receives a visitor id (the account id once logged in), usage events, page paths, device and browser details, approximate location derived from the IP address, and error types with stack traces, never error messages. See `observability.md`.
-- MCP tokens are stored as SHA-256 hashes, never in plaintext.
+- MCP access tokens are stored as SHA-256 hashes, never in plaintext, so a token is shown only when it is generated. The time it was last used is kept in plaintext. A token is 256 random bits with a `bd_` prefix, which makes a leaked one recognizable. It does not expire and has no scopes; the user replaces it, which takes effect at once.
+- MCP clients send the token in the `Authorization: Bearer` header, never in the URL, since URLs end up in logs.
 
 ## Open details
 
@@ -52,5 +53,4 @@ Not decided yet; do not treat the lines below as design:
 - Nothing can check a key while the user has no entries, so a mistyped one is accepted then. A checksum in the key format would catch typos.
 - How the web UI and MCP clients transmit the key (header names, format). For MCP, a header in the client configuration keeps the key out of the agent's model context, which a tool argument does not.
 - Master key specifics (where the secret lives, rotation), and where a device-saved key lives.
-- MCP token format, prefix, revocation and usage tracking, and whether the personal MCP URL itself carries the token, since URLs end up in logs.
 - LLM provider wiring (direct provider package versus a gateway), and the provider plan and terms (for example, no training on submitted data).

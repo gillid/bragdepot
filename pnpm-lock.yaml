@@ -13,6 +13,9 @@ importers:
 
   .:
     dependencies:
+      '@modelcontextprotocol/server':
+        specifier: ^2.6.0
+        version: 2.6.0
       '@nuxt/ui':
         specifier: ^4.13.3
         version: 4.13.3(aa78e07f15f6e646e884d7f0922c8868)

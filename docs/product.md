@@ -12,7 +12,7 @@ Filling in a brag document means leaving the editor, so it gets skipped. Months 
 
 ## The model
 
-- **Capture-first.** You log work from your agent through a personal MCP endpoint instead of a dashboard. Each user gets the endpoint and setup instructions to give to their agent.
+- **Capture-first.** You log work from your agent over MCP instead of through a dashboard. Each user gets an access token and setup instructions to give to their agent.
 - **Agent instructions.** The MCP instructions tell the agent to push unrelated achievements separately, and to take scale and metrics from the current PR or diff where possible, so the user is not interrupted. An entry has no separate field for context, so the problem carries what is needed to understand it later, including the employer or project where that matters.
 - **One access token per user.** Replacing it disconnects every client.
 - **Neutral facts at rest.** Entries are stored concisely, without corporate fluff and without invented metrics.
@@ -31,7 +31,7 @@ An agent can also take the raw entries and do the framing itself.
 
 ## Web UI
 
-The web UI covers what MCP does not: onboarding and key generation, viewing entries, export and restore, and deleting the account.
+The web UI covers what MCP does not: onboarding, key generation and the access token, viewing entries, export and restore, and deleting the account.
 
 ## Data ownership
 

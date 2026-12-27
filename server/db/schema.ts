@@ -28,6 +28,7 @@ export const users = pgTable('users', {
     .primaryKey()
     .references(() => authUsers.id, { onDelete: 'cascade' }),
   mcpTokenHash: bytea('mcp_token_hash').unique(),
+  mcpTokenLastUsedAt: instant('mcp_token_last_used_at'),
   savedKey: bytea('saved_key'),
   rateLimitAt: instant('rate_limit_at').notNull().defaultNow(),
   createdAt: instant('created_at').notNull().defaultNow(),

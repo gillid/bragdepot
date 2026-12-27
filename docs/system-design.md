@@ -26,10 +26,11 @@ app/        UI: pages, components, composables (client + SSR)
 server/
   api/      HTTP routes: thin transport, parse and validate, call services
   mcp/      MCP endpoint and tool definitions: thin transport, same rules as api/
+  routes/   mounts the MCP endpoint at /mcp, since Nitro only routes api/ and routes/
   services/ business logic; every function takes the authenticated user explicitly
   ai/       LLM calls and prompts (see entry-processing.md)
   db/       Drizzle schema, migrations, queries
-  auth/     Supabase Auth client and session reading
+  auth/     Supabase Auth client, session reading and access token format
   crypto/   encryption of brag content (see security-and-privacy.md)
   utils/    env/config, logger, small helpers
   plugins/  server startup and shutdown hooks
@@ -60,6 +61,14 @@ One limit is accepted for now:
 - While Supabase Auth is unreachable, a visitor whose access token has expired waits about 25 seconds, the library's own retry window, and then appears logged out. Cutting it short would take hand-built handling around the library.
 
 A route that needs a user answers 401 when there is no session and 503 when the session could not be checked. The client calls the app's API through one helper, which answers any 401 by sending the user to log in: the server refreshes sessions itself, so there is nothing for the client to retry.
+
+## MCP access
+
+The endpoint is `/mcp`, the same for everyone, and the access token alone says who is calling (see `security-and-privacy.md`). Session cookies are not read there. It is stateless: each request is authenticated and served by its own server instance, so nothing of one user stays on a reused function instance, and no stream is held open. A request from a web page of another host is refused, as the MCP specification asks; the token, which such a page does not have, is what protects the data.
+
+Replacing a token is an ordinary request. A page that showed no token cannot replace one made since, and a page loaded for one account cannot act on another. If the response is lost after the new token is saved, the old one is already dead and the new one was never shown: the user rotates again. That is accepted, since the case is rare and handling it would cost far more code than it saves clicks.
+
+Only the header carries the token, so clients that accept just a URL, or that expect OAuth, cannot connect. That is accepted for now.
 
 ## Account deletion
 
