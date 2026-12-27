@@ -35,7 +35,9 @@ test('the GitHub button starts the sign-in', async ({ page }) => {
   const authorize = page.waitForRequest(
     /\/auth\/v1\/authorize\?provider=github/
   );
-  await button.click();
+  // click() would wait for Supabase and GitHub to answer; only the request to them matters here.
+  await expect(button).toBeVisible();
+  await button.dispatchEvent('click');
 
   await authorize;
 });
