@@ -84,8 +84,9 @@ jobs:
           pnpm dlx vercel@69.10.0 env pull "$file" --environment=preview --yes
           key=$(sed -n 's/^E2E_KEY="\(.*\)"$/\1/p' "$file")
           rm "$file"
-          if [ -z "$key" ]; then
-            echo '::error::E2E_KEY is not a preview Config variable in Vercel'
+          # Also rejects the [SENSITIVE] placeholder of a Secret, and characters that would break the mask.
+          if [[ ! "$key" =~ ^[A-Za-z0-9_-]+$ ]]; then
+            echo '::error::E2E_KEY must be a preview Config variable in Vercel, of letters, digits, _ or -'
             exit 1
           fi
           echo "::add-mask::$key"
