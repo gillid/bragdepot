@@ -34,10 +34,12 @@ export const test = base.extend<{ signedIn: undefined }>({
     const tag = randomUUID();
     try {
       await signInToTestAccount(page, site, tag);
-      await use(undefined);
-    } finally {
-      // Also after a failed creation, which can leave an account behind.
-      await deleteTestAccounts(site, tag);
+    } catch (error) {
+      // A failed creation can leave an account. A failing cleanup must not replace the reason.
+      await deleteTestAccounts(site, tag).catch(() => {});
+      throw error;
     }
+    await use(undefined);
+    await deleteTestAccounts(site, tag);
   },
 });
