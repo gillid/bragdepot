@@ -41,7 +41,6 @@
   /* Square corners everywhere. */
   --ui-radius: 0;
   --ui-primary: var(--color-safety-500);
-  /* One centred frame for header, content and footer, the same on every page. */
   --ui-container: 48rem;
 
   /* Room for the sidebar beside a column as wide as the narrow frame's. */
