@@ -7,14 +7,11 @@ import {
   createTestUser,
   listTestUsers,
 } from '../auth/test-users';
-import {
-  createEncryptionKey,
-  readEncryptionKey,
-} from '../crypto/encryption-key';
+import { createEncryptionKey } from '../crypto/encryption-key';
 import { reportError } from '../utils/report-error';
 import { generateAccessToken } from './access-tokens';
 import { recordAccount } from './accounts';
-import { registerEncryptionKey } from './encryption-key';
+import { openEncryptionKey, registerEncryptionKey } from './encryption-key';
 import { addEntries } from './entries';
 
 // Longer than any test run, so a sweep cannot take an account that is in use.
@@ -67,13 +64,11 @@ export async function createTestCredentials(
 
   const encryptionKey = createEncryptionKey();
   await registerEncryptionKey(event, userId, encryptionKey);
-  const key = readEncryptionKey(encryptionKey);
-  if (key) {
-    const seeded = Array.from({ length: seedEntries }, () => ({
-      action: 'Seeded',
-    }));
-    await addEntries(userId, key, seeded);
-  }
+  const key = await openEncryptionKey(userId, encryptionKey);
+  const seeded = Array.from({ length: seedEntries }, () => ({
+    action: 'Seeded',
+  }));
+  await addEntries(userId, key, seeded);
 
   return { token, encryptionKey };
 }
