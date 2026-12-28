@@ -31,14 +31,14 @@ Tools are tested e2e over `/mcp` with no browser and no cookies: `e2e/mcp-client
 
 ## Test accounts
 
-Signed-in tests get a temporary account from `/api/e2e/users`. The test picks a random tag: `POST` creates an account carrying it and signs the browser in through the app's own Auth client, and `DELETE` removes the accounts of that tag after the test. The server, not the test, enforces the limits, so CI holds no key that reaches a real account:
+Signed-in tests get a temporary account from `/api/e2e/users`. The test picks a random tag: `POST` creates an account carrying it, and `DELETE` removes the accounts of that tag after the test. For a browser test, `POST` also signs the browser in through the app's own Auth client. With `mcp: true` it signs nobody in and returns what an MCP client needs. The server, not the test, enforces the limits, so CI holds no key that reaches a real account:
 
 - Both calls answer 404 unless `E2E_KEY` is configured and sent in the `x-e2e-key` header, and always on production.
 - Test accounts carry a mark in `app_metadata`, which users cannot edit. Only marked accounts are ever deleted, whatever tag is sent.
 - `POST` also removes marked accounts older than an hour, which a run that died left behind.
 - Creating an account is an event (see `observability.md`), which is not expected on production.
 
-Secrets and session cookies are sent by the page, never by Playwright's `request` API, whose headers end up in the reports and logs that CI publishes.
+Secrets and session cookies never go through Playwright's `request` API, whose headers end up in the reports and logs that CI publishes. Browser tests send them from the page, and everything else with Node's `fetch`.
 
 Without `E2E_KEY` the signed-in tests are skipped locally and fail in CI. They also need `SUPABASE_SECRET_KEY` on the server.
 
