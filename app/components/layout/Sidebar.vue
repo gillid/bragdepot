@@ -14,7 +14,7 @@ const route = useRoute();
           color="neutral"
           variant="ghost"
           block
-          class="justify-start font-normal focus-visible:outline-2 focus-visible:outline-primary aria-[current=page]:bg-elevated aria-[current=page]:font-bold"
+          class="justify-start font-normal aria-[current=page]:bg-elevated aria-[current=page]:font-bold"
           :ui="{
             leadingIcon:
               'size-4 shrink-0 my-0.5 in-aria-[current=page]:text-primary',
