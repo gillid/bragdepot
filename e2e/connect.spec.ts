@@ -97,6 +97,10 @@ test.describe('connect page', { tag: '@auth' }, () => {
     expect(prompt).toContain(`BragDepot-Key: ${secrets.key}`);
 
     expect((await callTool(page, secrets, 'ping')).text).toContain('Key ✓');
+    // A toast fading over a button reads as low contrast.
+    await expect(page.getByText('Token generated')).toHaveCount(0, {
+      timeout: 10_000,
+    });
     await expectNoViolations(page);
     await page.reload();
     await expect(page.getByText('Last used:')).toBeVisible();
@@ -115,6 +119,7 @@ test.describe('connect page', { tag: '@auth' }, () => {
     await expect(
       page.getByRole('dialog', { name: /entries|key/ })
     ).toBeHidden();
+    await expect(page.getByRole('group', { name: 'Setup' })).toBeFocused();
     const next = { token: old.token, key: await shown(page, 'New key') };
     expect((await callTool(page, next, 'pull')).text).toContain(
       'Kept through the change'
@@ -130,7 +135,8 @@ test.describe('connect page', { tag: '@auth' }, () => {
     const secrets = await setUp(page);
     await openPage(page);
 
-    await replaceKey(page, `bdk_${'A'.repeat(43)}`);
+    // Longer than any key, as when more than the key is pasted.
+    await replaceKey(page, `bdk_${'A'.repeat(200)}`);
 
     await expect(
       page.getByText('That is not your current key.').first()
@@ -216,7 +222,6 @@ test.describe('connect page', { tag: '@auth' }, () => {
     await expect(
       page.getByRole('button', { name: 'Replace token' })
     ).toBeHidden();
-    await expect(page.getByText('No token.')).toBeHidden();
   });
 
   test('a key whose answer was lost is still shown', async ({
@@ -237,6 +242,27 @@ test.describe('connect page', { tag: '@auth' }, () => {
     await expect(page.getByText('Not confirmed:')).toBeVisible();
     const next = { token: old.token, key: await shown(page, 'New key') };
     expect((await callTool(page, next, 'ping')).text).toContain('Key ✓');
+  });
+
+  test('the key is not replaced while a new token is on its way', async ({
+    page,
+    signedIn: _,
+  }) => {
+    await setUp(page);
+    await openPage(page);
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/api/access-token', async (route) => {
+      if (route.request().method() === 'POST') await released;
+      await route.continue();
+    });
+
+    await replaceToken(page);
+
+    const trigger = page.getByRole('button', { name: 'Replace key' });
+    await expect(trigger).toBeDisabled();
+    release();
+    await expect(trigger).toBeEnabled();
   });
 
   test('leaving before the token arrives leaves nothing stale behind', async ({

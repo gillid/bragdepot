@@ -48,7 +48,6 @@ const formatDate = new Intl.DateTimeFormat('en-GB', {
 const tokenStatus = computed(() => {
   // The fetched state is older than a new token, or missing if reloading it failed.
   const lastUsedAt = newToken.value ? null : token.value?.lastUsedAt;
-  if (!newToken.value && !token.value?.exists) return 'No token.';
 
   return `Last used: ${lastUsedAt ? formatDate.format(new Date(lastUsedAt)) : 'never'}`;
 });
@@ -106,6 +105,7 @@ const tokenStatus = computed(() => {
         <ConnectTokenReplacement
           v-if="isLoaded"
           :is-busy="isTokenBusy"
+          :is-blocked="isKeyBusy"
           @confirm="generate"
         />
       </ConnectCredential>
@@ -121,9 +121,11 @@ const tokenStatus = computed(() => {
         :value="newKey"
       >
         <ConnectKeyReplacement
-          v-if="isLoaded"
+          v-if="isLoaded && key?.exists"
           :is-busy="isKeyBusy"
+          :is-blocked="isTokenBusy"
           :replace="replaceKey"
+          @replaced="prompt?.focus()"
         />
       </ConnectCredential>
     </template>

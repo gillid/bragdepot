@@ -8,7 +8,8 @@ const bodySchema = z.object({
   key,
   replaces: z
     .union([
-      z.object({ currentKey: key }),
+      // Typed by hand, so too long is a wrong key rather than a broken request.
+      z.object({ currentKey: z.string().max(10_000) }),
       z.object({ discardEntries: z.literal(true) }),
     ])
     .optional(),

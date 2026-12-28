@@ -3,9 +3,12 @@ import type { KeyReplacement } from '#shared/encryption/replacement';
 
 const props = defineProps<{
   isBusy: boolean;
+  isBlocked: boolean;
   replace: (replaces: KeyReplacement) => Promise<boolean>;
 }>();
+const emit = defineEmits<{ replaced: [] }>();
 
+let isReplaced = false;
 const isOpen = ref(false);
 const isLost = ref(false);
 const currentKey = ref('');
@@ -22,13 +25,26 @@ async function submit() {
   const replaces: KeyReplacement = isLost.value
     ? { discardEntries: true }
     : { currentKey: current };
-  if (await props.replace(replaces)) isOpen.value = false;
+  if (!(await props.replace(replaces))) return;
+
+  isReplaced = true;
+  isOpen.value = false;
+}
+
+// The dialog would hand focus back to its button, away from what changed.
+function onCloseAutoFocus(event: Event) {
+  if (!isReplaced) return;
+
+  isReplaced = false;
+  event.preventDefault();
+  emit('replaced');
 }
 </script>
 
 <template>
   <UModal
     v-model:open="isOpen"
+    :content="{ onCloseAutoFocus }"
     :title="isLost ? 'Delete all entries?' : 'Replace key?'"
     :description="
       isLost
@@ -39,7 +55,12 @@ async function submit() {
     :close="!isBusy"
     :ui="{ content: 'before:h-1 before:shrink-0 before:hazard-stripe' }"
   >
-    <UButton label="Replace key" color="neutral" variant="outline" />
+    <UButton
+      label="Replace key"
+      color="neutral"
+      variant="outline"
+      :disabled="isBlocked"
+    />
     <template v-if="!isLost" #body>
       <UFormField label="Current key">
         <UInput

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-defineProps<{ isBusy: boolean }>();
+// Blocked while the key is being saved, so that two new tokens never race.
+defineProps<{ isBusy: boolean; isBlocked: boolean }>();
 const emit = defineEmits<{ confirm: [] }>();
 </script>
 
@@ -14,6 +15,7 @@ const emit = defineEmits<{ confirm: [] }>();
       color="neutral"
       variant="outline"
       :loading="isBusy"
+      :disabled="isBlocked"
     />
     <template #footer="{ close }">
       <UButton
