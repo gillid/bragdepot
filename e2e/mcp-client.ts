@@ -30,10 +30,16 @@ async function createClient(site: string, tag: string) {
   expect(created.status, 'creation of a test account').toBe(200);
   // Only counted: a failure message must not print a session into CI's logs.
   expect(created.headers.getSetCookie().length, 'session cookies').toBe(0);
-  const { token } = credentialsSchema.parse(await created.json());
-  const credentials = { authorization: `Bearer ${token}` };
+  const { token, encryptionKey } = credentialsSchema.parse(
+    await created.json()
+  );
 
-  async function callTool(name: string, args: object = {}) {
+  // `key` replaces the account's own one; null sends none.
+  async function callTool(
+    name: string,
+    args: object = {},
+    { key = encryptionKey }: { key?: string | null } = {}
+  ) {
     const response = await send(
       site,
       '/mcp',
@@ -44,7 +50,11 @@ async function createClient(site: string, tag: string) {
         method: 'tools/call',
         params: { name, arguments: args },
       },
-      { ...credentials, accept: 'application/json, text/event-stream' }
+      {
+        authorization: `Bearer ${token}`,
+        ...(key !== null && { 'bragdepot-key': key }),
+        accept: 'application/json, text/event-stream',
+      }
     );
     expect(response.status, `call of ${name}`).toBe(200);
     const text = await response.text();

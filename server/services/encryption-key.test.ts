@@ -1,14 +1,18 @@
 import type { H3Event } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { track } from '../analytics/track';
-import { saveFirstEncryptionKeyHash } from '../db/encryption-keys';
+import {
+  readEncryptionKeyHash,
+  saveFirstEncryptionKeyHash,
+} from '../db/encryption-keys';
 import { ensureAccount } from './accounts';
-import { registerEncryptionKey } from './encryption-key';
+import { openEncryptionKey, registerEncryptionKey } from './encryption-key';
 
 vi.mock('./accounts', () => ({ ensureAccount: vi.fn() }));
 vi.mock('../analytics/track', () => ({ track: vi.fn() }));
 vi.mock('../db/encryption-keys', () => ({
   saveFirstEncryptionKeyHash: vi.fn(),
+  readEncryptionKeyHash: vi.fn(),
 }));
 
 const userId = '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11';
@@ -57,5 +61,32 @@ describe('registerEncryptionKey', () => {
       registerEncryptionKey(event, userId, 'bdk_short')
     ).rejects.toMatchObject({ statusCode: 400 });
     expect(saveFirstEncryptionKeyHash).not.toHaveBeenCalled();
+  });
+});
+
+describe('openEncryptionKey', () => {
+  const otherKey = 'bdk_CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg';
+
+  it('gives the key behind the registered hash', async () => {
+    vi.mocked(readEncryptionKeyHash).mockResolvedValue(keyHash);
+
+    expect(await openEncryptionKey(userId, key)).toEqual(Buffer.alloc(32, 7));
+    expect(readEncryptionKeyHash).toHaveBeenCalledWith(userId);
+  });
+
+  it('says so when no key was ever set up, whatever was sent', async () => {
+    await expect(openEncryptionKey(userId, undefined)).rejects.toThrow(
+      'No encryption key is set up'
+    );
+  });
+
+  it.each([
+    [undefined, 'Missing encryption key.'],
+    ['bdk_short', 'Malformed encryption key.'],
+    [otherKey, 'Wrong encryption key.'],
+  ])('refuses %s', async (sent, reason) => {
+    vi.mocked(readEncryptionKeyHash).mockResolvedValue(keyHash);
+
+    await expect(openEncryptionKey(userId, sent)).rejects.toThrow(reason);
   });
 });

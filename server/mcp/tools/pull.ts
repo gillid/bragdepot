@@ -1,0 +1,29 @@
+import type { McpServer } from '@modelcontextprotocol/server';
+import type { H3Event } from 'h3';
+import { track } from '../../analytics/track';
+import { pullEntries } from '../../services/entries';
+import { encryptionKeyHeader } from '../encryption-key-header';
+import { toolResult } from '../tool-result';
+
+export function registerPullTool(
+  server: McpServer,
+  event: H3Event,
+  userId: string
+) {
+  server.registerTool(
+    'pull',
+    {
+      description:
+        'Read all saved work achievements as JSON, oldest first and unframed. Frame them yourself for reviews, CVs and the like. Entries are only ever added, so where two overlap or disagree, the newer one wins.',
+      annotations: { readOnlyHint: true },
+    },
+    () =>
+      toolResult(event, 'Pull failed.', async () => {
+        const key = encryptionKeyHeader(event);
+        const found = await pullEntries(userId, key);
+        track(event, 'mcp_tool_called', { tool: 'pull' }, userId);
+
+        return JSON.stringify(found);
+      })
+  );
+}

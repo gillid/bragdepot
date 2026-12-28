@@ -10,7 +10,7 @@ Nothing derived from entry content is stored next to the entries: no embeddings,
 
 | Operation        | Steps                                  | Server-side LLM |
 | ---------------- | -------------------------------------- | --------------- |
-| Push             | fetch, decrypt, select, LLM, write     | yes             |
+| Push             | LLM, encrypt, write                    | yes             |
 | Framed pull      | fetch, decrypt, select, LLM, return    | yes             |
 | Raw pull         | fetch, decrypt, return                 | no              |
 | Export (web UI)  | fetch, decrypt, return as a file       | no              |
@@ -18,19 +18,25 @@ Nothing derived from entry content is stored next to the entries: no embeddings,
 
 ## Shared steps
 
+Pulls and export start the same way:
+
 1. **Fetch** all of the user's encrypted records. Relevance cannot be judged before decryption.
 2. **Decrypt** them in memory with the key from the request.
-3. **Select** the relevant records with smart search and filtering over the decrypted content. It must be reliable and fast. Only operations that use the LLM need it. Whether it is always on, or skipped when all entries fit the LLM context, is open. Keeping it always on would save tokens.
+3. **Select** the relevant records with smart search and filtering over the decrypted content. It must be reliable and fast. Only framed pulls need it. Whether it is always on, or skipped when all entries fit the LLM context, is open. Keeping it always on would save tokens.
 
 ## Push
 
-After selection, the LLM filters noise, deduplicates, and returns the records to create and update, if any. The server validates that list, encrypts it and writes it to the database. The MCP client gets back a short summary of what changed, and names anything useful that is missing, such as scale.
+Push only adds entries. It never reads, changes or deletes stored ones, so it costs the same however many there are, and earlier entries do not reach the LLM. Duplicates and corrections are therefore stored too, and are resolved on pull, where the newer entry wins.
+
+The LLM turns the notes into the entries to add, filtering noise. The server validates them, encrypts them and writes them to the database. The MCP client gets back a short summary, which names anything useful that is missing, such as scale.
+
+For now there is no LLM: the notes are stored as they came, as the action of one entry. The planning step (`server/ai/plan-push.ts`) takes only the notes, so it can be evaluated without a database or a key, and the LLM replaces only it.
 
 Related work is not linked at rest (see `database.md`). A smart, multi-step pull over the raw entries connects it for the goal at hand.
 
 ## Raw pull
 
-Returns the entries as JSON, without an LLM. The caller's own agent can frame them as it sees fit. Export is the same operation over all entries, delivered as a downloadable file (see `product.md`).
+Returns the entries as JSON, oldest first, without an LLM. The caller's own agent can frame them as it sees fit. Export is the same operation over all entries, delivered as a downloadable file (see `product.md`).
 
 ## Framed pull
 
@@ -40,6 +46,5 @@ After selection, the LLM frames the records for the requested output (see `produ
 
 - How selection works (for example, in-memory full-text ranking built per request, a cheap LLM pass, or both), and whether it is always on.
 - Whether a raw pull accepts filters (for example, a date range or a text query) or always returns everything.
-- Cost and latency as the number of entries grows, since every request fetches and decrypts everything.
-- Two concurrent pushes touching the same entry.
+- Cost and latency of pulls as the number of entries grows, since each fetches and decrypts everything. Measured on a local database with 370-byte entries: about 6 µs an entry to decrypt and parse, and about 150 ms for a raw pull of 10,000. That pull returns over 5 MB, above Vercel's 4.5 MB limit for responses that are not streamed (not yet checked on a deployment), and far more than an agent's context holds.
 - Prompts, evaluation, and provider wiring.

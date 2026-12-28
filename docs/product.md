@@ -14,6 +14,7 @@ Filling in a brag document means leaving the editor, so it gets skipped. Months 
 
 - **Capture-first.** You log work from your agent over MCP instead of through a dashboard. Each user gets an access token and setup instructions to give to their agent.
 - **Agent instructions.** The MCP instructions tell the agent to push unrelated achievements separately, and to take scale and metrics from the current PR or diff where possible, so the user is not interrupted. An entry has no separate field for context, so the problem carries what is needed to understand it later, including the employer or project where that matters.
+- **Append-only.** A push adds entries and never edits them; pulls resolve duplicates and corrections.
 - **One access token per user.** Replacing it disconnects every client.
 - **Neutral facts at rest.** Entries are stored concisely, without corporate fluff and without invented metrics.
 - **Framing on pull.** The same facts become different outputs depending on what you ask for.
@@ -45,5 +46,5 @@ Storing entries, the MCP interface and encryption are free. Server-side LLM usag
 
 - The concrete usage limits.
 - The JSON export schema, which key encrypts restored entries, and how a mistyped one is caught before it replaces readable entries.
-- The MCP tool set: names, arguments, and whether pull is one tool or several.
+- The MCP tool set beyond `push` (free-text notes) and the raw `pull`: how framed pulls are asked for.
 - Whether erasing analytics events on request is needed beyond marking the person as deleted.

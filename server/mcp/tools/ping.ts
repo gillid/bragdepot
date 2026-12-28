@@ -1,6 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
 import { track } from '../../analytics/track';
+import { textResult } from '../tool-result';
 
 export function registerPingTool(
   server: McpServer,
@@ -16,7 +17,7 @@ export function registerPingTool(
     () => {
       track(event, 'mcp_tool_called', { tool: 'ping' }, userId);
 
-      return { content: [{ type: 'text', text: 'Connected ✓' }] };
+      return textResult('Connected ✓');
     }
   );
 }

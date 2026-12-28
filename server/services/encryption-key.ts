@@ -1,8 +1,12 @@
 import { createError, type H3Event } from 'h3';
 import { track } from '../analytics/track';
 import { hashEncryptionKey, readEncryptionKey } from '../crypto/encryption-key';
-import { saveFirstEncryptionKeyHash } from '../db/encryption-keys';
+import {
+  readEncryptionKeyHash,
+  saveFirstEncryptionKeyHash,
+} from '../db/encryption-keys';
 import { ensureAccount } from './accounts';
+import { CallerError } from './caller-error';
 
 export async function registerEncryptionKey(
   event: H3Event,
@@ -18,4 +22,30 @@ export async function registerEncryptionKey(
     throw createError({ statusCode: 409, statusMessage: 'Key already set' });
   }
   track(event, 'encryption_key_registered', {}, userId);
+}
+
+export async function openEncryptionKey(
+  userId: string,
+  text: string | undefined
+) {
+  // First, so that nobody is asked to send a key that was never set up.
+  const stored = await readEncryptionKeyHash(userId);
+  if (!stored) {
+    throw new CallerError(
+      'No encryption key is set up for this account. The web app cannot set one up yet.'
+    );
+  }
+  const key = readEncryptionKey(text);
+  if (!key) {
+    throw new CallerError(
+      text
+        ? 'Malformed encryption key.'
+        : 'Missing encryption key. Send it in the BragDepot-Key header.'
+    );
+  }
+  if (!hashEncryptionKey(key).equals(stored)) {
+    throw new CallerError('Wrong encryption key.');
+  }
+
+  return key;
 }
