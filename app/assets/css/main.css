@@ -70,11 +70,6 @@
 }
 
 @layer base {
-  /* Keeps the frame still between pages that scroll and pages that do not. */
-  html {
-    scrollbar-gutter: stable;
-  }
-
   h1,
   h2,
   h3,
