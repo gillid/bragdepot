@@ -52,7 +52,9 @@ test.describe('entries over MCP', { tag: '@auth' }, () => {
     expect(actions(await client.callTool('pull'))).toHaveLength(1);
   });
 
-  test('a burst of calls is cut off after ten', async ({ createMcpClient }) => {
+  test('a burst is cut off after ten calls, until a slot frees up', async ({
+    createMcpClient,
+  }) => {
     const client = await createMcpClient();
 
     const answers = await Promise.all(
@@ -66,6 +68,10 @@ test.describe('entries over MCP', { tag: '@auth' }, () => {
     expect(refused[0]?.text).toBe(
       'Too many calls. Try again in a few seconds. Pull failed.'
     );
+
+    // The refill time itself, which only waiting can show.
+    await new Promise((resolve) => setTimeout(resolve, 6500));
+    expect((await client.callTool('pull')).isError).toBe(false);
   });
 
   test('the 201st push of a week is refused', async ({ createMcpClient }) => {
