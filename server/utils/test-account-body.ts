@@ -6,8 +6,7 @@ export const testAccountBodySchema = z.object({ tag: z.uuid() });
 export const newTestAccountBodySchema = testAccountBodySchema.extend({
   // An MCP test has no browser, so it needs a token instead of a session.
   mcp: z.boolean().optional(),
-  // Entries the account starts with, as if just pushed.
+  // Seeding reaches the weekly limit without hundreds of calls.
   seedEntries: z.number().int().min(0).max(200).optional(),
-  // How long ago they were pushed, for an earlier week.
   seedDaysAgo: z.number().int().min(0).max(30).optional(),
 });
