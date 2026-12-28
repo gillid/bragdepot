@@ -8,6 +8,7 @@ import {
   listTestUsers,
 } from '../auth/test-users';
 import { reportError } from '../utils/report-error';
+import { generateAccessToken } from './access-tokens';
 import { recordAccount } from './accounts';
 
 // Longer than any test run, so a sweep cannot take an account that is in use.
@@ -34,13 +35,27 @@ export async function createTestAccount(event: H3Event, tag: string) {
   await sweepAbandoned(event);
 
   const { id, email } = await createTestUser(tag);
+  track(event, 'test_account_created', {});
+  await recordAccount(event, id);
+
+  return { id, email };
+}
+
+export async function signInTestAccount(event: H3Event, email: string) {
   const { error } = await createAuthClient(event).auth.verifyOtp({
     token_hash: await createSignInToken(email),
     type: 'email',
   });
   if (error) throw new Error('Test sign-in failed', { cause: error });
-  track(event, 'test_account_created', {});
-  await recordAccount(event, id);
+}
+
+export async function createTestCredentials(event: H3Event, userId: string) {
+  const token = await generateAccessToken(event, userId, {
+    userId,
+    replace: false,
+  });
+
+  return { token };
 }
 
 export async function deleteTestAccounts(tag: string) {

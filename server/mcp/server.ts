@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
-import { track } from '../analytics/track';
+import { registerPingTool } from './tools/ping';
 
 export function createMcpServer(event: H3Event, userId: string) {
   const server = new McpServer(
@@ -9,18 +9,7 @@ export function createMcpServer(event: H3Event, userId: string) {
     { capabilities: { tools: { listChanged: false } } }
   );
 
-  server.registerTool(
-    'ping',
-    {
-      description: 'Check that the connection to BragDepot works.',
-      annotations: { readOnlyHint: true },
-    },
-    () => {
-      track(event, 'mcp_tool_called', { tool: 'ping' }, userId);
-
-      return { content: [{ type: 'text', text: 'Connected ✓' }] };
-    }
-  );
+  registerPingTool(server, event, userId);
 
   return server;
 }

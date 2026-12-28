@@ -2,3 +2,8 @@ import { z } from 'zod';
 
 // A tag only narrows among marked accounts, so it can never reach a real one.
 export const testAccountBodySchema = z.object({ tag: z.uuid() });
+
+export const newTestAccountBodySchema = testAccountBodySchema.extend({
+  // An MCP test has no browser, so it needs a token instead of a session.
+  mcp: z.boolean().optional(),
+});
