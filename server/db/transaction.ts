@@ -9,9 +9,13 @@ export async function runTransaction<T>(
   run: (tx: Transaction) => Promise<T>
 ) {
   const client = await pool.connect();
+  // The pool stops listening while a client is out, and an unheard error crashes the instance.
+  const ignore = () => {};
+  client.on('error', ignore);
   try {
     const result = await drizzle(client).transaction(run);
     client.release();
+    client.off('error', ignore);
 
     return result;
   } catch (error) {

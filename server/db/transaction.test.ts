@@ -10,7 +10,7 @@ function connect(query: () => Promise<unknown>) {
   vi.spyOn(pool, 'connect').mockImplementation((() =>
     Promise.resolve(client)) as never);
 
-  return { pool, release };
+  return { pool, client, release };
 }
 
 describe('runTransaction', () => {
@@ -21,6 +21,17 @@ describe('runTransaction', () => {
       'done'
     );
     expect(release).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  it('survives the connection dropping while it is checked out', async () => {
+    const { pool, client } = connect(() => Promise.resolve({ rows: [] }));
+
+    await runTransaction(pool, () => {
+      client.emit('error', new Error('dropped'));
+      return Promise.resolve();
+    });
+
+    expect(client.listenerCount('error')).toBe(0);
   });
 
   it('closes the connection when the transaction cannot begin', async () => {
