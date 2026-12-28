@@ -13,8 +13,7 @@ export default defineAppConfig({
         {
           color: 'neutral',
           variant: 'ghost',
-          class:
-            'focus-visible:outline-2 focus-visible:outline-primary active:text-default/75',
+          class: 'focus-visible:outline-primary active:text-default/75',
         },
         {
           color: 'error',
