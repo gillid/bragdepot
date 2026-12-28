@@ -19,6 +19,7 @@ vi.mock('../auth/client', () => ({
   }),
 }));
 vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
+vi.mock('./access-tokens', () => ({ generateAccessToken: vi.fn() }));
 vi.mock('./accounts', () => ({ recordAccount: vi.fn() }));
 
 const userId = '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11';
@@ -30,7 +31,7 @@ function testUser(id: string, owner: string, createdAt: string) {
 
 const deleted = () => vi.mocked(deleteAuthUser).mock.calls.map(([id]) => id);
 
-async function call(run: (event: H3Event) => Promise<void>) {
+async function call(run: (event: H3Event) => Promise<unknown>) {
   const app = createApp().use(
     eventHandler(async (event) => {
       await run(event);

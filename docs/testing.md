@@ -12,6 +12,7 @@ description: Testing strategy, Vitest unit tests versus Playwright e2e, conventi
 ## Conventions
 
 - Verify behavior through public interfaces, not implementation details.
+- A test is a unit test of our own logic or an e2e test against a running instance. No fakes that imitate a library, such as Drizzle's query chain: if something cannot be tested without one, change the design or cover it e2e.
 - Expected values come from an independent source (a literal, a worked example, the spec), never recomputed the way the code does.
 - E2E locators: prefer `getByRole` / `getByLabel`; they double as an accessibility check.
 - E2E data: tests that write use a disposable database, or on the shared preview database (see `database.md`) touch only test accounts.
@@ -23,6 +24,10 @@ description: Testing strategy, Vitest unit tests versus Playwright e2e, conventi
 - **Accessibility:** scan each main page with axe (`@axe-core/playwright`) inside the e2e specs. `design-system.md` promises AA contrast, visible focus and status that never relies on color alone; the scan is what keeps those promises. Add the dependency with the first real page.
 - **Assert state through roles and attributes** (disabled, busy, invalid), never through classes or colors, so tests survive restyling.
 - **No visual snapshot tests for now.** Fonts and rendering differ between local machines and CI, so screenshot diffs would be flaky. Revisit once the UI has settled.
+
+## MCP
+
+Tools are tested e2e over `/mcp` with no browser and no cookies: `e2e/mcp-client.ts` creates a test account that comes with its credentials. The specs run like the others, against the local dev server or a preview.
 
 ## Test accounts
 
