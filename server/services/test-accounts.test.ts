@@ -16,6 +16,7 @@ vi.mock('../auth/test-users', () => ({
 vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
 vi.mock('./access-tokens', () => ({ generateAccessToken: vi.fn() }));
 vi.mock('./accounts', () => ({ recordAccount: vi.fn() }));
+vi.mock('./encryption-key', () => ({ registerEncryptionKey: vi.fn() }));
 
 const userId = '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11';
 const tag = '7d9d1b52-57a4-4a43-9a53-0e4f4a0c9b77';

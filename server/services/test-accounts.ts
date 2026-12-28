@@ -7,9 +7,11 @@ import {
   createTestUser,
   listTestUsers,
 } from '../auth/test-users';
+import { createEncryptionKey } from '../crypto/encryption-key';
 import { reportError } from '../utils/report-error';
 import { generateAccessToken } from './access-tokens';
 import { recordAccount } from './accounts';
+import { registerEncryptionKey } from './encryption-key';
 
 // Longer than any test run, so a sweep cannot take an account that is in use.
 const ABANDONED_AFTER_MS = 60 * 60 * 1000;
@@ -55,7 +57,10 @@ export async function createTestCredentials(event: H3Event, userId: string) {
     replace: false,
   });
 
-  return { token };
+  const encryptionKey = createEncryptionKey();
+  await registerEncryptionKey(event, userId, encryptionKey);
+
+  return { token, encryptionKey };
 }
 
 export async function deleteTestAccounts(tag: string) {
