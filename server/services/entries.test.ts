@@ -5,10 +5,9 @@ import { pullEntries, pushNotes } from './entries';
 import { takeCall } from './limits';
 
 vi.mock('./encryption-key', () => ({ openEncryptionKey: vi.fn() }));
-vi.mock('./limits', () => ({
+vi.mock('./limits', async (importActual) => ({
+  ...(await importActual()),
   takeCall: vi.fn(),
-  WEEKLY_PUSHES: 200,
-  weeklyLimitReached: () => new Error('weekly'),
 }));
 vi.mock('../db/entries', () => ({
   insertEntriesWithinWeek: vi.fn(),
@@ -60,7 +59,9 @@ describe('entries', () => {
   it('says so when the week is full', async () => {
     vi.mocked(insertEntriesWithinWeek).mockResolvedValue(false);
 
-    await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow('weekly');
+    await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow(
+      'Weekly limit of 200 pushes reached.'
+    );
     expect(insertEntriesWithinWeek).toHaveBeenCalledWith(
       userId,
       expect.any(Array),
