@@ -27,7 +27,10 @@ describe('takeCall', () => {
   it('refuses a call with no slot free', async () => {
     vi.mocked(takeBurstSlot).mockResolvedValue(false);
 
-    await expect(takeCall(userId)).rejects.toThrow('Too many calls.');
+    await expect(takeCall(userId)).rejects.toMatchObject({
+      reason: 'burst_limit',
+      message: 'Too many calls. Try again in a few seconds.',
+    });
   });
 });
 
@@ -43,8 +46,9 @@ describe('takeWeeklyPush', () => {
   it('refuses a push when the week is full', async () => {
     vi.mocked(insertUsageWithinWeek).mockResolvedValue(false);
 
-    await expect(takeWeeklyPush(userId)).rejects.toThrow(
-      'Weekly limit of 200 pushes reached.'
-    );
+    await expect(takeWeeklyPush(userId)).rejects.toMatchObject({
+      reason: 'weekly_limit',
+      message: expect.stringContaining('Weekly limit of 200 pushes reached.'),
+    });
   });
 });

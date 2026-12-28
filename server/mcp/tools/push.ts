@@ -23,7 +23,7 @@ export function registerPushTool(
       annotations: { destructiveHint: false },
     },
     ({ notes }) =>
-      toolResult(event, 'Push failed.', async () => {
+      toolResult(event, { tool: 'push', userId }, async () => {
         const key = encryptionKeyHeader(event);
         const added = await pushNotes(userId, key, notes);
         track(event, 'mcp_tool_called', { tool: 'push' }, userId);

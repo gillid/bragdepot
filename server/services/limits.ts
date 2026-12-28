@@ -8,7 +8,10 @@ const WEEKLY_PUSHES = 200;
 
 export async function takeCall(userId: string) {
   if (!(await takeBurstSlot(userId, BURST, REFILL_SECONDS))) {
-    throw new CallerError('Too many calls. Try again in a few seconds.');
+    throw new CallerError(
+      'burst_limit',
+      'Too many calls. Try again in a few seconds.'
+    );
   }
 }
 
@@ -16,6 +19,7 @@ export async function takeCall(userId: string) {
 export async function takeWeeklyPush(userId: string) {
   if (!(await insertUsageWithinWeek(userId, 'push', WEEKLY_PUSHES))) {
     throw new CallerError(
+      'weekly_limit',
       `Weekly limit of ${WEEKLY_PUSHES} pushes reached. It resets on Monday at 00:00 UTC.`
     );
   }
