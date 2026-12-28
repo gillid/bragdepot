@@ -34,6 +34,8 @@ export function insertEntriesWithinWeek(
   added: AddedEntry[],
   weeklyLimit: number
 ) {
+  if (added.length === 0) return Promise.resolve(true);
+
   return useDatabase().transaction(async (tx) => {
     // Locked, so that pushes sent together are counted one after another.
     await tx
