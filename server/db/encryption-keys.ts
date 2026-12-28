@@ -1,8 +1,12 @@
-import { and, eq, isNull } from 'drizzle-orm';
-import { useDatabase } from './client';
-import { users } from './schema';
+import { and, eq, isNull, sql } from 'drizzle-orm';
+import { inTransaction, useDatabase } from './client';
+import { entries, users } from './schema';
 
-// False when a key is already set, which only a rotation may change.
+const BATCH = 500;
+
+type Transaction = Parameters<Parameters<typeof inTransaction>[0]>[0];
+
+// False when a key is already set, which only a replacement may change.
 export async function saveFirstEncryptionKeyHash(userId: string, hash: Buffer) {
   const saved = await useDatabase()
     .update(users)
@@ -20,4 +24,63 @@ export async function readEncryptionKeyHash(userId: string) {
     .where(eq(users.id, userId));
 
   return row?.hash ?? undefined;
+}
+
+// Holds off pushes and other replacements until the transaction ends.
+async function lockKeyHash(tx: Transaction, userId: string) {
+  const [row] = await tx
+    .select({ hash: users.encryptionKeyHash })
+    .from(users)
+    .where(eq(users.id, userId))
+    .for('no key update');
+
+  return row?.hash ?? undefined;
+}
+
+function saveKeyHash(tx: Transaction, userId: string, hash: Buffer) {
+  return tx
+    .update(users)
+    .set({ encryptionKeyHash: hash })
+    .where(eq(users.id, userId));
+}
+
+// All or nothing. False when `current` is not the key in use.
+export function reencryptEntries(
+  userId: string,
+  hashes: { current: Buffer; next: Buffer },
+  reencrypt: (entry: { id: string; payload: Buffer }) => Buffer
+) {
+  return inTransaction(async (tx) => {
+    const stored = await lockKeyHash(tx, userId);
+    if (!stored?.equals(hashes.current)) return false;
+
+    const rows = await tx
+      .select({ id: entries.id, payload: entries.payload })
+      .from(entries)
+      .where(eq(entries.userId, userId));
+    for (let start = 0; start < rows.length; start += BATCH) {
+      const values = rows
+        .slice(start, start + BATCH)
+        .map((row) => sql`(${row.id}::uuid, ${reencrypt(row)}::bytea)`);
+      // Not the query builder, which would mark every entry as edited.
+      await tx.execute(
+        sql`update ${entries} set payload = next.payload from (values ${sql.join(values, sql`, `)}) as next(id, payload) where ${entries.id} = next.id`
+      );
+    }
+    await saveKeyHash(tx, userId, hashes.next);
+
+    return true;
+  });
+}
+
+// For a lost key: what it encrypted goes with it. False when no key was set.
+export function discardEntries(userId: string, nextHash: Buffer) {
+  return inTransaction(async (tx) => {
+    if (!(await lockKeyHash(tx, userId))) return false;
+
+    await tx.delete(entries).where(eq(entries.userId, userId));
+    await saveKeyHash(tx, userId, nextHash);
+
+    return true;
+  });
 }

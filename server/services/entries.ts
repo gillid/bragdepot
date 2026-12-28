@@ -2,6 +2,7 @@ import { entryContentSchema, MAX_NOTES_LENGTH } from '#shared/entries/content';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { planPush } from '../ai/plan-push';
+import { hashEncryptionKey } from '../crypto/encryption-key';
 import { decryptPayload, encryptPayload } from '../crypto/payload';
 import { insertEntries, readEntries } from '../db/entries';
 import { insertUsage } from '../db/usage';
@@ -34,7 +35,12 @@ export async function pushNotes(
       payload: encryptPayload(key, { userId, entryId: id }, plaintext),
     };
   });
-  await insertEntries(userId, added);
+  if (!(await insertEntries(userId, hashEncryptionKey(key), added))) {
+    throw new CallerError(
+      'wrong_key',
+      'The key was replaced during the push. Nothing was saved.'
+    );
+  }
 
   return added.length;
 }

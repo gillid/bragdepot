@@ -18,7 +18,7 @@ const createdAt = new Date('2026-03-01T10:00:00.000Z');
 
 async function push(notes: string) {
   await pushNotes(userId, 'key', notes);
-  const [, added] = vi.mocked(insertEntries).mock.lastCall ?? [];
+  const [, , added] = vi.mocked(insertEntries).mock.lastCall ?? [];
 
   return added ?? [];
 }
@@ -26,6 +26,7 @@ async function push(notes: string) {
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(openEncryptionKey).mockResolvedValue(Buffer.alloc(32, 7));
+  vi.mocked(insertEntries).mockResolvedValue(true);
 });
 
 describe('entries', () => {
@@ -67,6 +68,14 @@ describe('entries', () => {
 
     await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow('weekly');
     expect(insertEntries).not.toHaveBeenCalled();
+  });
+
+  it('says so when the key was replaced during the push', async () => {
+    vi.mocked(insertEntries).mockResolvedValue(false);
+
+    await expect(pushNotes(userId, 'key', 'No')).rejects.toMatchObject({
+      reason: 'wrong_key',
+    });
   });
 
   it('takes notes of 4000 characters and no more', async () => {

@@ -36,6 +36,7 @@ export interface AnalyticsEvents {
   };
   signed_out: Record<string, never>;
   encryption_key_registered: Record<string, never>;
+  encryption_key_replaced: { entries: 'kept' | 'discarded' };
   access_token_generated: { replaced: boolean };
   mcp_tool_called: { tool: 'ping' | 'push' | 'pull' };
   mcp_call_refused: { tool: 'push' | 'pull'; reason: CallRefusal };

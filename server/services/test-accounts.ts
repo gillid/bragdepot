@@ -1,3 +1,4 @@
+import { createEncryptionKey } from '#shared/encryption/create-key';
 import type { H3Event } from 'h3';
 import { track } from '../analytics/track';
 import { deleteAuthUser } from '../auth/admin';
@@ -7,7 +8,6 @@ import {
   createTestUser,
   listTestUsers,
 } from '../auth/test-users';
-import { createEncryptionKey } from '../crypto/encryption-key';
 import { insertUsage } from '../db/usage';
 import { reportError } from '../utils/report-error';
 import { generateAccessToken } from './access-tokens';

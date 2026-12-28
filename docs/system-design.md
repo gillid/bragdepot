@@ -68,6 +68,8 @@ The endpoint is `/mcp`, the same for everyone, and the access token alone says w
 
 Replacing a token is an ordinary request. A page that showed no token cannot replace one made since, and a page loaded for one account cannot act on another. If the response is lost after the new token is saved, the old one is already dead and the new one was never shown: the user rotates again. That is accepted, since the case is rare and handling it would cost far more code than it saves clicks.
 
+Replacing the encryption key is one transaction that holds the user's row, so it happens whole or not at all. A push checks the key again under that row's lock when it saves, so that one that a replacement overtakes saves nothing instead of leaving an entry only the old key opens. The new key goes to `/api/encryption-key` in the request body, with the same check of the account the page shows.
+
 Only the header carries the token, so clients that accept just a URL, or that expect OAuth, cannot connect. That is accepted for now.
 
 ## Account deletion

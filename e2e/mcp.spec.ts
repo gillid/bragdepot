@@ -6,7 +6,7 @@ test.describe('over MCP', { tag: '@auth' }, () => {
     const client = await createMcpClient();
 
     expect(await client.callTool('ping')).toEqual({
-      text: 'Connected ✓',
+      text: 'Connected ✓ Key ✓',
       isError: false,
     });
   });
