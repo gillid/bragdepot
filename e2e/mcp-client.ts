@@ -20,7 +20,7 @@ const answerSchema = z.union([
 ]);
 
 interface Account {
-  seedEntries?: number;
+  seedPushes?: number;
   seedDaysAgo?: number;
 }
 

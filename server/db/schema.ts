@@ -51,27 +51,22 @@ export const entries = pgTable(
   (table) => [index('entries_user_id_index').on(table.userId)]
 );
 
-export const llmOperation = pgEnum('llm_operation', [
-  'push',
-  'pull',
-]);
+export const operation = pgEnum('operation', ['push', 'pull']);
 
-export const llmUsage = pgTable(
-  'llm_usage',
+// One row per operation. The LLM columns are filled only where a model ran.
+export const usage = pgTable(
+  'usage',
   {
     id: uuid('id').primaryKey().defaultRandom(),
     userId: ownerId(),
-    operation: llmOperation('operation').notNull(),
-    model: text('model').notNull(),
-    inputTokens: integer('input_tokens').notNull(),
-    outputTokens: integer('output_tokens').notNull(),
-    costMicroUsd: integer('cost_micro_usd').notNull(),
+    operation: operation('operation').notNull(),
+    model: text('model'),
+    inputTokens: integer('input_tokens'),
+    outputTokens: integer('output_tokens'),
+    costMicroUsd: integer('cost_micro_usd'),
     createdAt: instant('created_at').notNull().defaultNow(),
   },
   (table) => [
-    index('llm_usage_user_id_created_at_index').on(
-      table.userId,
-      table.createdAt
-    ),
+    index('usage_user_id_created_at_index').on(table.userId, table.createdAt),
   ]
 );

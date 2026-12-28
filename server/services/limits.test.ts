@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { takeBurstSlot } from '../db/limits';
-import { takeCall } from './limits';
+import { insertUsageWithinWeek } from '../db/usage';
+import { takeCall, takeWeeklyPush } from './limits';
 
 vi.mock('../db/limits', () => ({
   takeBurstSlot: vi.fn(),
 }));
+
+vi.mock('../db/usage', () => ({ insertUsageWithinWeek: vi.fn() }));
 
 const userId = '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11';
 
@@ -25,5 +28,23 @@ describe('takeCall', () => {
     vi.mocked(takeBurstSlot).mockResolvedValue(false);
 
     await expect(takeCall(userId)).rejects.toThrow('Too many calls.');
+  });
+});
+
+describe('takeWeeklyPush', () => {
+  it('takes one of 200 pushes a week', async () => {
+    vi.mocked(insertUsageWithinWeek).mockResolvedValue(true);
+
+    await takeWeeklyPush(userId);
+
+    expect(insertUsageWithinWeek).toHaveBeenCalledWith(userId, 'push', 200);
+  });
+
+  it('refuses a push when the week is full', async () => {
+    vi.mocked(insertUsageWithinWeek).mockResolvedValue(false);
+
+    await expect(takeWeeklyPush(userId)).rejects.toThrow(
+      'Weekly limit of 200 pushes reached.'
+    );
   });
 });

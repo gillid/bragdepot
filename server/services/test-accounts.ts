@@ -8,11 +8,11 @@ import {
   listTestUsers,
 } from '../auth/test-users';
 import { createEncryptionKey } from '../crypto/encryption-key';
+import { insertUsage } from '../db/usage';
 import { reportError } from '../utils/report-error';
 import { generateAccessToken } from './access-tokens';
 import { recordAccount } from './accounts';
-import { openEncryptionKey, registerEncryptionKey } from './encryption-key';
-import { addEntries } from './entries';
+import { registerEncryptionKey } from './encryption-key';
 
 // Longer than any test run, so a sweep cannot take an account that is in use.
 const ABANDONED_AFTER_MS = 60 * 60 * 1000;
@@ -56,7 +56,7 @@ export async function signInTestAccount(event: H3Event, email: string) {
 export async function createTestCredentials(
   event: H3Event,
   userId: string,
-  { seedEntries = 0, seedDaysAgo = 0 } = {}
+  { seedPushes = 0, seedDaysAgo = 0 } = {}
 ) {
   const token = await generateAccessToken(event, userId, {
     userId,
@@ -65,12 +65,8 @@ export async function createTestCredentials(
 
   const encryptionKey = createEncryptionKey();
   await registerEncryptionKey(event, userId, encryptionKey);
-  const key = await openEncryptionKey(userId, encryptionKey);
-  const seeded = Array.from({ length: seedEntries }, () => ({
-    action: 'Seeded',
-  }));
   const createdAt = new Date(Date.now() - seedDaysAgo * DAY_MS);
-  await addEntries(userId, key, seeded, createdAt);
+  await insertUsage(userId, 'push', { count: seedPushes, createdAt });
 
   return { token, encryptionKey };
 }

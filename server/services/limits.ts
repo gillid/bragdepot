@@ -1,9 +1,10 @@
 import { takeBurstSlot } from '../db/limits';
+import { insertUsageWithinWeek } from '../db/usage';
 import { CallerError } from './caller-error';
 
 const BURST = 10;
 const REFILL_SECONDS = 6;
-export const WEEKLY_PUSHES = 200;
+const WEEKLY_PUSHES = 200;
 
 export async function takeCall(userId: string) {
   if (!(await takeBurstSlot(userId, BURST, REFILL_SECONDS))) {
@@ -11,9 +12,11 @@ export async function takeCall(userId: string) {
   }
 }
 
-// Every push adds one entry so far, so the entries of the week are its pushes.
-export function weeklyLimitReached() {
-  return new CallerError(
-    `Weekly limit of ${WEEKLY_PUSHES} pushes reached. It resets on Monday at 00:00 UTC.`
-  );
+// Taken before the push does any work, so that a full week costs nothing.
+export async function takeWeeklyPush(userId: string) {
+  if (!(await insertUsageWithinWeek(userId, 'push', WEEKLY_PUSHES))) {
+    throw new CallerError(
+      `Weekly limit of ${WEEKLY_PUSHES} pushes reached. It resets on Monday at 00:00 UTC.`
+    );
+  }
 }

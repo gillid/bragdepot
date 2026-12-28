@@ -75,20 +75,20 @@ test.describe('entries over MCP', { tag: '@auth' }, () => {
   });
 
   test('the 201st push of a week is refused', async ({ createMcpClient }) => {
-    const client = await createMcpClient({ seedEntries: 199 });
+    const client = await createMcpClient({ seedPushes: 199 });
 
     const last = await client.callTool('push', { notes: 'The 200th' });
     const refused = await client.callTool('push', { notes: 'One too many' });
 
     expect(last.isError).toBe(false);
     expect(refused.text).toContain('Weekly limit of 200 pushes reached.');
-    expect(actions(await client.callTool('pull'))).toHaveLength(200);
+    expect(actions(await client.callTool('pull'))).toEqual(['The 200th']);
   });
 
   test('pushes sent together cannot pass the weekly limit', async ({
     createMcpClient,
   }) => {
-    const client = await createMcpClient({ seedEntries: 199 });
+    const client = await createMcpClient({ seedPushes: 199 });
 
     const answers = await Promise.all(
       Array.from({ length: 8 }, () =>
@@ -97,14 +97,14 @@ test.describe('entries over MCP', { tag: '@auth' }, () => {
     );
 
     expect(answers.filter(({ isError }) => !isError)).toHaveLength(1);
-    expect(actions(await client.callTool('pull'))).toHaveLength(200);
+    expect(actions(await client.callTool('pull'))).toHaveLength(1);
   });
 
-  test('entries of an earlier week do not count', async ({
+  test('pushes of an earlier week do not count', async ({
     createMcpClient,
   }) => {
     const client = await createMcpClient({
-      seedEntries: 200,
+      seedPushes: 200,
       seedDaysAgo: 8,
     });
 
