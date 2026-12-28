@@ -12,6 +12,11 @@ export default defineAppConfig({
         },
         {
           color: 'neutral',
+          variant: 'ghost',
+          class: 'active:text-default/75',
+        },
+        {
+          color: 'neutral',
           variant: 'outline',
           class:
             'transition-[color,background-color,outline-color,box-shadow] focus-visible:outline-primary focus-visible:ring-primary active:text-default/75',
