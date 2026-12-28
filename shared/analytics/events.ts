@@ -19,6 +19,7 @@ export const REFUSAL_CAUSES = [
 
 export type CallRefusal =
   | 'burst_limit'
+  | 'notes_too_long'
   | 'weekly_limit'
   | 'no_key_set'
   | 'missing_key'

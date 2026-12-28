@@ -69,6 +69,14 @@ describe('entries', () => {
     expect(insertEntries).not.toHaveBeenCalled();
   });
 
+  it('takes notes of 4000 characters and no more', async () => {
+    await expect(push('a'.repeat(4000))).resolves.toHaveLength(1);
+    await expect(push('a'.repeat(4001))).rejects.toMatchObject({
+      reason: 'notes_too_long',
+    });
+    expect(takeWeeklyPush).toHaveBeenCalledOnce();
+  });
+
   it('touches nothing in a burst', async () => {
     vi.mocked(takeCall).mockRejectedValue(new Error('burst'));
 
