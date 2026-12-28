@@ -35,7 +35,7 @@ async function deleteAccount() {
 </script>
 
 <template>
-  <section aria-labelledby="delete-account" class="max-w-xl">
+  <section aria-labelledby="delete-account">
     <div class="h-1 hazard-stripe" />
     <div class="border border-t-0 border-default p-4">
       <h2 id="delete-account">Delete account</h2>

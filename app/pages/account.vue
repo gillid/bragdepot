@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ middleware: 'auth' });
+definePageMeta({ middleware: 'auth', sidebar: true });
 usePageTitle('Account');
 
 const user = useCurrentUser();

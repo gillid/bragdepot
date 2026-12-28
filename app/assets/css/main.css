@@ -41,6 +41,12 @@
   /* Square corners everywhere. */
   --ui-radius: 0;
   --ui-primary: var(--color-safety-500);
+  --ui-container: 48rem;
+
+  /* Room for the sidebar beside a column as wide as the narrow frame's. */
+  @variant lg {
+    --ui-container: 66rem;
+  }
 }
 
 .dark {

@@ -6,7 +6,7 @@ const user = useCurrentUser();
   <UHeader :toggle="false">
     <template #left>
       <NuxtLink
-        to="/"
+        :to="user ? '/dashboard' : '/'"
         class="focus-visible:outline-2 focus-visible:outline-primary"
       >
         <img

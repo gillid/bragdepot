@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ middleware: 'auth' });
+definePageMeta({ middleware: 'auth', sidebar: true });
 usePageTitle('Access token');
 
 const { state, error, newToken, isBusy, generate } = useAccessToken();
@@ -20,7 +20,7 @@ const lastUsed = computed(() =>
 </script>
 
 <template>
-  <div class="max-w-xl space-y-8">
+  <div class="space-y-8">
     <div>
       <h1 class="text-2xl">Access token</h1>
       <p class="mt-4 text-muted">
