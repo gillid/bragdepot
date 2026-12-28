@@ -46,7 +46,9 @@ async function createClient(site: string, tag: string) {
     expect(response.status, `call of ${name}`).toBe(200);
     const text = await response.text();
     // The answer comes as JSON or as one server-sent event.
-    const json = text.match(/^data: (.*)$/m)?.[1] ?? text;
+    // Split on line feeds only: in a regex, `.` and `$` also stop at U+2028, which JSON leaves as is.
+    const event = text.split('\n').find((line) => line.startsWith('data: '));
+    const json = event?.slice('data: '.length) ?? text;
     const answer = answerSchema.parse(JSON.parse(json));
     // A protocol error, such as for a tool that does not exist.
     if ('error' in answer) {
