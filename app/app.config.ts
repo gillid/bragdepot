@@ -36,7 +36,7 @@ export default defineAppConfig({
           color: 'primary',
           variant: 'solid',
           class:
-            'active:bg-primary/80 disabled:bg-depot-800 disabled:text-muted disabled:opacity-100 aria-disabled:bg-depot-800 aria-disabled:text-muted aria-disabled:opacity-100',
+            'hover:bg-primary/85 active:bg-primary/80 disabled:bg-depot-800 disabled:text-muted disabled:opacity-100 aria-disabled:bg-depot-800 aria-disabled:text-muted aria-disabled:opacity-100',
         },
         {
           color: 'primary',
