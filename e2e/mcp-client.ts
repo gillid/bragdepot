@@ -2,42 +2,25 @@ import { expect, test as base } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { deleteTestAccounts } from './delete-test-accounts';
-
-// Node's fetch, which Playwright does not record in its reports.
-function post(
-  site: string,
-  path: string,
-  body: object,
-  headers: Record<string, string>
-) {
-  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
-
-  return fetch(new URL(path, site), {
-    method: 'POST',
-    // A redirect would carry the secrets elsewhere.
-    redirect: 'error',
-    headers: {
-      'content-type': 'application/json',
-      ...(bypass && { 'x-vercel-protection-bypass': bypass }),
-      ...headers,
-    },
-    body: JSON.stringify(body),
-  });
-}
+import { send, skipWithoutE2eKey } from './test-server';
 
 const credentialsSchema = z.object({ token: z.string() });
 
-const answerSchema = z.object({
-  result: z.object({
-    content: z.array(z.object({ text: z.string() })),
-    isError: z.boolean().optional(),
+const answerSchema = z.union([
+  z.object({
+    result: z.object({
+      content: z.array(z.object({ text: z.string() })),
+      isError: z.boolean().optional(),
+    }),
   }),
-});
+  z.object({ error: z.object({ message: z.string() }) }),
+]);
 
 async function createClient(site: string, tag: string) {
-  const created = await post(
+  const created = await send(
     site,
     '/api/e2e/users',
+    'POST',
     { tag, mcp: true },
     { 'x-e2e-key': process.env.E2E_KEY ?? '' }
   );
@@ -46,9 +29,10 @@ async function createClient(site: string, tag: string) {
   const credentials = { authorization: `Bearer ${token}` };
 
   async function callTool(name: string, args: object = {}) {
-    const response = await post(
+    const response = await send(
       site,
       '/mcp',
+      'POST',
       {
         jsonrpc: '2.0',
         id: 1,
@@ -61,7 +45,12 @@ async function createClient(site: string, tag: string) {
     const text = await response.text();
     // The answer comes as JSON or as one server-sent event.
     const json = text.match(/^data: (.*)$/m)?.[1] ?? text;
-    const { result } = answerSchema.parse(JSON.parse(json));
+    const answer = answerSchema.parse(JSON.parse(json));
+    // A protocol error, such as for a tool that does not exist.
+    if ('error' in answer) {
+      throw new Error(`${name}: ${answer.error.message}`);
+    }
+    const { result } = answer;
 
     return {
       text: result.content.map((part) => part.text).join('\n'),
@@ -74,15 +63,11 @@ async function createClient(site: string, tag: string) {
 
 type McpClient = Awaited<ReturnType<typeof createClient>>;
 
-// `createMcpClient` connects to a new account, with no browser; all are deleted after the test.
 export const test = base.extend<{
   createMcpClient: () => Promise<McpClient>;
 }>({
   createMcpClient: async ({ baseURL }, use) => {
-    base.skip(
-      !process.env.E2E_KEY && !process.env.CI,
-      'E2E_KEY is not set, see docs/testing.md'
-    );
+    skipWithoutE2eKey();
     const site = baseURL ?? '';
     const tags: string[] = [];
     await use(() => {

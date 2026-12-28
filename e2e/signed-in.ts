@@ -1,6 +1,7 @@
 import { expect, test as base, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { deleteTestAccounts } from './delete-test-accounts';
+import { skipWithoutE2eKey } from './test-server';
 
 // Sent by the page: Playwright's own requests put their headers in the reports and logs CI publishes.
 async function signInToTestAccount(page: Page, baseURL: string, tag: string) {
@@ -26,10 +27,7 @@ async function signInToTestAccount(page: Page, baseURL: string, tag: string) {
 // `signedIn` leaves `page` logged in to an account that is deleted after the test.
 export const test = base.extend<{ signedIn: undefined }>({
   signedIn: async ({ page, baseURL }, use) => {
-    base.skip(
-      !process.env.E2E_KEY && !process.env.CI,
-      'E2E_KEY is not set, see docs/testing.md'
-    );
+    skipWithoutE2eKey();
     const site = baseURL ?? '';
     const tag = randomUUID();
     try {
