@@ -4,6 +4,6 @@ import { z } from 'zod';
 export const testAccountBodySchema = z.object({ tag: z.uuid() });
 
 export const newTestAccountBodySchema = testAccountBodySchema.extend({
-  // Also asks for what an MCP client needs, for tests that use no browser.
+  // An MCP test has no browser, so it needs a token instead of a session.
   mcp: z.boolean().optional(),
 });
