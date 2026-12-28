@@ -1,9 +1,10 @@
 import { MAX_TEXT_LENGTH } from '#shared/entries/content';
 import type { McpServer } from '@modelcontextprotocol/server';
-import { getRequestHeader, type H3Event } from 'h3';
+import type { H3Event } from 'h3';
 import { z } from 'zod';
 import { track } from '../../analytics/track';
 import { pushNotes } from '../../services/entries';
+import { encryptionKeyHeader } from '../encryption-key-header';
 import { toolResult } from '../tool-result';
 
 export function registerPushTool(
@@ -19,11 +20,11 @@ export function registerPushTool(
       inputSchema: z.object({
         notes: z.string().trim().min(1).max(MAX_TEXT_LENGTH),
       }),
+      annotations: { destructiveHint: false },
     },
     ({ notes }) =>
       toolResult(event, 'Push failed.', async () => {
-        // A header from the client's config, so the key is never an argument the model writes.
-        const key = getRequestHeader(event, 'bragdepot-key');
+        const key = encryptionKeyHeader(event);
         const added = await pushNotes(userId, key, notes);
         track(event, 'mcp_tool_called', { tool: 'push' }, userId);
 

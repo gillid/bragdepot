@@ -1,7 +1,8 @@
 import type { McpServer } from '@modelcontextprotocol/server';
-import { getRequestHeader, type H3Event } from 'h3';
+import type { H3Event } from 'h3';
 import { track } from '../../analytics/track';
 import { pullEntries } from '../../services/entries';
+import { encryptionKeyHeader } from '../encryption-key-header';
 import { toolResult } from '../tool-result';
 
 export function registerPullTool(
@@ -18,7 +19,7 @@ export function registerPullTool(
     },
     () =>
       toolResult(event, 'Pull failed.', async () => {
-        const key = getRequestHeader(event, 'bragdepot-key');
+        const key = encryptionKeyHeader(event);
         const found = await pullEntries(userId, key);
         track(event, 'mcp_tool_called', { tool: 'pull' }, userId);
 
