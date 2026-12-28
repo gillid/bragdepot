@@ -25,6 +25,7 @@ async function createClient(site: string, tag: string) {
     { 'x-e2e-key': process.env.E2E_KEY ?? '' }
   );
   expect(created.status, 'creation of a test account').toBe(200);
+  expect(created.headers.getSetCookie(), 'no session').toEqual([]);
   const { token } = credentialsSchema.parse(await created.json());
   const credentials = { authorization: `Bearer ${token}` };
 

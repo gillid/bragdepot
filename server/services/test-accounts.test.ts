@@ -2,25 +2,15 @@ import { createApp, eventHandler, toWebHandler, type H3Event } from 'h3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { track } from '../analytics/track';
 import { deleteAuthUser } from '../auth/admin';
-import {
-  createSignInToken,
-  createTestUser,
-  listTestUsers,
-} from '../auth/test-users';
+import { createTestUser, listTestUsers } from '../auth/test-users';
 import { reportError } from '../utils/report-error';
 import { createTestAccount, deleteTestAccounts } from './test-accounts';
 
 vi.mock('../analytics/track', () => ({ track: vi.fn() }));
 vi.mock('../auth/admin', () => ({ deleteAuthUser: vi.fn() }));
 vi.mock('../auth/test-users', () => ({
-  createSignInToken: vi.fn(() => Promise.resolve('token')),
   createTestUser: vi.fn(),
   listTestUsers: vi.fn(),
-}));
-vi.mock('../auth/client', () => ({
-  createAuthClient: () => ({
-    auth: { verifyOtp: () => Promise.resolve({ error: null }) },
-  }),
 }));
 vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
 vi.mock('./access-tokens', () => ({ generateAccessToken: vi.fn() }));
@@ -71,12 +61,6 @@ describe('createTestAccount', () => {
       'test_account_created',
       {}
     );
-  });
-
-  it('signs nobody in', async () => {
-    await create();
-
-    expect(createSignInToken).not.toHaveBeenCalled();
   });
 
   it('removes only the accounts left over for more than an hour', async () => {
