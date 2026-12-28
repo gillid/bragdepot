@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertEntries, readEntries } from '../db/entries';
 import { openEncryptionKey } from './encryption-key';
 import { pullEntries, pushNotes } from './entries';
+import { checkWeeklyPushes, takeCall } from './limits';
 
 vi.mock('./encryption-key', () => ({ openEncryptionKey: vi.fn() }));
+vi.mock('./limits', () => ({ takeCall: vi.fn(), checkWeeklyPushes: vi.fn() }));
 vi.mock('../db/entries', () => ({
   insertEntries: vi.fn(),
   readEntries: vi.fn(),
@@ -46,6 +48,17 @@ describe('entries', () => {
 
     await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow('refused');
     await expect(pullEntries(userId, 'key')).rejects.toThrow('refused');
+    expect(insertEntries).not.toHaveBeenCalled();
+    expect(readEntries).not.toHaveBeenCalled();
+  });
+
+  it('stores nothing over a limit', async () => {
+    vi.mocked(checkWeeklyPushes).mockRejectedValue(new Error('weekly'));
+    await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow('weekly');
+
+    vi.mocked(takeCall).mockRejectedValue(new Error('burst'));
+    await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow('burst');
+    await expect(pullEntries(userId, 'key')).rejects.toThrow('burst');
     expect(insertEntries).not.toHaveBeenCalled();
     expect(readEntries).not.toHaveBeenCalled();
   });

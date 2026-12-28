@@ -6,4 +6,6 @@ export const testAccountBodySchema = z.object({ tag: z.uuid() });
 export const newTestAccountBodySchema = testAccountBodySchema.extend({
   // An MCP test has no browser, so it needs a token instead of a session.
   mcp: z.boolean().optional(),
+  // Entries the account starts with, as if pushed this week.
+  seedEntries: z.number().int().min(0).max(200).optional(),
 });

@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
 
   const { id, email } = await createTestAccount(event, data.tag);
   // An MCP client has no use for a session, and Supabase rate limits sign-ins.
-  if (data.mcp) return createTestCredentials(event, id);
+  if (data.mcp) return createTestCredentials(event, id, data.seedEntries);
 
   await signInTestAccount(event, email);
 

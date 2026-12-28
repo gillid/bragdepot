@@ -14,7 +14,7 @@ The tables are defined in `server/db/schema.ts`. What the columns do not say:
 - **`occurred`** is as precise as what is known: a day, week, month, quarter or year. It is short free text, because a required format would make pushes fail over how a date is written, and pulls are framed by an LLM that reads any of them. An unknown date stays absent and is never filled in from the push date.
 - **No relations between entries.** How work is related depends on the goal of a pull and the material given with it, so it is worked out then.
 - **No stored balance.** Usage is the sum of the recorded costs since the limit last reset, so there is no counter to drift and no reset job. The cost is priced when written, so a later price change does not rewrite history.
-- **`rate_limit_at`** is a single timestamp meant for a limiter that allows short bursts (GCRA), because agents push unrelated achievements one after another.
+- **`rate_limit_at`** is the single timestamp of a limiter that allows short bursts (GCRA), because agents push unrelated achievements one after another. The weekly push limit (see `product.md`) counts the entries created since Monday, which holds while a push adds one entry.
 
 ## Environments
 
