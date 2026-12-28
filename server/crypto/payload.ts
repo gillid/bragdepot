@@ -13,7 +13,8 @@ export interface PayloadOwner {
 
 // Authenticated but not stored, so a payload moved to another row or user does not decrypt.
 function associatedData({ userId, entryId }: PayloadOwner) {
-  return Buffer.from(`${VERSION}:${userId}:${entryId}`);
+  // Lowercased, as Postgres returns a uuid, whatever case the caller's was in.
+  return Buffer.from(`${VERSION}:${userId}:${entryId}`.toLowerCase());
 }
 
 export function encryptPayload(

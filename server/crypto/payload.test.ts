@@ -31,6 +31,15 @@ describe('payload encryption', () => {
     expect(decryptPayload(key, owner, payload)).toBe('Łódź ✓');
   });
 
+  it('does not care about the case of an id', () => {
+    const shouted = {
+      userId: owner.userId.toUpperCase(),
+      entryId: owner.entryId.toUpperCase(),
+    };
+
+    expect(decryptPayload(key, shouted, stored)).toBe('Fixed a timeout');
+  });
+
   it('never writes the same bytes twice', () => {
     expect(encryptPayload(key, owner, 'same')).not.toEqual(
       encryptPayload(key, owner, 'same')
