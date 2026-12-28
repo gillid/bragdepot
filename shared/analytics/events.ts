@@ -28,7 +28,7 @@ export interface AnalyticsEvents {
   signed_out: Record<string, never>;
   encryption_key_registered: Record<string, never>;
   access_token_generated: { replaced: boolean };
-  mcp_tool_called: { tool: 'ping' };
+  mcp_tool_called: { tool: 'ping' | 'push' | 'pull' };
   // Never expected on production.
   test_account_created: Record<string, never>;
   account_deleted: { $set: { account_deleted: true } };

@@ -1,6 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
 import { registerPingTool } from './tools/ping';
+import { registerPullTool } from './tools/pull';
+import { registerPushTool } from './tools/push';
 
 export function createMcpServer(event: H3Event, userId: string) {
   const server = new McpServer(
@@ -10,6 +12,8 @@ export function createMcpServer(event: H3Event, userId: string) {
   );
 
   registerPingTool(server, event, userId);
+  registerPushTool(server, event, userId);
+  registerPullTool(server, event, userId);
 
   return server;
 }

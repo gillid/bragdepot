@@ -12,3 +12,12 @@ export async function saveFirstEncryptionKeyHash(userId: string, hash: Buffer) {
 
   return saved.length > 0;
 }
+
+export async function readEncryptionKeyHash(userId: string) {
+  const [row] = await useDatabase()
+    .select({ hash: users.encryptionKeyHash })
+    .from(users)
+    .where(eq(users.id, userId));
+
+  return row?.hash ?? undefined;
+}
