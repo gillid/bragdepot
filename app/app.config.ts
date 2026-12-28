@@ -19,7 +19,8 @@ export default defineAppConfig({
         {
           color: 'error',
           variant: 'outline',
-          class: 'active:text-error/75',
+          class:
+            'transition-[color,background-color,outline-color,box-shadow] focus-visible:outline-primary focus-visible:ring-primary active:text-error/75',
         },
         {
           color: 'neutral',
