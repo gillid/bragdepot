@@ -41,7 +41,7 @@ An entry's payload is a version byte, a random 96-bit nonce, the ciphertext and 
 ## Data-flow rules
 
 - Entry content is encrypted as a whole, `occurred` included. Ids, timestamps and the record of pushes and pulls (with the model, tokens and cost where an LLM ran) stay in plaintext, and payload sizes follow the length of the content. Someone with the database can therefore see how long each entry is and when it was pushed and edited, which is often close to when the work happened.
-- A request with a missing or wrong key reads and writes nothing.
+- A request with a missing or wrong key neither reads nor writes entries. It still counts toward the burst limit.
 - Plaintext and keys exist only in memory for the duration of a request. They are never kept in module-level or other cross-request state, because server instances are reused across requests.
 - Plaintext and keys are never logged, never in error reports, never in analytics. Keys travel in headers or request bodies, never in URLs.
 - Supabase Auth holds what GitHub shares at sign-in (email, user name, avatar) and the sessions. The session cookie, which page scripts cannot read, also carries the GitHub tokens that Supabase's library saves with a session. The app does not use them. It receives no content or keys. It also gets the visitor's IP address with the server's Auth calls, to rate limit per visitor.
