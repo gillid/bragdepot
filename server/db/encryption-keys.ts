@@ -64,7 +64,7 @@ export function reencryptEntries(
         .map((row) => sql`(${row.id}::uuid, ${reencrypt(row)}::bytea)`);
       // Not the query builder, which would mark every entry as edited.
       await tx.execute(
-        sql`update ${entries} set payload = next.payload from (values ${sql.join(values, sql`, `)}) as next(id, payload) where ${entries.id} = next.id`
+        sql`update ${entries} set payload = next.payload from (values ${sql.join(values, sql`, `)}) as next(id, payload) where ${entries.id} = next.id and ${entries.userId} = ${userId}`
       );
     }
     await saveKeyHash(tx, userId, hashes.next);
