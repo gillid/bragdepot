@@ -7,7 +7,7 @@ test.describe('signed in', { tag: '@auth' }, () => {
     page,
     signedIn: _,
   }) => {
-    await page.goto('/access-token', { waitUntil: 'networkidle' });
+    await page.goto('/connect', { waitUntil: 'networkidle' });
     const sidebar = page.getByRole('navigation', { name: 'Your account' });
     await sidebar.getByRole('link', { name: 'Usage' }).click();
 
@@ -23,7 +23,7 @@ test.describe('signed in', { tag: '@auth' }, () => {
     signedIn: _,
   }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto('/access-token', { waitUntil: 'networkidle' });
+    await page.goto('/connect', { waitUntil: 'networkidle' });
 
     await expect(
       page.getByRole('navigation', { name: 'Your account' })

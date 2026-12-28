@@ -10,14 +10,16 @@ description: How brag content is protected (encryption at rest with a user-held 
 
 ## How the key works
 
-- The key is generated in the browser during onboarding and shown once for the user to copy. By default neither the server nor the browser keeps it; MCP clients keep it in their own configuration.
+- The key is generated in the browser on the Connect page, which shows it when it is made and never again. By default neither the server nor the browser keeps it; MCP clients keep it in their own configuration.
 - A key is 256 random bits with a `bdk_` prefix, which makes a leaked one recognizable.
 - The server stores a SHA-256 hash of the key, which says whether one is set up and whether a request carries the right one, also while there are no entries. A random key of that size cannot be guessed from its hash. Registering a key never replaces one.
-- Every request that reads or writes content carries the key: the web UI sends it, and MCP clients send it in the `BragDepot-Key` header. A header from the client configuration keeps the key out of the agent's model context, which a tool argument would not.
+- Every request that reads or writes content carries the key: the web UI sends it, and MCP clients send it in the `BragDepot-Key` header. A header from the client configuration keeps the key out of the agent's model context on every call, which a tool argument would not. Setting up with the suggested prompt still puts the key into that context once, which the Connect page says; setting the header by hand avoids it.
 - Two optional capabilities, both off by default and each shown with a warning:
   - **Save on this device**, so the web UI can show content without asking for the key again.
   - **Save on the server**, so a lost key can be recovered. This is for users who trust the service. The stored key is itself encrypted with a master key kept as a deployment secret, never in the database.
 - Without either option, a lost key means the content cannot be recovered.
+- Replacing the key needs the current one and re-encrypts every entry, all or nothing. A user who has lost it can still set a new one, which deletes every entry, after confirming.
+- Replacing the key does not protect copies made before it, such as a database backup: the old key still opens those.
 
 ## Stored format
 
@@ -35,7 +37,7 @@ An entry's payload is a version byte, a random 96-bit nonce, the ciphertext and 
 - Anyone with access to the device or browser, for users who chose to save the key on that device.
 - Anyone with access to an MCP client's configuration or the machine that runs the agent, where the key is kept for MCP use.
 - The LLM provider: every push and framed pull is processed by an LLM (see `entry-processing.md`), so a push's notes, and for a framed pull the selected entries, possibly all of them, reach the provider in plaintext, by design. The provider's own data-handling terms apply.
-- The user's own agent: whatever a raw pull returns enters that agent's context and transcripts. So does the access token when the user sets up the connection with the suggested prompt.
+- The user's own agent: whatever a raw pull returns enters that agent's context and transcripts. So do the access token and the key when the user sets up the connection with the suggested prompt.
 - An exported backup: it is decrypted plaintext (see `product.md`), so protecting the file is up to the user.
 
 ## Data-flow rules
@@ -55,7 +57,6 @@ An entry's payload is a version byte, a random 96-bit nonce, the ciphertext and 
 
 Not decided yet; do not treat the lines below as design:
 
-- Key rotation and reset.
 - How the web UI transmits the key when it reads content.
 - Master key specifics (where the secret lives, rotation), and where a device-saved key lives.
 - LLM provider wiring (direct provider package versus a gateway), and the provider plan and terms (for example, no training on submitted data).

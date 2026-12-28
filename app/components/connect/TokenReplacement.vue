@@ -5,12 +5,12 @@ const emit = defineEmits<{ confirm: [] }>();
 
 <template>
   <UModal
-    title="Rotate token?"
+    title="Replace token?"
     description="The current token stops working at once, and every client using it needs the new one."
     :ui="{ content: 'before:h-1 before:shrink-0 before:hazard-stripe' }"
   >
     <UButton
-      label="Rotate"
+      label="Replace token"
       color="neutral"
       variant="outline"
       :loading="isBusy"
@@ -23,7 +23,7 @@ const emit = defineEmits<{ confirm: [] }>();
         @click="close"
       />
       <UButton
-        label="Rotate token"
+        label="Replace token"
         color="error"
         variant="outline"
         @click="

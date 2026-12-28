@@ -39,7 +39,7 @@ export default defineEventHandler(async (event) => {
 
     return {
       error:
-        'Missing or invalid access token. Generate or rotate one on the BragDepot access token page.',
+        'Missing or invalid access token. Generate or replace one on the Connect page of the BragDepot web app.',
     };
   }
 

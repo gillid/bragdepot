@@ -10,8 +10,7 @@ const paths = [
 
 const protectedPaths = [
   '/dashboard',
-  '/access-token',
-  '/encryption-key',
+  '/connect',
   '/backup',
   '/usage',
 ];

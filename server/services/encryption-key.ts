@@ -33,7 +33,7 @@ export async function openEncryptionKey(
   if (!stored) {
     throw new CallerError(
       'no_key_set',
-      'No encryption key is set up for this account. The web app cannot set one up yet.'
+      'No encryption key is set up for this account. Set one up on the Connect page of the web app.'
     );
   }
   const key = readEncryptionKey(text);

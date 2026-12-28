@@ -1,0 +1,247 @@
+import { expect, type Page } from '@playwright/test';
+import { expectNoViolations } from './accessibility';
+import { test } from './signed-in';
+
+// From the page, whose cookies get past deployment protection; /mcp reads no session.
+function callTool(
+  page: Page,
+  secrets: { token: string; key?: string },
+  name: string,
+  args: object = {}
+) {
+  return page.evaluate(
+    async ({ secrets, name, args }) => {
+      const response = await fetch('/mcp', {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${secrets.token}`,
+          ...(secrets.key && { 'bragdepot-key': secrets.key }),
+          accept: 'application/json, text/event-stream',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name, arguments: args },
+        }),
+      });
+
+      return { status: response.status, text: await response.text() };
+    },
+    { secrets, name, args }
+  );
+}
+
+function figure(page: Page, label: 'New token' | 'New key') {
+  return page
+    .getByRole('figure')
+    .filter({ hasText: new RegExp(`^\\s*${label}`) });
+}
+
+function shown(page: Page, label: 'New token' | 'New key') {
+  return figure(page, label).getByRole('code').innerText();
+}
+
+const setUpButton = (page: Page) =>
+  page.getByRole('button', { name: 'Set up', exact: true });
+
+async function openPage(page: Page) {
+  await page.goto('/connect');
+  // The server render shows "Loading…" until the page is live and has asked.
+  await expect(page.getByRole('figure').first()).toBeVisible();
+}
+
+async function setUp(page: Page) {
+  await openPage(page);
+  await setUpButton(page).click();
+  await expect(figure(page, 'New token')).toBeVisible();
+
+  return {
+    token: await shown(page, 'New token'),
+    key: await shown(page, 'New key'),
+  };
+}
+
+async function replaceToken(page: Page) {
+  await page.getByRole('button', { name: 'Replace token' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Replace token' })
+    .click();
+}
+
+async function replaceKey(page: Page, currentKey: string) {
+  await page.getByRole('button', { name: 'Replace key' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Current key').fill(currentKey);
+  await dialog.getByRole('button', { name: 'Replace key' }).click();
+}
+
+test.describe('connect page', { tag: '@auth' }, () => {
+  test('one button gives a prompt with a working token and key', async ({
+    page,
+    context,
+    signedIn: _,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openPage(page);
+    await expect(page.getByText('Bearer <your-token>')).toBeVisible();
+    await expectNoViolations(page);
+    const secrets = await setUp(page);
+    await expect(page.getByRole('group', { name: 'Setup' })).toBeFocused();
+
+    await page.getByRole('button', { name: 'Copy Setup prompt' }).click();
+    const prompt = await page.evaluate(() => navigator.clipboard.readText());
+    expect(prompt).toContain(`Bearer ${secrets.token}`);
+    expect(prompt).toContain(`BragDepot-Key: ${secrets.key}`);
+
+    expect((await callTool(page, secrets, 'ping')).text).toContain('Key ✓');
+    await expectNoViolations(page);
+    await page.reload();
+    await expect(page.getByText('Last used:')).toBeVisible();
+    await expect(setUpButton(page)).toBeHidden();
+    await expect(page.getByText(secrets.token)).toBeHidden();
+    await expect(page.getByText(secrets.key)).toBeHidden();
+  });
+
+  test('replacing the key keeps the entries', async ({ page, signedIn: _ }) => {
+    const old = await setUp(page);
+    await callTool(page, old, 'push', { notes: 'Kept through the change' });
+    await openPage(page);
+
+    await replaceKey(page, old.key);
+
+    await expect(
+      page.getByRole('dialog', { name: /entries|key/ })
+    ).toBeHidden();
+    const next = { token: old.token, key: await shown(page, 'New key') };
+    expect((await callTool(page, next, 'pull')).text).toContain(
+      'Kept through the change'
+    );
+    expect((await callTool(page, old, 'pull')).text).toContain(
+      'Wrong encryption key.'
+    );
+    await expect(page.getByText(`BragDepot-Key: ${next.key}`)).toBeVisible();
+    await expect(page.getByText('Bearer <your-token>')).toBeVisible();
+  });
+
+  test('a wrong current key changes nothing', async ({ page, signedIn: _ }) => {
+    const secrets = await setUp(page);
+    await openPage(page);
+
+    await replaceKey(page, `bdk_${'A'.repeat(43)}`);
+
+    await expect(
+      page.getByText('That is not your current key.').first()
+    ).toBeVisible();
+    await expect(
+      page.getByRole('dialog', { name: 'Replace key?' })
+    ).toBeVisible();
+    expect((await callTool(page, secrets, 'ping')).text).toContain('Key ✓');
+  });
+
+  test('a lost key is replaced by deleting the entries', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const old = await setUp(page);
+    await callTool(page, old, 'push', { notes: 'Gone with the key' });
+    await openPage(page);
+
+    await page.getByRole('button', { name: 'Replace key' }).click();
+    await page.getByRole('button', { name: 'I lost my key' }).click();
+    await expectNoViolations(page);
+    await page
+      .getByRole('button', { name: 'Delete entries and replace' })
+      .click();
+
+    await expect(
+      page.getByRole('dialog', { name: /entries|key/ })
+    ).toBeHidden();
+    const next = { token: old.token, key: await shown(page, 'New key') };
+    const pulled = await callTool(page, next, 'pull');
+    expect(pulled.text).not.toContain('Gone with the key');
+    expect(pulled.text).not.toContain('"isError":true');
+  });
+
+  test('replacing the token swaps which one connects', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const first = await setUp(page);
+    await openPage(page);
+
+    await replaceToken(page);
+
+    await expect(figure(page, 'New token')).toBeVisible();
+    expect((await callTool(page, first, 'ping')).status).toBe(401);
+    const token = await shown(page, 'New token');
+    expect((await callTool(page, { token }, 'ping')).status).toBe(200);
+  });
+
+  test('a stale page does not replace a key it never saw', async ({
+    page,
+    signedIn: _,
+  }) => {
+    await openPage(page);
+    // As another tab would: the same session, and this one still showing no key.
+    const secrets = await setUp(await page.context().newPage());
+
+    await setUpButton(page).click();
+
+    await expect(
+      page.getByText('Saving the key failed.').first()
+    ).toBeVisible();
+    expect((await callTool(page, secrets, 'ping')).text).toContain('Key ✓');
+  });
+
+  test('a failed reload does not tell to drop new values', async ({
+    page,
+    signedIn: _,
+  }) => {
+    await openPage(page);
+    await page.route('**/api/access-token', (route) =>
+      route.request().method() === 'GET' ? route.abort() : route.continue()
+    );
+
+    await setUpButton(page).click();
+
+    await expect(page.getByRole('alert')).toContainText(
+      'Copy what is shown here before reloading.'
+    );
+    await expect(figure(page, 'New token')).toBeVisible();
+    await expect(figure(page, 'New key')).toBeVisible();
+  });
+
+  test('leaving before the token arrives leaves nothing stale behind', async ({
+    page,
+    signedIn: _,
+  }) => {
+    await openPage(page);
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/api/access-token', async (route) => {
+      if (route.request().method() === 'POST') await released;
+      await route.continue();
+    });
+    const isTokenPost = (request: { method(): string; url(): string }) =>
+      request.method() === 'POST' &&
+      request.url().endsWith('/api/access-token');
+    const asked = page.waitForRequest(isTokenPost);
+    await setUpButton(page).click();
+    await asked;
+    await page.getByRole('link', { name: 'Privacy' }).click();
+    await expect(page).toHaveURL(/\/privacy$/);
+
+    const generated = page.waitForResponse((response) =>
+      isTokenPost(response.request())
+    );
+    release();
+    await generated;
+    await page.goBack();
+
+    await expect(page.getByText('Last used:')).toBeVisible();
+    await expect(page.getByText('Token generated')).toBeHidden();
+  });
+});

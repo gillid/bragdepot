@@ -61,7 +61,7 @@ describe('the MCP endpoint', () => {
     const { response, text } = await send(rpc('tools/list'));
 
     expect(response.status).toBe(401);
-    expect(text).toContain('access token page');
+    expect(text).toContain('Connect page');
     expect(response.headers.get('www-authenticate')).toBe('Bearer');
   });
 

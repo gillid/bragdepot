@@ -67,7 +67,7 @@ Nuxt UI is the component base; restyle it through theme tokens rather than overr
 
 - **Primary button**: amber fill, graphite uppercase bold text, square. One per view.
 - **Secondary button**: transparent, 1px concrete border, concrete text; hover fills asphalt.
-- **Copyable block**: text to take elsewhere, under an asphalt title bar with a labelled copy button. The button itself confirms (`Copied ✓`); only a failure is reported elsewhere. It is primary when copying is the next thing to do.
+- **Copyable block**: text to take elsewhere, set apart from page text as a code block: a graphite title bar with a code icon, the label and a labelled copy button, over an asphalt body. The button itself confirms (`Copied ✓`); only a failure is reported elsewhere. It is primary when copying is the next thing to do.
 - **Inputs**: graphite fill (same as the page), a visible 1px border (at least 3:1 against the page), mono text; focus switches the border to amber.
 - **Links**: concrete, underlined; hover amber.
 - **Confirmations and errors** use the CLI voice from `tone-and-voice.md`, for example `Saved ✓` in a plain line, not a toast with an illustration.

@@ -1,0 +1,79 @@
+<script setup lang="ts">
+import type { KeyReplacement } from '#shared/encryption/replacement';
+
+const props = defineProps<{
+  isBusy: boolean;
+  replace: (replaces: KeyReplacement) => Promise<boolean>;
+}>();
+
+const isOpen = ref(false);
+const isLost = ref(false);
+const currentKey = ref('');
+
+watch(isOpen, () => {
+  isLost.value = false;
+  currentKey.value = '';
+});
+
+async function submit() {
+  const current = currentKey.value.trim();
+  if (props.isBusy || (!isLost.value && !current)) return;
+
+  const replaces: KeyReplacement = isLost.value
+    ? { discardEntries: true }
+    : { currentKey: current };
+  if (await props.replace(replaces)) isOpen.value = false;
+}
+</script>
+
+<template>
+  <UModal
+    v-model:open="isOpen"
+    :title="isLost ? 'Delete all entries?' : 'Replace key?'"
+    :description="
+      isLost
+        ? 'Without the current key your entries cannot be read. All of them will be deleted, and you get a new key. This cannot be undone.'
+        : 'Your entries are re-encrypted with a new key, and every client using the current one needs it.'
+    "
+    :dismissible="!isBusy"
+    :close="!isBusy"
+    :ui="{ content: 'before:h-1 before:shrink-0 before:hazard-stripe' }"
+  >
+    <UButton label="Replace key" color="neutral" variant="outline" />
+    <template v-if="!isLost" #body>
+      <UFormField label="Current key">
+        <UInput
+          v-model="currentKey"
+          type="password"
+          autocomplete="off"
+          class="w-full"
+          @keydown.enter="submit"
+        />
+      </UFormField>
+      <UButton
+        label="I lost my key"
+        color="neutral"
+        variant="link"
+        class="mt-2 px-0 underline"
+        @click="isLost = true"
+      />
+    </template>
+    <template #footer="{ close }">
+      <UButton
+        label="Cancel"
+        color="neutral"
+        variant="outline"
+        :disabled="isBusy"
+        @click="close"
+      />
+      <UButton
+        :label="isLost ? 'Delete entries and replace' : 'Replace key'"
+        color="error"
+        variant="outline"
+        :disabled="!isLost && !currentKey.trim()"
+        :loading="isBusy"
+        @click="submit"
+      />
+    </template>
+  </UModal>
+</template>

@@ -32,7 +32,7 @@ An agent can also take the raw entries and do the framing itself.
 
 ## Web UI
 
-The web UI covers what MCP does not: onboarding, key generation and the access token, viewing entries, export and restore, and deleting the account.
+The web UI covers what MCP does not: onboarding, creating and replacing the key and the access token, viewing entries, export and restore, and deleting the account.
 
 ## Data ownership
 
