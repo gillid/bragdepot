@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ wide: true });
 useHead({ title: 'BragDepot' });
 </script>
 

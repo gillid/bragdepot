@@ -45,7 +45,9 @@ Rules:
 
 The narrowest screen we design for is 375px. Every page shares one frame: header, content, footer. The footer sits at the bottom of the viewport on short pages.
 
-- **Header**: the logo on the left (60px high, smaller on narrow screens), public page links after it (none yet), and on the right either the log in / sign up button (just "Log in" on narrow screens) or, when logged in, the account menu. The header button is secondary, so each page keeps its one amber element.
+The frame is centred and the same width on every page and in both auth states, so nothing moves between pages: 1056px on wide screens (1024px and up) and 768px below that, side padding included (`--ui-container` in `main.css`). Content sits in one column, as far left as the page allows, at most 704px wide (the landing page may use the full width). On wide screens, account pages (those in the account menu) have a sidebar of the same links to its left, with the current page marked. Other pages have only the frame's side padding. The page decides this, never the auth state, and declares it in `definePageMeta`: `sidebar: true` for the sidebar, `wide: true` to use the full width.
+
+- **Header**: the logo on the left (60px high, smaller on narrow screens), linking to the dashboard when logged in and to the landing page otherwise. Public page links follow it (none yet), and on the right is either the log in / sign up button (just "Log in" on narrow screens) or, when logged in, the account menu, the same on every page. The header button is secondary, so each page keeps its one amber element.
 - **Footer**: legal pages and the GitHub repository link.
 
 ## The panel
