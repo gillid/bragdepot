@@ -21,6 +21,7 @@ const answerSchema = z.union([
 
 interface Account {
   seedEntries?: number;
+  seedDaysAgo?: number;
 }
 
 async function createClient(site: string, tag: string, account: Account) {

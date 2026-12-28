@@ -79,6 +79,34 @@ test.describe('entries over MCP', { tag: '@auth' }, () => {
     expect(actions(await client.callTool('pull'))).toHaveLength(200);
   });
 
+  test('pushes sent together cannot pass the weekly limit', async ({
+    createMcpClient,
+  }) => {
+    const client = await createMcpClient({ seedEntries: 199 });
+
+    const answers = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        client.callTool('push', { notes: 'Raced' })
+      )
+    );
+
+    expect(answers.filter(({ isError }) => !isError)).toHaveLength(1);
+    expect(actions(await client.callTool('pull'))).toHaveLength(200);
+  });
+
+  test('entries of an earlier week do not count', async ({
+    createMcpClient,
+  }) => {
+    const client = await createMcpClient({
+      seedEntries: 200,
+      seedDaysAgo: 8,
+    });
+
+    const pushed = await client.callTool('push', { notes: 'A new week' });
+
+    expect(pushed.isError).toBe(false);
+  });
+
   for (const [name, key, reason] of [
     ['another key', otherKey(), 'Wrong encryption key.'],
     ['a malformed key', 'bdk_short', 'Malformed encryption key.'],

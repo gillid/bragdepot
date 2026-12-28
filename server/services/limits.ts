@@ -1,4 +1,4 @@
-import { countEntriesThisWeek, takeBurstSlot } from '../db/limits';
+import { takeBurstSlot } from '../db/limits';
 import { CallerError } from './caller-error';
 
 const BURST = 10;
@@ -11,11 +11,9 @@ export async function takeCall(userId: string) {
   }
 }
 
-// Every push adds an entry so far, so the entries of the week are its pushes.
-export async function checkWeeklyPushes(userId: string) {
-  if ((await countEntriesThisWeek(userId)) >= WEEKLY_PUSHES) {
-    throw new CallerError(
-      `Weekly limit of ${WEEKLY_PUSHES} pushes reached. It resets on Monday at 00:00 UTC.`
-    );
-  }
+// Every push adds one entry so far, so the entries of the week are its pushes.
+export function weeklyLimitReached() {
+  return new CallerError(
+    `Weekly limit of ${WEEKLY_PUSHES} pushes reached. It resets on Monday at 00:00 UTC.`
+  );
 }

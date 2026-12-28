@@ -1,6 +1,6 @@
-import { and, eq, gte, lte, sql } from 'drizzle-orm';
+import { and, eq, lte, sql } from 'drizzle-orm';
 import { useDatabase } from './client';
-import { entries, users } from './schema';
+import { users } from './schema';
 
 const seconds = (count: number) => sql`make_interval(secs => ${count})`;
 
@@ -20,15 +20,4 @@ export async function takeBurstSlot(
     .returning({ id: users.id });
 
   return taken.length > 0;
-}
-
-// Weeks start on Monday at 00:00 UTC.
-export function countEntriesThisWeek(userId: string) {
-  return useDatabase().$count(
-    entries,
-    and(
-      eq(entries.userId, userId),
-      gte(entries.createdAt, sql`date_trunc('week', now(), 'UTC')`)
-    )
-  );
 }

@@ -16,6 +16,7 @@ import { addEntries } from './entries';
 
 // Longer than any test run, so a sweep cannot take an account that is in use.
 const ABANDONED_AFTER_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 type TestUser = Awaited<ReturnType<typeof listTestUsers>>[number];
 
@@ -55,7 +56,7 @@ export async function signInTestAccount(event: H3Event, email: string) {
 export async function createTestCredentials(
   event: H3Event,
   userId: string,
-  seedEntries = 0
+  { seedEntries = 0, seedDaysAgo = 0 } = {}
 ) {
   const token = await generateAccessToken(event, userId, {
     userId,
@@ -68,7 +69,8 @@ export async function createTestCredentials(
   const seeded = Array.from({ length: seedEntries }, () => ({
     action: 'Seeded',
   }));
-  await addEntries(userId, key, seeded);
+  const createdAt = new Date(Date.now() - seedDaysAgo * DAY_MS);
+  await addEntries(userId, key, seeded, createdAt);
 
   return { token, encryptionKey };
 }

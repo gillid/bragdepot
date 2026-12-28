@@ -1,13 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { insertEntries, readEntries } from '../db/entries';
+import { insertEntriesWithinWeek, readEntries } from '../db/entries';
 import { openEncryptionKey } from './encryption-key';
 import { pullEntries, pushNotes } from './entries';
-import { checkWeeklyPushes, takeCall } from './limits';
+import { takeCall } from './limits';
 
 vi.mock('./encryption-key', () => ({ openEncryptionKey: vi.fn() }));
-vi.mock('./limits', () => ({ takeCall: vi.fn(), checkWeeklyPushes: vi.fn() }));
+vi.mock('./limits', () => ({
+  takeCall: vi.fn(),
+  WEEKLY_PUSHES: 200,
+  weeklyLimitReached: () => new Error('weekly'),
+}));
 vi.mock('../db/entries', () => ({
-  insertEntries: vi.fn(),
+  insertEntriesWithinWeek: vi.fn(),
   readEntries: vi.fn(),
 }));
 
@@ -16,7 +20,7 @@ const createdAt = new Date('2026-03-01T10:00:00.000Z');
 
 async function push(notes: string) {
   await pushNotes(userId, 'key', notes);
-  const [, added] = vi.mocked(insertEntries).mock.lastCall ?? [];
+  const [, added] = vi.mocked(insertEntriesWithinWeek).mock.lastCall ?? [];
 
   return added ?? [];
 }
@@ -24,6 +28,7 @@ async function push(notes: string) {
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(openEncryptionKey).mockResolvedValue(Buffer.alloc(32, 7));
+  vi.mocked(insertEntriesWithinWeek).mockResolvedValue(true);
 });
 
 describe('entries', () => {
@@ -48,18 +53,27 @@ describe('entries', () => {
 
     await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow('refused');
     await expect(pullEntries(userId, 'key')).rejects.toThrow('refused');
-    expect(insertEntries).not.toHaveBeenCalled();
+    expect(insertEntriesWithinWeek).not.toHaveBeenCalled();
     expect(readEntries).not.toHaveBeenCalled();
   });
 
-  it('stores nothing over a limit', async () => {
-    vi.mocked(checkWeeklyPushes).mockRejectedValue(new Error('weekly'));
-    await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow('weekly');
+  it('says so when the week is full', async () => {
+    vi.mocked(insertEntriesWithinWeek).mockResolvedValue(false);
 
+    await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow('weekly');
+    expect(insertEntriesWithinWeek).toHaveBeenCalledWith(
+      userId,
+      expect.any(Array),
+      200
+    );
+  });
+
+  it('touches nothing in a burst', async () => {
     vi.mocked(takeCall).mockRejectedValue(new Error('burst'));
+
     await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow('burst');
     await expect(pullEntries(userId, 'key')).rejects.toThrow('burst');
-    expect(insertEntries).not.toHaveBeenCalled();
+    expect(insertEntriesWithinWeek).not.toHaveBeenCalled();
     expect(readEntries).not.toHaveBeenCalled();
   });
 });

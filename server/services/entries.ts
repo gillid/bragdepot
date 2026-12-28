@@ -3,16 +3,16 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { planPush } from '../ai/plan-push';
 import { decryptPayload, encryptPayload } from '../crypto/payload';
-import { insertEntries, readEntries } from '../db/entries';
+import {
+  insertEntries,
+  insertEntriesWithinWeek,
+  readEntries,
+} from '../db/entries';
 import { openEncryptionKey } from './encryption-key';
-import { checkWeeklyPushes, takeCall } from './limits';
+import { takeCall, WEEKLY_PUSHES, weeklyLimitReached } from './limits';
 
-export async function addEntries(
-  userId: string,
-  key: Buffer,
-  contents: EntryContent[]
-) {
-  const added = contents.map((content) => {
+function seal(userId: string, key: Buffer, contents: EntryContent[]) {
+  return contents.map((content) => {
     const id = randomUUID();
     const plaintext = JSON.stringify(content);
 
@@ -21,7 +21,20 @@ export async function addEntries(
       payload: encryptPayload(key, { userId, entryId: id }, plaintext),
     };
   });
-  await insertEntries(userId, added);
+}
+
+// Outside the limits, for seeding test accounts.
+export async function addEntries(
+  userId: string,
+  key: Buffer,
+  contents: EntryContent[],
+  createdAt?: Date
+) {
+  const added = seal(userId, key, contents);
+  await insertEntries(
+    userId,
+    added.map((entry) => ({ ...entry, createdAt }))
+  );
 }
 
 // Only ever adds: overlaps and corrections are resolved when entries are pulled.
@@ -32,9 +45,11 @@ export async function pushNotes(
 ) {
   await takeCall(userId);
   const key = await openEncryptionKey(userId, keyText);
-  await checkWeeklyPushes(userId);
   const planned = z.array(entryContentSchema).parse(await planPush(notes));
-  await addEntries(userId, key, planned);
+  const added = seal(userId, key, planned);
+  if (!(await insertEntriesWithinWeek(userId, added, WEEKLY_PUSHES))) {
+    throw weeklyLimitReached();
+  }
 
   return planned.length;
 }
