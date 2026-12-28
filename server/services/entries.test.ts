@@ -1,9 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertEntries, readEntries } from '../db/entries';
+import { insertUsage } from '../db/usage';
 import { openEncryptionKey } from './encryption-key';
 import { pullEntries, pushNotes } from './entries';
+import { takeCall, takeWeeklyPush } from './limits';
 
 vi.mock('./encryption-key', () => ({ openEncryptionKey: vi.fn() }));
+vi.mock('./limits', () => ({ takeCall: vi.fn(), takeWeeklyPush: vi.fn() }));
+vi.mock('../db/usage', () => ({ insertUsage: vi.fn() }));
 vi.mock('../db/entries', () => ({
   insertEntries: vi.fn(),
   readEntries: vi.fn(),
@@ -46,6 +50,38 @@ describe('entries', () => {
 
     await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow('refused');
     await expect(pullEntries(userId, 'key')).rejects.toThrow('refused');
+    expect(insertEntries).not.toHaveBeenCalled();
+    expect(readEntries).not.toHaveBeenCalled();
+  });
+
+  it('records each pull', async () => {
+    vi.mocked(readEntries).mockResolvedValue([]);
+
+    await pullEntries(userId, 'key');
+
+    expect(insertUsage).toHaveBeenCalledExactlyOnceWith(userId, 'pull');
+  });
+
+  it('stores nothing when the week is full', async () => {
+    vi.mocked(takeWeeklyPush).mockRejectedValue(new Error('weekly'));
+
+    await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow('weekly');
+    expect(insertEntries).not.toHaveBeenCalled();
+  });
+
+  it('takes notes of 4000 characters and no more', async () => {
+    await expect(push('a'.repeat(4000))).resolves.toHaveLength(1);
+    await expect(push('a'.repeat(4001))).rejects.toMatchObject({
+      reason: 'notes_too_long',
+    });
+    expect(takeWeeklyPush).toHaveBeenCalledOnce();
+  });
+
+  it('touches nothing in a burst', async () => {
+    vi.mocked(takeCall).mockRejectedValue(new Error('burst'));
+
+    await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow('burst');
+    await expect(pullEntries(userId, 'key')).rejects.toThrow('burst');
     expect(insertEntries).not.toHaveBeenCalled();
     expect(readEntries).not.toHaveBeenCalled();
   });

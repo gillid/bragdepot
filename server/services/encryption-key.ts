@@ -32,19 +32,21 @@ export async function openEncryptionKey(
   const stored = await readEncryptionKeyHash(userId);
   if (!stored) {
     throw new CallerError(
+      'no_key_set',
       'No encryption key is set up for this account. The web app cannot set one up yet.'
     );
   }
   const key = readEncryptionKey(text);
   if (!key) {
-    throw new CallerError(
-      text
-        ? 'Malformed encryption key.'
-        : 'Missing encryption key. Send it in the BragDepot-Key header.'
-    );
+    throw text
+      ? new CallerError('malformed_key', 'Malformed encryption key.')
+      : new CallerError(
+          'missing_key',
+          'Missing encryption key. Send it in the BragDepot-Key header.'
+        );
   }
   if (!hashEncryptionKey(key).equals(stored)) {
-    throw new CallerError('Wrong encryption key.');
+    throw new CallerError('wrong_key', 'Wrong encryption key.');
   }
 
   return key;

@@ -36,6 +36,20 @@
       "when": 1798455288382,
       "tag": "0004_encryption-key-hash",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798463652026,
+      "tag": "0005_drop-llm-usage",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798463652642,
+      "tag": "0006_usage",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-export const MAX_TEXT_LENGTH = 10_000;
+export const MAX_NOTES_LENGTH = 4_000;
+const MAX_TEXT_LENGTH = 10_000;
 
 const text = z.string().trim().min(1).max(MAX_TEXT_LENGTH);
 

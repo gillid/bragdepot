@@ -42,9 +42,11 @@ Users can download a complete backup of their data as a single JSON file and res
 
 Storing entries, the MCP interface and encryption are free. Server-side LLM usage is limited to keep hosting sustainable, per week, resetting on Monday at 00:00 UTC. There is no bring-your-own LLM API key in v1.
 
+To keep the service sustainable, a push takes at most 4,000 characters of notes, an account can push 200 times a week, and pushes and pulls are limited to bursts of 10 calls, one more every 6 seconds.
+
 ## Open details
 
-- The concrete usage limits.
+- The LLM usage limit. Until there is an LLM, only the number and size of pushes are limited.
 - The JSON export schema, which key encrypts restored entries, and how a mistyped one is caught before it replaces readable entries.
 - The MCP tool set beyond `push` (free-text notes) and the raw `pull`: how framed pulls are asked for.
 - Whether erasing analytics events on request is needed beyond marking the person as deleted.

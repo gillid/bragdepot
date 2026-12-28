@@ -19,12 +19,17 @@ const answerSchema = z.union([
   z.object({ error: z.object({ message: z.string() }) }),
 ]);
 
-async function createClient(site: string, tag: string) {
+interface Account {
+  seedPushes?: number;
+  seedDaysAgo?: number;
+}
+
+async function createClient(site: string, tag: string, account: Account) {
   const created = await send(
     site,
     '/api/e2e/users',
     'POST',
-    { tag, mcp: true },
+    { tag, mcp: true, ...account },
     e2eKeyHeader()
   );
   expect(created.status, 'creation of a test account').toBe(200);
@@ -81,17 +86,17 @@ async function createClient(site: string, tag: string) {
 type McpClient = Awaited<ReturnType<typeof createClient>>;
 
 export const test = base.extend<{
-  createMcpClient: () => Promise<McpClient>;
+  createMcpClient: (account?: Account) => Promise<McpClient>;
 }>({
   createMcpClient: async ({ baseURL }, use) => {
     skipWithoutE2eKey();
     const site = baseURL ?? '';
     const tags: string[] = [];
-    await use(() => {
+    await use((account = {}) => {
       const tag = randomUUID();
       tags.push(tag);
 
-      return createClient(site, tag);
+      return createClient(site, tag, account);
     });
     await Promise.all(tags.map((tag) => deleteTestAccounts(site, tag)));
   },

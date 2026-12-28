@@ -39,6 +39,80 @@ test.describe('entries over MCP', { tag: '@auth' }, () => {
     expect(actions(await second.callTool('pull'))).toEqual([]);
   });
 
+  test('notes over 4000 characters are refused', async ({
+    createMcpClient,
+  }) => {
+    const client = await createMcpClient();
+
+    const kept = await client.callTool('push', { notes: 'a'.repeat(4000) });
+    const refused = await client.callTool('push', { notes: 'a'.repeat(4001) });
+
+    expect(kept.isError).toBe(false);
+    expect(refused.isError).toBe(true);
+    expect(actions(await client.callTool('pull'))).toHaveLength(1);
+  });
+
+  test('a burst is cut off after ten calls, until a slot frees up', async ({
+    createMcpClient,
+  }) => {
+    const client = await createMcpClient();
+
+    const answers = await Promise.all(
+      Array.from({ length: 15 }, () => client.callTool('pull'))
+    );
+
+    const refused = answers.filter(({ isError }) => isError);
+    // A slot or two can free up while the calls run.
+    expect(answers.length - refused.length).toBeGreaterThanOrEqual(10);
+    expect(answers.length - refused.length).toBeLessThanOrEqual(12);
+    expect(refused[0]?.text).toBe(
+      'Too many calls. Try again in a few seconds. Pull failed.'
+    );
+
+    // The refill time itself, which only waiting can show.
+    await new Promise((resolve) => setTimeout(resolve, 6500));
+    expect((await client.callTool('pull')).isError).toBe(false);
+  });
+
+  test('the 201st push of a week is refused', async ({ createMcpClient }) => {
+    const client = await createMcpClient({ seedPushes: 199 });
+
+    const last = await client.callTool('push', { notes: 'The 200th' });
+    const refused = await client.callTool('push', { notes: 'One too many' });
+
+    expect(last.isError).toBe(false);
+    expect(refused.text).toContain('Weekly limit of 200 pushes reached.');
+    expect(actions(await client.callTool('pull'))).toEqual(['The 200th']);
+  });
+
+  test('pushes sent together cannot pass the weekly limit', async ({
+    createMcpClient,
+  }) => {
+    const client = await createMcpClient({ seedPushes: 199 });
+
+    const answers = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        client.callTool('push', { notes: 'Raced' })
+      )
+    );
+
+    expect(answers.filter(({ isError }) => !isError)).toHaveLength(1);
+    expect(actions(await client.callTool('pull'))).toHaveLength(1);
+  });
+
+  test('pushes of an earlier week do not count', async ({
+    createMcpClient,
+  }) => {
+    const client = await createMcpClient({
+      seedPushes: 200,
+      seedDaysAgo: 8,
+    });
+
+    const pushed = await client.callTool('push', { notes: 'A new week' });
+
+    expect(pushed.isError).toBe(false);
+  });
+
   for (const [name, key, reason] of [
     ['another key', otherKey(), 'Wrong encryption key.'],
     ['a malformed key', 'bdk_short', 'Malformed encryption key.'],

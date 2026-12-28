@@ -1,10 +1,13 @@
-import { entryContentSchema } from '#shared/entries/content';
+import { entryContentSchema, MAX_NOTES_LENGTH } from '#shared/entries/content';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { planPush } from '../ai/plan-push';
 import { decryptPayload, encryptPayload } from '../crypto/payload';
 import { insertEntries, readEntries } from '../db/entries';
+import { insertUsage } from '../db/usage';
+import { CallerError } from './caller-error';
 import { openEncryptionKey } from './encryption-key';
+import { takeCall, takeWeeklyPush } from './limits';
 
 // Only ever adds: overlaps and corrections are resolved when entries are pulled.
 export async function pushNotes(
@@ -12,7 +15,15 @@ export async function pushNotes(
   keyText: string | undefined,
   notes: string
 ) {
+  await takeCall(userId);
+  if (notes.length > MAX_NOTES_LENGTH) {
+    throw new CallerError(
+      'notes_too_long',
+      `Notes are over ${MAX_NOTES_LENGTH} characters.`
+    );
+  }
   const key = await openEncryptionKey(userId, keyText);
+  await takeWeeklyPush(userId);
   const planned = z.array(entryContentSchema).parse(await planPush(notes));
   const added = planned.map((content) => {
     const id = randomUUID();
@@ -29,10 +40,10 @@ export async function pushNotes(
 }
 
 export async function pullEntries(userId: string, keyText: string | undefined) {
+  await takeCall(userId);
   const key = await openEncryptionKey(userId, keyText);
   const rows = await readEntries(userId);
-
-  return rows.map(({ id, payload, createdAt }) => {
+  const found = rows.map(({ id, payload, createdAt }) => {
     const plaintext = decryptPayload(key, { userId, entryId: id }, payload);
 
     return {
@@ -41,4 +52,7 @@ export async function pullEntries(userId: string, keyText: string | undefined) {
       createdAt: createdAt.toISOString(),
     };
   });
+  await insertUsage(userId, 'pull');
+
+  return found;
 }

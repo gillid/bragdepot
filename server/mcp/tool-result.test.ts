@@ -1,16 +1,20 @@
 import type { H3Event } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { track } from '../analytics/track';
 import { CallerError } from '../services/caller-error';
 import { reportError } from '../utils/report-error';
 import { toolResult } from './tool-result';
 
 vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
+vi.mock('../analytics/track', () => ({ track: vi.fn() }));
 
-// Only the mocked error reporting reads the event.
+// Only the mocked collaborators read the event.
 const event = {} as H3Event;
 
 const failing = (error: Error) =>
-  toolResult(event, 'Push failed.', () => Promise.reject(error));
+  toolResult(event, { tool: 'push', userId: 'user' }, () =>
+    Promise.reject(error)
+  );
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -18,11 +22,19 @@ afterEach(() => {
 
 describe('a failed tool call', () => {
   it('says what the caller can put right', async () => {
-    expect(await failing(new CallerError('Wrong encryption key.'))).toEqual({
+    const refusal = new CallerError('wrong_key', 'Wrong encryption key.');
+
+    expect(await failing(refusal)).toEqual({
       content: [{ type: 'text', text: 'Wrong encryption key. Push failed.' }],
       isError: true,
     });
     expect(reportError).not.toHaveBeenCalled();
+    expect(track).toHaveBeenCalledExactlyOnceWith(
+      event,
+      'mcp_call_refused',
+      { tool: 'push', reason: 'wrong_key' },
+      'user'
+    );
   });
 
   it('reports other failures without repeating them', async () => {
@@ -33,5 +45,6 @@ describe('a failed tool call', () => {
       isError: true,
     });
     expect(reportError).toHaveBeenCalledWith(event, failure);
+    expect(track).not.toHaveBeenCalled();
   });
 });

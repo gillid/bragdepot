@@ -18,7 +18,7 @@ export function registerPullTool(
       annotations: { readOnlyHint: true },
     },
     () =>
-      toolResult(event, 'Pull failed.', async () => {
+      toolResult(event, { tool: 'pull', userId }, async () => {
         const key = encryptionKeyHeader(event);
         const found = await pullEntries(userId, key);
         track(event, 'mcp_tool_called', { tool: 'pull' }, userId);
