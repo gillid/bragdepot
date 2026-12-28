@@ -2,7 +2,7 @@ import { expect, test as base } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { deleteTestAccounts } from './delete-test-accounts';
-import { send, skipWithoutE2eKey } from './test-server';
+import { e2eKeyHeader, send, skipWithoutE2eKey } from './test-server';
 
 const credentialsSchema = z.object({ token: z.string() });
 
@@ -22,10 +22,11 @@ async function createClient(site: string, tag: string) {
     '/api/e2e/users',
     'POST',
     { tag, mcp: true },
-    { 'x-e2e-key': process.env.E2E_KEY ?? '' }
+    e2eKeyHeader()
   );
   expect(created.status, 'creation of a test account').toBe(200);
-  expect(created.headers.getSetCookie(), 'no session').toEqual([]);
+  // Only counted: a failure message must not print a session into CI's logs.
+  expect(created.headers.getSetCookie().length, 'session cookies').toBe(0);
   const { token } = credentialsSchema.parse(await created.json());
   const credentials = { authorization: `Bearer ${token}` };
 

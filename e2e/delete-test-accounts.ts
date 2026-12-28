@@ -1,4 +1,4 @@
-import { send } from './test-server';
+import { e2eKeyHeader, send } from './test-server';
 
 export async function deleteTestAccounts(baseURL: string, tag: string) {
   const response = await send(
@@ -6,7 +6,7 @@ export async function deleteTestAccounts(baseURL: string, tag: string) {
     '/api/e2e/users',
     'DELETE',
     { tag },
-    { 'x-e2e-key': process.env.E2E_KEY ?? '' }
+    e2eKeyHeader()
   );
   if (!response.ok) {
     throw new Error(`Test account cleanup failed: ${response.status}`);

@@ -7,6 +7,10 @@ export function skipWithoutE2eKey() {
   );
 }
 
+export function e2eKeyHeader() {
+  return { 'x-e2e-key': process.env.E2E_KEY ?? '' };
+}
+
 // Node's fetch, which Playwright does not record in its reports.
 export function send(
   site: string,
