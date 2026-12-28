@@ -13,6 +13,8 @@ test.describe('signed in', { tag: '@auth' }, () => {
 
     await expect(page).toHaveURL(/\/usage$/);
     await expect(sidebar.locator('[aria-current="page"]')).toHaveText('Usage');
+    // Skipping to the main content must not land on the navigation.
+    await expect(page.getByRole('main').getByRole('navigation')).toHaveCount(0);
     await expectNoViolations(page);
   });
 
