@@ -12,7 +12,7 @@ description: Testing strategy, Vitest unit tests versus Playwright e2e, conventi
 ## Conventions
 
 - Verify behavior through public interfaces, not implementation details.
-- A test is a unit test of our own logic or an e2e test against a running instance. No fakes that imitate a library, such as Drizzle's query chain: if something cannot be tested without one, change the design or cover it e2e.
+- A test is a unit test of our own logic or an e2e test against a running instance. No fakes that rebuild a library's call chain, such as Drizzle's query builder: if something cannot be tested without one, change the design or cover it e2e.
 - Expected values come from an independent source (a literal, a worked example, the spec), never recomputed the way the code does.
 - E2E locators: prefer `getByRole` / `getByLabel`; they double as an accessibility check.
 - E2E data: tests that write use a disposable database, or on the shared preview database (see `database.md`) touch only test accounts.
