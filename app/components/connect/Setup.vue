@@ -1,5 +1,9 @@
 <script setup lang="ts">
-const props = defineProps<{ token?: string; encryptionKey?: string }>();
+const props = defineProps<{
+  token?: string;
+  encryptionKey?: string;
+  isPrimary: boolean;
+}>();
 
 const endpoint = `${useRequestURL().origin}/mcp`;
 
@@ -21,7 +25,7 @@ Keep these headers out of any file that gets committed. Then call the ping tool 
     <ConnectSnippet
       label="Setup prompt"
       :text="prompt"
-      :is-primary="Boolean(token || encryptionKey)"
+      :is-primary="isPrimary"
     />
     <p class="text-sm text-muted">
       Paste it into your agent. The token and key end up in its transcript. The

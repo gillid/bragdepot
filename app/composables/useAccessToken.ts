@@ -30,11 +30,15 @@ export function useAccessToken() {
       if (isGone) return;
       newToken.value = token;
       toast.add({ title: 'Token generated ✓' });
-    } catch {
+    } catch (failure) {
       // Cleared by useApi when the session has ended, and it has already moved on.
       if (isGone || !currentUser.value) return;
       toast.add({
-        title: 'Token generation failed. Reload the page and try again.',
+        // Reloading would drop a new key still on screen, so only a stale page is told to.
+        title:
+          statusCodeOf(failure) === 409
+            ? 'Token generation failed. Reload the page and try again.'
+            : 'Token generation failed. Try again.',
         color: 'error',
       });
     }

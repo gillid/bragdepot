@@ -16,6 +16,7 @@ const {
   state: key,
   error: keyError,
   newKey,
+  isUnconfirmed,
   isBusy: isKeyBusy,
   save,
 } = useEncryptionKey();
@@ -45,9 +46,9 @@ const formatDate = new Intl.DateTimeFormat('en-GB', {
   timeStyle: 'short',
 });
 const tokenStatus = computed(() => {
-  if (!token.value?.exists) return 'No token.';
-
-  const { lastUsedAt } = token.value;
+  // The fetched state is older than a new token, or missing if reloading it failed.
+  const lastUsedAt = newToken.value ? null : token.value?.lastUsedAt;
+  if (!newToken.value && !token.value?.exists) return 'No token.';
 
   return `Last used: ${lastUsedAt ? formatDate.format(new Date(lastUsedAt)) : 'never'}`;
 });
@@ -87,7 +88,11 @@ const tokenStatus = computed(() => {
       </div>
 
       <div ref="prompt" role="group" aria-label="Setup" tabindex="-1">
-        <ConnectSetup :token="newToken" :encryption-key="newKey" />
+        <ConnectSetup
+          :token="newToken"
+          :encryption-key="newKey"
+          :is-primary="isSetUp && Boolean(newToken || newKey)"
+        />
       </div>
 
       <ConnectCredential
@@ -97,16 +102,29 @@ const tokenStatus = computed(() => {
         value-label="New token"
         :value="newToken"
       >
-        <ConnectTokenReplacement :is-busy="isTokenBusy" @confirm="generate" />
+        <!-- Not on a failed reload, where replacing would wipe what is on screen. -->
+        <ConnectTokenReplacement
+          v-if="isLoaded"
+          :is-busy="isTokenBusy"
+          @confirm="generate"
+        />
       </ConnectCredential>
       <ConnectCredential
         v-if="key?.exists || newKey"
         title="Encryption key"
-        status="Only you have it. Keep a copy: it cannot be recovered."
+        :status="
+          isUnconfirmed
+            ? 'Not confirmed: it may or may not be in use. Keep your old key too, and check with ping.'
+            : 'Only you have it. Keep a copy: it cannot be recovered.'
+        "
         value-label="New key"
         :value="newKey"
       >
-        <ConnectKeyReplacement :is-busy="isKeyBusy" :replace="replaceKey" />
+        <ConnectKeyReplacement
+          v-if="isLoaded"
+          :is-busy="isKeyBusy"
+          :replace="replaceKey"
+        />
       </ConnectCredential>
     </template>
   </div>

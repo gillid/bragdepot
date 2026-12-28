@@ -212,6 +212,31 @@ test.describe('connect page', { tag: '@auth' }, () => {
     );
     await expect(figure(page, 'New token')).toBeVisible();
     await expect(figure(page, 'New key')).toBeVisible();
+    // Replacing from here would wipe the only copy.
+    await expect(
+      page.getByRole('button', { name: 'Replace token' })
+    ).toBeHidden();
+    await expect(page.getByText('No token.')).toBeHidden();
+  });
+
+  test('a key whose answer was lost is still shown', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const old = await setUp(page);
+    await openPage(page);
+    await page.route('**/api/encryption-key', async (route) => {
+      if (route.request().method() !== 'POST') return route.continue();
+      // The server takes the key, and the page never hears of it.
+      await route.fetch();
+      await route.abort();
+    });
+
+    await replaceKey(page, old.key);
+
+    await expect(page.getByText('Not confirmed:')).toBeVisible();
+    const next = { token: old.token, key: await shown(page, 'New key') };
+    expect((await callTool(page, next, 'ping')).text).toContain('Key ✓');
   });
 
   test('leaving before the token arrives leaves nothing stale behind', async ({
