@@ -4,13 +4,15 @@ import { Pool } from 'pg';
 import { useEnv } from '../utils/env';
 import { connectionOptions } from './connection-options';
 import { discardUnfinishedTransactions } from './discard-unfinished-transactions';
+import { runTransaction } from './transaction';
 
 const QUERY_TIMEOUT_MS = 10_000;
 
+let connections: Pool | undefined;
 let database: NodePgDatabase | undefined;
 
-export function useDatabase() {
-  if (database) return database;
+function usePool() {
+  if (connections) return connections;
 
   const pool = new Pool({
     ...connectionOptions(useEnv().DATABASE_URL),
@@ -21,7 +23,18 @@ export function useDatabase() {
   discardUnfinishedTransactions(pool);
   // Closes idle connections before Fluid Compute suspends the instance.
   attachDatabasePool(pool);
-  database = drizzle(pool);
+  connections = pool;
+
+  return pool;
+}
+
+export function useDatabase() {
+  database ??= drizzle(usePool());
 
   return database;
+}
+
+// Use this rather than `useDatabase().transaction`.
+export function inTransaction<T>(run: Parameters<typeof runTransaction<T>>[1]) {
+  return runTransaction(usePool(), run);
 }
