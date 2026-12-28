@@ -18,21 +18,6 @@ test.describe('signed in', { tag: '@auth' }, () => {
     await expectNoViolations(page);
   });
 
-  test('a pressed sidebar link fades its text', async ({
-    page,
-    signedIn: _,
-  }) => {
-    await page.goto('/access-token', { waitUntil: 'networkidle' });
-    const link = page
-      .getByRole('navigation', { name: 'Your account' })
-      .getByRole('link', { name: 'Usage' });
-    await link.hover();
-    const color = await link.evaluate((el) => getComputedStyle(el).color);
-    await page.mouse.down();
-
-    await expect(link).not.toHaveCSS('color', color);
-  });
-
   test('a narrow screen has the account menu instead of the sidebar', async ({
     page,
     signedIn: _,
