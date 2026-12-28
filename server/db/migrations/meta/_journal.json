@@ -29,6 +29,13 @@
       "when": 1798365688425,
       "tag": "0003_access-token-last-used",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798455288382,
+      "tag": "0004_encryption-key-hash",
+      "breakpoints": true
     }
   ]
 }

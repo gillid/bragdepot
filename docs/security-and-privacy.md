@@ -11,11 +11,17 @@ description: How brag content is protected (encryption at rest with a user-held 
 ## How the key works
 
 - The key is generated in the browser during onboarding and shown once for the user to copy. By default neither the server nor the browser keeps it; MCP clients keep it in their own configuration.
+- A key is 256 random bits with a `bdk_` prefix, which makes a leaked one recognizable.
+- The server stores a SHA-256 hash of the key, which says whether one is set up and whether a request carries the right one, also while there are no entries. A random key of that size cannot be guessed from its hash. Registering a key never replaces one.
 - Every request carries the key: the web UI sends it, and MCP clients send it along with their credentials.
 - Two optional capabilities, both off by default and each shown with a warning:
   - **Save on this device**, so the web UI can show content without asking for the key again.
   - **Save on the server**, so a lost key can be recovered. This is for users who trust the service. The stored key is itself encrypted with a master key kept as a deployment secret, never in the database.
 - Without either option, a lost key means the content cannot be recovered.
+
+## Stored format
+
+An entry's payload is a version byte, a random 96-bit nonce, the ciphertext and the 128-bit GCM tag. The version, user id and entry id are authenticated with it (AAD), so a payload copied to another row or user does not decrypt.
 
 ## What it protects against
 
@@ -35,7 +41,7 @@ description: How brag content is protected (encryption at rest with a user-held 
 ## Data-flow rules
 
 - Entry content is encrypted as a whole, `occurred` included. Ids, timestamps and LLM usage figures stay in plaintext, and payload sizes follow the length of the content. Someone with the database can therefore see how long each entry is and when it was pushed and edited, which is often close to when the work happened.
-- A key is valid if it decrypts the user's entries. No separate check value is stored.
+- A request with a missing or wrong key reads and writes nothing.
 - Plaintext and keys exist only in memory for the duration of a request. They are never kept in module-level or other cross-request state, because server instances are reused across requests.
 - Plaintext and keys are never logged, never in error reports, never in analytics. Keys travel in headers or request bodies, never in URLs.
 - Supabase Auth holds what GitHub shares at sign-in (email, user name, avatar) and the sessions. The session cookie, which page scripts cannot read, also carries the GitHub tokens that Supabase's library saves with a session. The app does not use them. It receives no content or keys. It also gets the visitor's IP address with the server's Auth calls, to rate limit per visitor.
@@ -49,8 +55,7 @@ description: How brag content is protected (encryption at rest with a user-held 
 
 Not decided yet; do not treat the lines below as design:
 
-- Cipher specifics: key format, nonce generation and uniqueness, additional authenticated data (row and user binding), and key versioning and rotation.
-- Nothing can check a key while the user has no entries, so a mistyped one is accepted then. A checksum in the key format would catch typos.
+- Key rotation and reset.
 - How the web UI and MCP clients transmit the key (header names, format). For MCP, a header in the client configuration keeps the key out of the agent's model context, which a tool argument does not.
 - Master key specifics (where the secret lives, rotation), and where a device-saved key lives.
 - LLM provider wiring (direct provider package versus a gateway), and the provider plan and terms (for example, no training on submitted data).

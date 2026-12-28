@@ -4,7 +4,10 @@ import { z } from 'zod';
 import { deleteTestAccounts } from './delete-test-accounts';
 import { e2eKeyHeader, send, skipWithoutE2eKey } from './test-server';
 
-const credentialsSchema = z.object({ token: z.string() });
+const credentialsSchema = z.object({
+  token: z.string(),
+  encryptionKey: z.string(),
+});
 
 const answerSchema = z.union([
   z.object({
