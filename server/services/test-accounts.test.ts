@@ -2,7 +2,11 @@ import { createApp, eventHandler, toWebHandler, type H3Event } from 'h3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { track } from '../analytics/track';
 import { deleteAuthUser } from '../auth/admin';
-import { createTestUser, listTestUsers } from '../auth/test-users';
+import {
+  createSignInToken,
+  createTestUser,
+  listTestUsers,
+} from '../auth/test-users';
 import { reportError } from '../utils/report-error';
 import { createTestAccount, deleteTestAccounts } from './test-accounts';
 
@@ -67,6 +71,12 @@ describe('createTestAccount', () => {
       'test_account_created',
       {}
     );
+  });
+
+  it('signs nobody in', async () => {
+    await create();
+
+    expect(createSignInToken).not.toHaveBeenCalled();
   });
 
   it('removes only the accounts left over for more than an hour', async () => {
