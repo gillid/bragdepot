@@ -4,6 +4,7 @@ import { track } from '../analytics/track';
 import { deleteAuthUser } from '../auth/admin';
 import { createTestUser, listTestUsers } from '../auth/test-users';
 import { reportError } from '../utils/report-error';
+import { recordAccount } from './accounts';
 import { createTestAccount, deleteTestAccounts } from './test-accounts';
 
 vi.mock('../analytics/track', () => ({ track: vi.fn() }));
@@ -56,6 +57,7 @@ describe('createTestAccount', () => {
     await create();
 
     expect(createTestUser).toHaveBeenCalledWith(tag);
+    expect(recordAccount).toHaveBeenCalledWith(expect.anything(), userId);
     expect(track).toHaveBeenCalledWith(
       expect.anything(),
       'test_account_created',
