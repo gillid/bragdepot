@@ -16,6 +16,8 @@ const sharedDeclarations = sources('shared', '*.d.ts');
 export default defineNuxtConfig({
   modules: ['@nuxt/ui', '@nuxt/eslint', '@posthog/nuxt'],
   css: ['~/assets/css/main.css'],
+  // Only .vue files, so that a helper beside a component is not registered as one.
+  components: [{ path: '~/components', extensions: ['vue'] }],
   alias: aliases,
   runtimeConfig: {
     public: { environment: process.env.VERCEL_ENV ?? 'local' },
@@ -48,6 +50,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
+      titleTemplate: '%s · BragDepot',
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         {

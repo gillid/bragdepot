@@ -7,7 +7,7 @@ import Credential from './components/Credential.vue';
 import Setup from './components/Setup.vue';
 
 definePageMeta({ middleware: 'auth', sidebar: true });
-usePageTitle('Connect');
+useHead({ title: 'Connect' });
 
 const {
   state: token,

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { accountPages } from './account-pages';
 import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
 import type { DropdownMenuItem } from '@nuxt/ui';
 import type { CurrentUser } from '#libs/http/shared/current-user';
