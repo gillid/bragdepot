@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { recordAccount } from '#features/accounts/server/account';
 import {
   completeSignIn,
   recordRefusedSignIn,
@@ -20,7 +19,6 @@ export default defineEventHandler(async (event) => {
   const userId = data?.code
     ? await completeSignIn(event, data.code)
     : undefined;
-  if (userId) await recordAccount(event, userId);
 
   return sendRedirect(event, userId ? '/dashboard' : '/auth?error=sign-in');
 });

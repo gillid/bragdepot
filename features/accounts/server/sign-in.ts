@@ -2,6 +2,7 @@ import type { H3Event } from 'h3';
 import { REFUSAL_CAUSES } from '#libs/analytics/server/events';
 import { track } from '#libs/analytics/server/track';
 import { createAuthClient } from '#libs/supabase-auth/server/client';
+import { recordAccount } from './account';
 import { reportBreakage } from './report-breakage';
 
 export async function startGithubSignIn(event: H3Event, callbackUrl: string) {
@@ -44,6 +45,7 @@ export async function completeSignIn(event: H3Event, code: string) {
     return undefined;
   }
   track(event, 'signed_in', {}, data.user.id);
+  await recordAccount(event, data.user.id);
 
   return data.user.id;
 }

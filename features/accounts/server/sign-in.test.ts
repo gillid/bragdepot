@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reportError } from '#libs/analytics/server/report-error';
 import { track } from '#libs/analytics/server/track';
+import { recordAccount } from './account';
 import {
   completeSignIn,
   recordRefusedSignIn,
@@ -8,6 +9,7 @@ import {
 } from './sign-in';
 import { call, stubAuthEnvironment, toCookie, user } from './testing';
 
+vi.mock('./account', () => ({ recordAccount: vi.fn() }));
 vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 vi.mock('#libs/analytics/server/report-error', () => ({
   reportError: vi.fn(),
@@ -81,6 +83,7 @@ describe('completeSignIn', () => {
     );
 
     expect(result).toBeUndefined();
+    expect(recordAccount).not.toHaveBeenCalled();
     expect(reportError).toHaveBeenCalledTimes(times);
     expect(track).toHaveBeenCalledWith(expect.anything(), 'sign_in_failed', {
       reason: 'exchange_failed',
@@ -108,6 +111,7 @@ describe('completeSignIn', () => {
       {},
       user.id
     );
+    expect(recordAccount).toHaveBeenCalledWith(expect.anything(), user.id);
   });
 });
 
