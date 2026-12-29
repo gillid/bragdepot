@@ -9,7 +9,7 @@ import {
 } from '#libs/encryption/server/payload';
 import { insertEntries, readEntries } from '../db/entries';
 import { insertUsage } from '#features/usage/server/queries';
-import { CallerError } from '#features/refusals/server/refusal';
+import { Refusal } from '#features/refusals/server/refusal';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { takeCall, takeWeeklyPush } from '#features/usage/server/limits';
 
@@ -21,7 +21,7 @@ export async function pushNotes(
 ) {
   await takeCall(userId);
   if (notes.length > MAX_NOTES_LENGTH) {
-    throw new CallerError(
+    throw new Refusal(
       'notes_too_long',
       `Notes are over ${MAX_NOTES_LENGTH} characters.`
     );
@@ -39,7 +39,7 @@ export async function pushNotes(
     };
   });
   if (!(await insertEntries(userId, hashEncryptionKey(key), added))) {
-    throw new CallerError(
+    throw new Refusal(
       'wrong_key',
       'The key was replaced during the push. Nothing was saved.'
     );

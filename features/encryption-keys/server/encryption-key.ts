@@ -7,7 +7,7 @@ import {
 } from '#libs/encryption/server/encryption-key';
 import { readEncryptionKeyHash, saveFirstEncryptionKeyHash } from './queries';
 import { ensureAccount } from '#features/accounts/server/account';
-import { CallerError } from '#features/refusals/server/refusal';
+import { Refusal } from '#features/refusals/server/refusal';
 
 export async function registerEncryptionKey(
   event: H3Event,
@@ -46,7 +46,7 @@ export async function openEncryptionKey(
   // First, so that nobody is asked to send a key that was never set up.
   const stored = await readEncryptionKeyHash(userId);
   if (!stored) {
-    throw new CallerError(
+    throw new Refusal(
       'no_key_set',
       'No encryption key is set up for this account. Set one up on the Connect page of the web app.'
     );
@@ -54,14 +54,14 @@ export async function openEncryptionKey(
   const key = readEncryptionKey(text);
   if (!key) {
     throw text
-      ? new CallerError('malformed_key', 'Malformed encryption key.')
-      : new CallerError(
+      ? new Refusal('malformed_key', 'Malformed encryption key.')
+      : new Refusal(
           'missing_key',
           `Missing encryption key. Send it in the ${ENCRYPTION_KEY_HEADER} header.`
         );
   }
   if (!hashEncryptionKey(key).equals(stored)) {
-    throw new CallerError('wrong_key', 'Wrong encryption key.');
+    throw new Refusal('wrong_key', 'Wrong encryption key.');
   }
 
   return key;

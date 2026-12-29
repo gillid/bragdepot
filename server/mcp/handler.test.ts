@@ -2,7 +2,7 @@ import { createApp, toWebHandler } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { track } from '#libs/analytics/server/track';
 import { authenticateAccessToken } from '#features/access-tokens/server/access-tokens';
-import { CallerError } from '#features/refusals/server/refusal';
+import { Refusal } from '#features/refusals/server/refusal';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { reportError } from '#libs/analytics/server/report-error';
 import handler from './handler';
@@ -118,7 +118,7 @@ describe('the MCP endpoint', () => {
   it('says in a ping why the key is not accepted', async () => {
     signIn();
     vi.mocked(openEncryptionKey).mockRejectedValueOnce(
-      new CallerError('wrong_key', 'Wrong encryption key.')
+      new Refusal('wrong_key', 'Wrong encryption key.')
     );
 
     const { text } = await send(

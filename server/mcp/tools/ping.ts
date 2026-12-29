@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
 import { track } from '#libs/analytics/server/track';
-import { CallerError } from '#features/refusals/server/refusal';
+import { Refusal } from '#features/refusals/server/refusal';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { reportError } from '#libs/analytics/server/report-error';
 import { encryptionKeyHeader } from '#libs/encryption/server/key-header';
@@ -12,7 +12,7 @@ async function keyStatus(event: H3Event, userId: string) {
     await openEncryptionKey(userId, encryptionKeyHeader(event));
     return 'Key ✓';
   } catch (error) {
-    if (error instanceof CallerError) return error.message;
+    if (error instanceof Refusal) return error.message;
     reportError(event, error);
     return 'The key could not be checked.';
   }
