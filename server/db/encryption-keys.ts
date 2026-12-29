@@ -1,4 +1,4 @@
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { inTransaction, useDatabase } from './client';
 import { entries, users } from './schema';
 
@@ -6,12 +6,17 @@ const BATCH = 500;
 
 type Transaction = Parameters<Parameters<typeof inTransaction>[0]>[0];
 
-// False when a key is already set, which only a replacement may change.
+// False when another key is set, which only a replacement may change.
 export async function saveFirstEncryptionKeyHash(userId: string, hash: Buffer) {
   const saved = await useDatabase()
     .update(users)
     .set({ encryptionKeyHash: hash })
-    .where(and(eq(users.id, userId), isNull(users.encryptionKeyHash)))
+    .where(
+      and(
+        eq(users.id, userId),
+        or(isNull(users.encryptionKeyHash), eq(users.encryptionKeyHash, hash))
+      )
+    )
     .returning({ id: users.id });
 
   return saved.length > 0;
@@ -44,7 +49,7 @@ function saveKeyHash(tx: Transaction, userId: string, hash: Buffer) {
     .where(eq(users.id, userId));
 }
 
-// All or nothing. False when `current` is not the key in use.
+// All or nothing, and safe to repeat. False when `current` is not the key in use.
 export function reencryptEntries(
   userId: string,
   hashes: { current: Buffer; next: Buffer },
@@ -52,6 +57,7 @@ export function reencryptEntries(
 ) {
   return inTransaction(async (tx) => {
     const stored = await lockKeyHash(tx, userId);
+    if (stored?.equals(hashes.next)) return true;
     if (!stored?.equals(hashes.current)) return false;
 
     const rows = await tx
@@ -74,9 +80,12 @@ export function reencryptEntries(
 }
 
 // For a lost key: what it encrypted goes with it. False when no key was set.
+// A repeat deletes nothing, as the entries since then open with the new key.
 export function discardEntries(userId: string, nextHash: Buffer) {
   return inTransaction(async (tx) => {
-    if (!(await lockKeyHash(tx, userId))) return false;
+    const stored = await lockKeyHash(tx, userId);
+    if (!stored) return false;
+    if (stored.equals(nextHash)) return true;
 
     await tx.delete(entries).where(eq(entries.userId, userId));
     await saveKeyHash(tx, userId, nextHash);

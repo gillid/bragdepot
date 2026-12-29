@@ -1,8 +1,9 @@
-import { readEncryptionKeyHash } from '../db/encryption-keys';
+import { encryptionKeyHeader } from '../mcp/encryption-key-header';
+import { describeEncryptionKey } from '../services/encryption-key';
 import { requireUser } from '../utils/require-user';
 
-export default defineEventHandler(async (event) => {
+export default defineEventHandler((event) => {
   const { id } = requireUser(event);
 
-  return { exists: Boolean(await readEncryptionKeyHash(id)) };
+  return describeEncryptionKey(id, encryptionKeyHeader(event));
 });
