@@ -2,6 +2,7 @@ import type { CallToolResult } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
 import { track } from '#libs/analytics/server/track';
 import { Refusal } from '#features/refusals/server/refusal';
+import { refusalText } from './refusal-text';
 import { reportError } from '#libs/analytics/server/report-error';
 
 export function textResult(text: string): CallToolResult {
@@ -26,7 +27,7 @@ export async function toolResult(
     } else {
       reportError(event, error);
     }
-    const reason = isForCaller ? error.message : 'Something went wrong.';
+    const reason = isForCaller ? refusalText(error) : 'Something went wrong.';
 
     return { ...textResult(`${reason} ${FAILURES[tool]}`), isError: true };
   }

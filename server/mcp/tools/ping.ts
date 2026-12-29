@@ -5,6 +5,7 @@ import { Refusal } from '#features/refusals/server/refusal';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { reportError } from '#libs/analytics/server/report-error';
 import { encryptionKeyHeader } from '#libs/encryption/server/key-header';
+import { refusalText } from '../refusal-text';
 import { textResult } from '../tool-result';
 
 async function keyStatus(event: H3Event, userId: string) {
@@ -12,7 +13,7 @@ async function keyStatus(event: H3Event, userId: string) {
     await openEncryptionKey(userId, encryptionKeyHeader(event));
     return 'Key ✓';
   } catch (error) {
-    if (error instanceof Refusal) return error.message;
+    if (error instanceof Refusal) return refusalText(error);
     reportError(event, error);
     return 'The key could not be checked.';
   }

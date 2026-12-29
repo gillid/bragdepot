@@ -1,4 +1,3 @@
-import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
 import { createError, type H3Event } from 'h3';
 import { track } from '#libs/analytics/server/track';
 import {
@@ -55,10 +54,7 @@ export async function openEncryptionKey(
   if (!key) {
     throw text
       ? new Refusal('malformed_key', 'Malformed encryption key.')
-      : new Refusal(
-          'missing_key',
-          `Missing encryption key. Send it in the ${ENCRYPTION_KEY_HEADER} header.`
-        );
+      : new Refusal('missing_key', 'Missing encryption key.');
   }
   if (!hashEncryptionKey(key).equals(stored)) {
     throw new Refusal('wrong_key', 'Wrong encryption key.');
