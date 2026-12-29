@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { expectNoViolations } from './accessibility';
 import { test } from './signed-in';
 
@@ -221,6 +222,30 @@ test.describe('connect page', { tag: '@auth' }, () => {
     expect((await callTool(page, first, 'ping')).status).toBe(401);
     const token = await shown(page, 'New token');
     expect((await callTool(page, { token }, 'ping')).status).toBe(200);
+  });
+
+  test('a page of another account cannot replace the key', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const { key } = await setUp(page);
+
+    // Would delete the entries, were it not for the account it names.
+    const status = await sendKey(page, {
+      userId: randomUUID(),
+      key: `bdk_${randomBytes(32).toString('base64url')}`,
+      replaces: { discardEntries: true },
+    });
+
+    expect(status).toBe(409);
+    const isCurrent = await page.evaluate(async (key) => {
+      const response = await fetch('/api/encryption-key', {
+        headers: { 'bragdepot-key': key },
+      });
+
+      return (await response.json()).isCurrent;
+    }, key);
+    expect(isCurrent).toBe(true);
   });
 
   test('a stale page does not replace a key it never saw', async ({
