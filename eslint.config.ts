@@ -14,7 +14,9 @@ const ALIASES = {
   '#shared': [path('shared')],
   '#server': [path('server')],
   '~~': [path('.')],
+  '@@': [path('.')],
   '~': [path('app')],
+  '@': [path('app')],
 };
 
 // The only dependencies between features; see docs/system-design.md.
@@ -38,14 +40,17 @@ const features = existsSync(path('features'))
   ? readdirSync(path('features'))
   : [];
 
-// The `client`, `server` or `shared` folder of every feature and lib.
-const side = (name: string) => [
-  `./features/*/${name}/**/*`,
-  `./libs/*/${name}/**/*`,
+const units = ['./features/*', './libs/*'];
+const inUnits = (files: string) => units.map((unit) => `${unit}/${files}`);
+const serverCode = ['./server/**/*', ...inUnits('server/**/*')];
+const clientCode = ['./app/**/*', ...inUnits('client/**/*')];
+// Whatever is outside `client/` and `server/` is held to the rules of shared code.
+const sharedCode = [
+  './shared/**/*',
+  // Not `*`: after a Windows backslash the plugin would not see a glob.
+  ...inUnits('*.*'),
+  ...inUnits('!(client|server)/**/*'),
 ];
-const serverCode = ['./server/**/*', ...side('server')];
-const clientCode = ['./app/**/*', ...side('client')];
-const sharedCode = ['./shared/**/*', ...side('shared')];
 
 const zones = [
   {
@@ -106,7 +111,7 @@ export default withNuxt(
     },
   },
   {
-    files: ['app/**/*.vue', 'features/**/*.vue'],
+    files: ['app/**/*.vue', 'features/**/*.vue', 'libs/**/*.vue'],
     rules: {
       'vue/component-api-style': ['error', ['script-setup']],
       'vue/block-lang': ['error', { script: { lang: 'ts' } }],

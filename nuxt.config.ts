@@ -6,7 +6,7 @@ const posthogApiKey = process.env.POSTHOG_PERSONAL_API_KEY;
 
 const path = (to: string) => fileURLToPath(new URL(to, import.meta.url));
 
-// Type-checks the `client`, `server` or `shared` folders of features and libs.
+// Nuxt type-checks only its own folders, so those of features and libs are added.
 const sources = (side: string, files = '*') => [
   `../features/*/${side}/**/${files}`,
   `../libs/*/${side}/**/${files}`,

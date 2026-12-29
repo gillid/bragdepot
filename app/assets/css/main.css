@@ -3,6 +3,7 @@
 
 /* Classes used only in feature components would otherwise get no styles. */
 @source '../../../features';
+@source '../../../libs/*/client';
 
 /* Tokens follow docs/design-system.md; change them there first. */
 @theme static {
