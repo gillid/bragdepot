@@ -1,6 +1,6 @@
 import { createApp, eventHandler, toWebHandler } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import middleware from '../middleware/auth';
+import middleware from './auth';
 import { getCurrentUser } from '#features/accounts/server/session';
 
 vi.mock('#features/accounts/server/session', () => ({

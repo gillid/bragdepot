@@ -5,6 +5,7 @@ import { getCurrentUser } from './session';
 import { insertUserIfMissing } from './queries';
 import { reportError } from '#libs/analytics/server/report-error';
 import { deleteAccount, recordAccount } from './account';
+import { keptCookies, stubAuthEnvironment, toCookie } from './testing';
 
 vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 vi.mock('#libs/analytics/server/report-error', () => ({
@@ -13,13 +14,11 @@ vi.mock('#libs/analytics/server/report-error', () => ({
 vi.mock('./queries', () => ({ insertUserIfMissing: vi.fn() }));
 
 const userId = '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11';
-const session = `sb-auth-auth-token=base64-${Buffer.from(
-  JSON.stringify({
-    access_token: 'access',
-    refresh_token: 'refresh',
-    expires_at: 9999999999,
-  })
-).toString('base64url')}`;
+const session = `sb-auth-auth-token=${toCookie({
+  access_token: 'access',
+  refresh_token: 'refresh',
+  expires_at: 9999999999,
+})}`;
 
 async function call(run: (event: H3Event) => Promise<void>) {
   let failure: unknown;
@@ -40,11 +39,7 @@ async function call(run: (event: H3Event) => Promise<void>) {
 }
 
 beforeEach(() => {
-  vi.stubGlobal('useRuntimeConfig', () => ({
-    public: { posthog: { publicKey: 'phc_example' } },
-  }));
-  vi.stubEnv('SUPABASE_URL', 'http://auth.test');
-  vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_example');
+  stubAuthEnvironment();
   vi.stubEnv('SUPABASE_SECRET_KEY', 'sb_secret_example');
 });
 
@@ -135,13 +130,11 @@ describe('deleteAccount', () => {
 
   // The refreshed session fits in one cookie, while the old one came in two.
   it('leaves no cookie when the session was refreshed on the way in', async () => {
-    const expired = `base64-${Buffer.from(
-      JSON.stringify({
-        access_token: 'eyJhbGciOiJFUzI1NiJ9.eyJleHAiOjF9.x',
-        refresh_token: 'refresh',
-        expires_at: 1,
-      })
-    ).toString('base64url')}`;
+    const expired = toCookie({
+      access_token: 'eyJhbGciOiJFUzI1NiJ9.eyJleHAiOjF9.x',
+      refresh_token: 'refresh',
+      expires_at: 1,
+    });
     const half = Math.ceil(expired.length / 2);
     let refreshes = 0;
     vi.stubGlobal('fetch', (input: string, init?: RequestInit) => {
@@ -184,16 +177,8 @@ describe('deleteAccount', () => {
       })
     );
 
-    // The browser keeps the last Set-Cookie of each name.
-    const kept = new Map(
-      response.headers.getSetCookie().map((cookie) => {
-        const [name = '', value = ''] = cookie.split(';')[0]?.split('=') ?? [];
-
-        return [name, value];
-      })
-    );
     expect(refreshes).toBeGreaterThan(0);
-    expect([...kept.values()].filter(Boolean)).toEqual([]);
+    expect(keptCookies(response.headers.getSetCookie())).toEqual([]);
   });
 
   it('deletes nothing when the page showed another account', async () => {

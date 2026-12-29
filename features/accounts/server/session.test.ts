@@ -6,6 +6,7 @@ import {
   authIsDown,
   call,
   expiredSession,
+  keptCookies,
   skippingWaits,
   stubAuthEnvironment,
   toCookie,
@@ -221,15 +222,7 @@ describe('signOut', () => {
 
     const { cookies } = await call(chunks, signOut);
 
-    // The browser keeps the last Set-Cookie of each name.
-    const kept = new Map(
-      cookies.map((cookie) => {
-        const [name = '', value = ''] = cookie.split(';')[0]?.split('=') ?? [];
-
-        return [name, value];
-      })
-    );
-    expect([...kept.values()].filter(Boolean)).toEqual([]);
+    expect(keptCookies(cookies)).toEqual([]);
   });
 
   it('reports a rejected key met while refreshing', async () => {

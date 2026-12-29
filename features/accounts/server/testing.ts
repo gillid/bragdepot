@@ -52,3 +52,16 @@ export function stubAuthEnvironment() {
   vi.stubEnv('SUPABASE_URL', 'http://auth.test');
   vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_example');
 }
+
+// The values the browser is left holding: it keeps the last Set-Cookie of each name.
+export function keptCookies(cookies: string[]) {
+  const kept = new Map(
+    cookies.map((cookie) => {
+      const [name = '', value = ''] = cookie.split(';')[0]?.split('=') ?? [];
+
+      return [name, value];
+    })
+  );
+
+  return [...kept.values()].filter(Boolean);
+}
