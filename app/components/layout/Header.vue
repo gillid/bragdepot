@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
+
 const user = useCurrentUser();
 </script>
 

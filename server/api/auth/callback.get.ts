@@ -1,6 +1,8 @@
 import { z } from 'zod';
-import { recordAccount } from '../../services/accounts';
-import { completeSignIn, recordRefusedSignIn } from '../../services/auth';
+import {
+  completeSignIn,
+  recordRefusedSignIn,
+} from '#features/accounts/server/sign-in';
 
 const querySchema = z.object({
   code: z.string().min(1).optional(),
@@ -17,7 +19,6 @@ export default defineEventHandler(async (event) => {
   const userId = data?.code
     ? await completeSignIn(event, data.code)
     : undefined;
-  if (userId) await recordAccount(event, userId);
 
   return sendRedirect(event, userId ? '/dashboard' : '/auth?error=sign-in');
 });

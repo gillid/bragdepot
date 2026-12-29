@@ -1,12 +1,14 @@
 import type { H3Event } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { track } from '../analytics/track';
-import { CallerError } from '../services/caller-error';
-import { reportError } from '../utils/report-error';
+import { track } from '#libs/analytics/server/track';
+import { Refusal } from '#features/refusals/server/refusal';
+import { reportError } from '#libs/analytics/server/report-error';
 import { toolResult } from './tool-result';
 
-vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
-vi.mock('../analytics/track', () => ({ track: vi.fn() }));
+vi.mock('#libs/analytics/server/report-error', () => ({
+  reportError: vi.fn(),
+}));
+vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 
 // Only the mocked collaborators read the event.
 const event = {} as H3Event;
@@ -22,7 +24,7 @@ afterEach(() => {
 
 describe('a failed tool call', () => {
   it('says what the caller can put right', async () => {
-    const refusal = new CallerError('wrong_key', 'Wrong encryption key.');
+    const refusal = new Refusal('wrong_key', 'Wrong encryption key.');
 
     expect(await failing(refusal)).toEqual({
       content: [{ type: 'text', text: 'Wrong encryption key. Push failed.' }],

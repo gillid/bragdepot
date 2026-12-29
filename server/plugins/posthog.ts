@@ -1,7 +1,7 @@
 import { getPostHogServerClient } from '@posthog/nuxt/server';
-import { scrubProperties } from '#shared/analytics/scrub';
-import { analyticsIdentity } from '../analytics/identity';
-import { isServerFailure } from '../utils/server-failure';
+import { scrubProperties } from '#libs/analytics/shared/scrub';
+import { analyticsIdentity } from '#libs/analytics/server/identity';
+import { isServerFailure } from '#libs/analytics/server/server-failure';
 
 export default defineNitroPlugin((nitroApp) => {
   const client = getPostHogServerClient();

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ wide: true });
-useHead({ title: 'BragDepot' });
+useHead({ title: 'BragDepot', titleTemplate: null });
 </script>
 
 <template>

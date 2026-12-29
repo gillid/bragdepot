@@ -1,3 +1,5 @@
+import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
+
 export default defineNuxtPlugin({
   name: 'current-user',
   enforce: 'pre',

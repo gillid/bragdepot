@@ -1,16 +1,28 @@
+import { aliases } from './aliases.config';
 import posthogCli from './posthog.json';
 
 const posthogToken = process.env.NUXT_PUBLIC_POSTHOG_PUBLIC_KEY ?? '';
 const posthogApiKey = process.env.POSTHOG_PERSONAL_API_KEY;
 
+// Nuxt type-checks only its own folders, so those of features and libs are added.
+const sources = (side: string, files = '*') => [
+  `../features/*/${side}/**/${files}`,
+  `../libs/*/${side}/**/${files}`,
+];
+// Declarations there extend types that app and server code use.
+const sharedDeclarations = sources('shared', '*.d.ts');
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: ['@nuxt/ui', '@nuxt/eslint', '@posthog/nuxt'],
   css: ['~/assets/css/main.css'],
+  // Only .vue files, so that a helper beside a component is not registered as one.
+  components: [{ path: '~/components', extensions: ['vue'] }],
+  alias: aliases,
   runtimeConfig: {
     public: { environment: process.env.VERCEL_ENV ?? 'local' },
   },
-  // Browser options are in app/utils/posthog-options.ts.
+  // Browser options are in libs/analytics/client/posthog-options.ts.
   posthogConfig: {
     publicKey: posthogToken,
     host: 'https://eu.i.posthog.com',
@@ -38,6 +50,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
+      titleTemplate: '%s · BragDepot',
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         {
@@ -62,10 +75,19 @@ export default defineNuxtConfig({
   },
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  // Components of one page sit next to it. One pattern, as the dev watcher ORs a list and ignores a negation.
+  pages: { pattern: '*(@(!(components)|components+([^/]))/)*.vue' },
   typescript: {
+    tsConfig: { include: [...sources('client'), ...sharedDeclarations] },
+    sharedTsConfig: { include: sources('shared') },
     nodeTsConfig: {
       compilerOptions: { types: ['node'] },
       include: ['../e2e/**/*', '../scripts/**/*', '../*.config.ts'],
+    },
+  },
+  nitro: {
+    typescript: {
+      tsConfig: { include: [...sources('server'), ...sharedDeclarations] },
     },
   },
 });

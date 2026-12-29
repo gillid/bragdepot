@@ -9,8 +9,8 @@ import {
   setResponseStatus,
   toWebRequest,
 } from 'h3';
-import { authenticateAccessToken } from '../services/access-tokens';
-import { reportError } from '../utils/report-error';
+import { authenticateAccessToken } from '#features/access-tokens/server/access-tokens';
+import { reportError } from '#libs/analytics/server/report-error';
 import { createMcpServer } from './server';
 
 const discard = () => {};

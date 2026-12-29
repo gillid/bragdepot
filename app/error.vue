@@ -7,7 +7,7 @@ const message = computed(() =>
   props.error.status === 404 ? 'Page not found.' : 'Something went wrong.'
 );
 
-usePageTitle(() => `${props.error.status}`);
+useHead({ title: () => `${props.error.status}` });
 </script>
 
 <template>

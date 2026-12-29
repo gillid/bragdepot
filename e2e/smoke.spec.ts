@@ -52,3 +52,18 @@ test('the health check reaches the database', async ({ page }) => {
 
   expect(await response?.json()).toEqual({ status: 'ok' });
 });
+
+const titles = [
+  ['/', 'BragDepot'],
+  ['/privacy', 'Privacy · BragDepot'],
+  ['/auth', 'Log in / Sign up · BragDepot'],
+  ['/no-such-page', '404 · BragDepot'],
+] as const;
+
+for (const [path, title] of titles) {
+  test(`${path} names itself in the tab`, async ({ page }) => {
+    await page.goto(path);
+
+    await expect(page).toHaveTitle(title);
+  });
+}

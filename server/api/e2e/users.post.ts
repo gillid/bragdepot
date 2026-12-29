@@ -2,9 +2,9 @@ import {
   createTestAccount,
   createTestCredentials,
   signInTestAccount,
-} from '../../services/test-accounts';
-import { requireTestAccess } from '../../utils/require-test-access';
-import { newTestAccountBodySchema } from '../../utils/test-account-body';
+} from '#features/test-accounts/server/test-accounts';
+import { requireTestAccess } from '#features/test-accounts/server/require-test-access';
+import { newTestAccountBodySchema } from '#features/test-accounts/server/test-account-body';
 
 export default defineEventHandler(async (event) => {
   requireTestAccess(event);

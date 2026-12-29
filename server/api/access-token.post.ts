@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { generateAccessToken } from '../services/access-tokens';
-import { requireUser } from '../utils/require-user';
+import { generateAccessToken } from '#features/access-tokens/server/access-tokens';
+import { requireUser } from '#features/accounts/server/require-user';
 
 const bodySchema = z.object({ userId: z.uuid(), replace: z.boolean() });
 

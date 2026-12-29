@@ -66,9 +66,11 @@
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "@typescript-eslint/parser": "^8.76.0",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-import-x": "4.20.4",
     "glob": "^15.0.9",
     "gray-matter": "^4.0.3",
     "jiti": "^2.7.0",
@@ -80,6 +82,7 @@
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2",
+    "vue-eslint-parser": "^10.5.1",
     "vue-tsc": "^3.4.4"
   }
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ middleware: 'guest' });
-usePageTitle('Log in / Sign up');
+useHead({ title: 'Log in / Sign up' });
 
 const route = useRoute();
 const errorMessage = computed(() => {

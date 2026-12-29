@@ -30,7 +30,7 @@ Push only adds entries. It never reads, changes or deletes stored ones, so it co
 
 The LLM turns the notes into the entries to add, filtering noise. The server validates them, encrypts them and writes them to the database. The MCP client gets back a short summary, which names anything useful that is missing, such as scale.
 
-For now there is no LLM: the notes are stored as they came, as the action of one entry. The planning step (`server/ai/plan-push.ts`) takes only the notes, so it can be evaluated without a database or a key, and the LLM replaces only it.
+For now there is no LLM: the notes are stored as they came, as the action of one entry. The planning step (`features/entries/server/plan-push.ts`) takes only the notes, so it can be evaluated without a database or a key, and the LLM replaces only it.
 
 Related work is not linked at rest (see `database.md`). A smart, multi-step pull over the raw entries connects it for the goal at hand.
 

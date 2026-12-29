@@ -1,22 +1,26 @@
 import { createApp, toWebHandler } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { track } from '../analytics/track';
-import { authenticateAccessToken } from '../services/access-tokens';
-import { CallerError } from '../services/caller-error';
-import { openEncryptionKey } from '../services/encryption-key';
-import { reportError } from '../utils/report-error';
+import { track } from '#libs/analytics/server/track';
+import { authenticateAccessToken } from '#features/access-tokens/server/access-tokens';
+import { Refusal } from '#features/refusals/server/refusal';
+import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
+import { reportError } from '#libs/analytics/server/report-error';
 import handler from './handler';
 import { createMcpServer } from './server';
 
-vi.mock('../analytics/track', () => ({ track: vi.fn() }));
-vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
+vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
+vi.mock('#libs/analytics/server/report-error', () => ({
+  reportError: vi.fn(),
+}));
 vi.mock('./server', async (importOriginal) => {
   const original = await importOriginal<typeof import('./server')>();
 
   return { createMcpServer: vi.fn(original.createMcpServer) };
 });
-vi.mock('../services/encryption-key', () => ({ openEncryptionKey: vi.fn() }));
-vi.mock('../services/access-tokens', () => ({
+vi.mock('#features/encryption-keys/server/encryption-key', () => ({
+  openEncryptionKey: vi.fn(),
+}));
+vi.mock('#features/access-tokens/server/access-tokens', () => ({
   authenticateAccessToken: vi.fn(),
 }));
 
@@ -114,7 +118,7 @@ describe('the MCP endpoint', () => {
   it('says in a ping why the key is not accepted', async () => {
     signIn();
     vi.mocked(openEncryptionKey).mockRejectedValueOnce(
-      new CallerError('wrong_key', 'Wrong encryption key.')
+      new Refusal('wrong_key', 'Wrong encryption key.')
     );
 
     const { text } = await send(

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { accountPages } from './account-pages';
 const route = useRoute();
 </script>
 

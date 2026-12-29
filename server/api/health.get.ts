@@ -1,3 +1,7 @@
-import { checkHealth } from '../services/health';
+import { pingDatabase } from '#libs/db/server/ping';
 
-export default defineEventHandler(() => checkHealth());
+export default defineEventHandler(async () => {
+  await pingDatabase();
+
+  return { status: 'ok' };
+});

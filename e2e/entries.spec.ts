@@ -116,7 +116,11 @@ test.describe('entries over MCP', { tag: '@auth' }, () => {
   for (const [name, key, reason] of [
     ['another key', otherKey(), 'Wrong encryption key.'],
     ['a malformed key', 'bdk_short', 'Malformed encryption key.'],
-    ['no key', null, 'Missing encryption key.'],
+    [
+      'no key',
+      null,
+      'Missing encryption key. Send it in the BragDepot-Key header.',
+    ],
   ] as const) {
     test(`${name} neither reads nor writes`, async ({ createMcpClient }) => {
       const client = await createMcpClient();

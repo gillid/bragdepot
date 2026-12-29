@@ -1,8 +1,8 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
-import { track } from '../../analytics/track';
-import { pullEntries } from '../../services/entries';
-import { encryptionKeyHeader } from '../encryption-key-header';
+import { track } from '#libs/analytics/server/track';
+import { pullEntries } from '#features/entries/server/pull';
+import { encryptionKeyHeader } from '#libs/encryption/server/key-header';
 import { toolResult } from '../tool-result';
 
 export function registerPullTool(

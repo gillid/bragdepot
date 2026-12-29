@@ -6,7 +6,7 @@ description: Data model, database environments, local setup, connection, migrati
 
 ## Data model
 
-The tables are defined in `server/db/schema.ts`. What the columns do not say:
+The tables are defined in `libs/db/server/schema.ts`. What the columns do not say:
 
 - **A user row** shares its id with the Supabase Auth account, and deleting that account removes the user's rows from the app's tables.
 - **An entry's content is one encrypted payload:** `action`, and optionally `problem`, `result` and `occurred`. Every read fetches and decrypts all entries anyway (see `entry-processing.md`), so no query needs any of them in plaintext. What stays visible is listed in `security-and-privacy.md`.

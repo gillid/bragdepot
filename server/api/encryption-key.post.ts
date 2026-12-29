@@ -1,11 +1,13 @@
 import { z } from 'zod';
-import { saveEncryptionKey } from '../services/save-encryption-key';
-import { requireUser } from '../utils/require-user';
+import { saveEncryptionKey } from '#features/entries/server/save-encryption-key';
+import { requireUser } from '#features/accounts/server/require-user';
 
 const key = z.string().max(100);
 const bodySchema = z.object({
+  // The account the page shows.
   userId: z.uuid(),
   key,
+  // Absent for a first key.
   replaces: z
     .union([
       // Typed by hand, so too long is a wrong key rather than a broken request.
