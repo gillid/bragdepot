@@ -14,6 +14,7 @@ describe('Refusal', () => {
   it('carries its status, code and message', () => {
     expect(refusal.toJSON()).toMatchObject({
       statusCode: 403,
+      statusMessage: 'Refused',
       data: { code: 'wrong_key', message: 'Wrong encryption key.' },
     });
   });

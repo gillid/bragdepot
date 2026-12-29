@@ -9,6 +9,8 @@ export class Refusal extends H3Error<RefusalBody> {
     super(message);
     this.code = code;
     this.statusCode = statusCode;
+    // Without one, the response calls every refusal a server error.
+    this.statusMessage = 'Refused';
     this.data = { code, message };
   }
 }
