@@ -1,3 +1,4 @@
+import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
 import { createError, type H3Event } from 'h3';
 import { track } from '../analytics/track';
 import {
@@ -59,7 +60,7 @@ export async function openEncryptionKey(
       ? new CallerError('malformed_key', 'Malformed encryption key.')
       : new CallerError(
           'missing_key',
-          'Missing encryption key. Send it in the BragDepot-Key header.'
+          `Missing encryption key. Send it in the ${ENCRYPTION_KEY_HEADER} header.`
         );
   }
   if (!hashEncryptionKey(key).equals(stored)) {
