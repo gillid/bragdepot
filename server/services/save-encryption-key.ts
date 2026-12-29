@@ -22,7 +22,9 @@ function parseKey(text: string) {
 }
 
 // Not 401, which would tell the page to log in again.
-function wrongKey() {
+function refuseWrongKey(event: H3Event, userId: string) {
+  track(event, 'encryption_key_replacement_refused', {}, userId);
+
   return createError({ statusCode: 403, statusMessage: 'Wrong key' });
 }
 
@@ -48,7 +50,7 @@ export async function saveEncryptionKey(
 
   // A mistyped current key is a wrong one, not a broken request.
   const current = readEncryptionKey(replaces.currentKey);
-  if (!current) throw wrongKey();
+  if (!current) throw refuseWrongKey(event, userId);
   const hashes = {
     current: hashEncryptionKey(current),
     next: hashEncryptionKey(next),
@@ -62,6 +64,6 @@ export async function saveEncryptionKey(
       decryptPayload(current, owner, entry.payload)
     );
   });
-  if (!isReplaced) throw wrongKey();
+  if (!isReplaced) throw refuseWrongKey(event, userId);
   track(event, 'encryption_key_replaced', { entries: 'kept' }, userId);
 }

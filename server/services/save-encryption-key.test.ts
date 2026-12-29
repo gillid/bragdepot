@@ -62,7 +62,13 @@ describe('saveEncryptionKey', () => {
     await expect(
       save({ replaces: { currentKey: 'mistyped' } })
     ).rejects.toMatchObject({ statusCode: 403 });
-    expect(track).not.toHaveBeenCalled();
+    expect(track).toHaveBeenCalledTimes(2);
+    expect(track).toHaveBeenCalledWith(
+      event,
+      'encryption_key_replacement_refused',
+      {},
+      userId
+    );
   });
 
   it('discards the entries of a lost key', async () => {
