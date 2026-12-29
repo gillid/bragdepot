@@ -3,7 +3,7 @@ import { recordAccount } from '#features/accounts/server/account';
 import {
   completeSignIn,
   recordRefusedSignIn,
-} from '#features/accounts/server/session';
+} from '#features/accounts/server/sign-in';
 
 const querySchema = z.object({
   code: z.string().min(1).optional(),
