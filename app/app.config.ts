@@ -12,7 +12,8 @@ export default defineAppConfig({
         // Loading keeps the normal look, so that it never passes for disabled.
         {
           loading: true,
-          class: 'disabled:opacity-100 aria-disabled:opacity-100',
+          class:
+            'disabled:cursor-progress disabled:opacity-100 aria-disabled:cursor-progress aria-disabled:opacity-100',
         },
         {
           color: 'neutral',
