@@ -17,7 +17,7 @@ const route = useRoute();
         <slot />
       </main>
     </UContainer>
-    <LayoutFooter />
     <LayoutCookieNotice />
+    <LayoutFooter />
   </div>
 </template>
