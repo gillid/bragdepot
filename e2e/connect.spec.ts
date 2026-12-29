@@ -239,6 +239,73 @@ test.describe('connect page', { tag: '@auth' }, () => {
     expect((await callTool(page, secrets, 'ping')).text).toContain('Key ✓');
   });
 
+  test('a stale page does not replace a token it never saw', async ({
+    page,
+    signedIn: _,
+  }) => {
+    // A setup that got as far as the key, leaving no token.
+    await openPage(page);
+    await page.route('**/api/access-token', (route) =>
+      route.request().method() === 'POST' ? route.abort() : route.continue()
+    );
+    await setUpButton(page).click();
+    await expect(
+      page.getByText('Token generation failed.').first()
+    ).toBeVisible();
+    await page.unroute('**/api/access-token');
+    await openPage(page);
+    const other = await page.context().newPage();
+    await openPage(other);
+    await setUpButton(other).click();
+    await expect(figure(other, 'New token')).toBeVisible();
+    const token = await shown(other, 'New token');
+
+    await setUpButton(page).click();
+
+    await expect(
+      page.getByText('Token generation failed.').first()
+    ).toBeVisible();
+    expect((await callTool(page, { token }, 'ping')).status).toBe(200);
+  });
+
+  test('a key replaced after leaving the page is shown on return', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const old = await setUp(page);
+    await openPage(page);
+    // Moved within the app, so that going back keeps the request alive.
+    const nav = page.getByRole('navigation', { name: 'Your account' });
+    await nav.getByRole('link', { name: 'Dashboard' }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await nav.getByRole('link', { name: 'Connect' }).click();
+    await expect(page.getByText('Last used:')).toBeVisible();
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/api/encryption-key', async (route) => {
+      if (route.request().method() === 'POST') await released;
+      await route.continue();
+    });
+    const isKeyPost = (request: { method(): string; url(): string }) =>
+      request.method() === 'POST' &&
+      request.url().endsWith('/api/encryption-key');
+    const asked = page.waitForRequest(isKeyPost);
+    await replaceKey(page, old.key);
+    await asked;
+    await page.goBack();
+    await expect(page).toHaveURL(/\/dashboard$/);
+
+    const answered = page.waitForResponse((response) =>
+      isKeyPost(response.request())
+    );
+    release();
+    await answered;
+    await page.goForward();
+
+    const next = { token: old.token, key: await shown(page, 'New key') };
+    expect((await callTool(page, next, 'ping')).text).toContain('Key ✓');
+  });
+
   test('a failed reload does not tell to drop new values', async ({
     page,
     signedIn: _,
@@ -300,6 +367,7 @@ test.describe('connect page', { tag: '@auth' }, () => {
     await replaceKey(page, old.key);
 
     await expect(page.getByText('Not confirmed:')).toBeVisible();
+    await expect(page.getByText('BragDepot-Key: <your-key>')).toBeVisible();
     const key = await shown(page, 'New key');
     await page.unroute('**/api/encryption-key');
     await openPage(page);

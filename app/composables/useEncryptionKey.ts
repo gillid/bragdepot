@@ -18,7 +18,8 @@ export function useEncryptionKey() {
   function settle(key: string, isCurrent: boolean) {
     newKey.value = key;
     isUnconfirmed.value = !isCurrent;
-    if (isCurrent) removePendingKey(userId);
+    // After leaving nobody sees it, so it waits for the next visit.
+    if (isCurrent && !isGone) removePendingKey(userId);
   }
 
   const { data, error, refresh } = useAsyncData(
@@ -61,7 +62,6 @@ export function useEncryptionKey() {
         body: { userId: currentUser.value?.id, key, replaces },
       });
       isConfirmed = true;
-      removePendingKey(userId);
     } catch (failure) {
       const status = statusCodeOf(failure);
       // Only a refusal says for sure that this request changed nothing.
@@ -82,6 +82,7 @@ export function useEncryptionKey() {
     }
     if (isGone || !currentUser.value) return false;
 
+    if (isConfirmed) removePendingKey(userId);
     newKey.value = key;
     isUnconfirmed.value = !isConfirmed;
     // Still busy, so the old state offers no click; may find the server took it.

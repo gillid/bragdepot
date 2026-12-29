@@ -56,6 +56,11 @@ const keyStatus = computed(() => {
   return 'Only you have it. Keep a copy: it cannot be recovered.';
 });
 
+// An agent told to use an unconfirmed key would drop one that may still work.
+const promptKey = computed(() =>
+  isUnconfirmed.value ? undefined : newKey.value
+);
+
 const formatDate = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',
   timeStyle: 'short',
@@ -104,8 +109,8 @@ const tokenStatus = computed(() => {
       <div ref="prompt" role="group" aria-label="Setup" tabindex="-1">
         <ConnectSetup
           :token="newToken"
-          :encryption-key="newKey"
-          :is-primary="isSetUp && Boolean(newToken || newKey)"
+          :encryption-key="promptKey"
+          :is-primary="isSetUp && Boolean(newToken || promptKey)"
         />
       </div>
 
