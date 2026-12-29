@@ -44,6 +44,8 @@ export default defineAppConfig({
         },
       ],
     },
+    // Flat, like the rest; see docs/design-system.md.
+    toast: { slots: { root: 'shadow-none' } },
     header: {
       slots: {
         root: 'bg-default backdrop-blur-none',
