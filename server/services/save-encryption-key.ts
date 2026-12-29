@@ -1,5 +1,6 @@
 import type { KeyReplacement } from '#shared/encryption/replacement';
 import { createError, type H3Event } from 'h3';
+import { requireShownAccount } from '#features/accounts/server/require-shown-account';
 import { track } from '#libs/analytics/server/track';
 import {
   hashEncryptionKey,
@@ -39,10 +40,7 @@ export async function saveEncryptionKey(
   userId: string,
   { userId: shownUserId, key, replaces }: KeyChange
 ) {
-  // Another tab may have signed in as someone else since the page loaded.
-  if (shownUserId !== userId) {
-    throw createError({ statusCode: 409, statusMessage: 'Account changed' });
-  }
+  requireShownAccount(userId, shownUserId);
   if (!replaces) return registerEncryptionKey(event, userId, key);
 
   const next = parseKey(key);

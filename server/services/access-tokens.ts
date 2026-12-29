@@ -11,6 +11,7 @@ import {
   saveTokenHash,
 } from '../db/access-tokens';
 import { ensureAccount } from '#features/accounts/server/account';
+import { requireShownAccount } from '#features/accounts/server/require-shown-account';
 
 export function getAccessTokenState(userId: string) {
   return readTokenState(userId);
@@ -26,8 +27,7 @@ export async function generateAccessToken(
   userId: string,
   shown: { userId: string; replace: boolean }
 ) {
-  // Another tab may have signed in as someone else since the page loaded.
-  if (shown.userId !== userId) throw outOfDate();
+  requireShownAccount(userId, shown.userId);
 
   // The row is missing when recording the account failed at sign-in.
   await ensureAccount(event, userId);

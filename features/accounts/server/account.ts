@@ -1,7 +1,8 @@
-import { createError, type H3Event } from 'h3';
+import type { H3Event } from 'h3';
 import { track } from '#libs/analytics/server/track';
 import { deleteAuthUser } from '#libs/supabase-auth/server/admin';
 import { insertUserIfMissing } from './queries';
+import { requireShownAccount } from './require-shown-account';
 import { reportError } from '#libs/analytics/server/report-error';
 import { endSession } from './session';
 
@@ -27,10 +28,7 @@ export async function deleteAccount(
   userId: string,
   shownUserId: string
 ) {
-  // Another tab may have signed in as someone else since the page loaded.
-  if (shownUserId !== userId) {
-    throw createError({ statusCode: 409, statusMessage: 'Account changed' });
-  }
+  requireShownAccount(userId, shownUserId);
 
   await deleteAuthUser(userId);
   track(event, 'account_deleted', { $set: { account_deleted: true } }, userId);
