@@ -10,8 +10,16 @@ const UNIT = /^(features|libs)\/[^/]+/;
 const ALIASED = /^#(features|libs)\//;
 const FROM_ROOT = /^(~~|@@)\//;
 
-function importsOf(file: string) {
-  const text = readFileSync(file, 'utf8');
+function unitOf(specifier: string, importer: string) {
+  const path = specifier.startsWith('.')
+    ? posix.join(posix.dirname(importer), specifier)
+    : specifier.replace(ALIASED, '$1/').replace(FROM_ROOT, '');
+
+  return UNIT.exec(path)?.[0];
+}
+
+// The units a file imports from, other than its own.
+export function neededUnits(file: string, text: string) {
   // Only the scripts of a component import anything.
   const code = file.endsWith('.vue')
     ? Array.from(
@@ -19,16 +27,15 @@ function importsOf(file: string) {
         ([, script]) => script
       ).join('\n')
     : text;
+  const own = UNIT.exec(file)?.[0];
 
-  return ts.preProcessFile(code, true, true).importedFiles;
-}
+  return ts
+    .preProcessFile(code, true, true)
+    .importedFiles.flatMap(({ fileName }) => {
+      const unit = unitOf(fileName, file);
 
-function unitOf(specifier: string, importer: string) {
-  const path = specifier.startsWith('.')
-    ? posix.join(posix.dirname(importer), specifier)
-    : specifier.replace(ALIASED, '$1/').replace(FROM_ROOT, '');
-
-  return UNIT.exec(path)?.[0];
+      return unit && unit !== own ? [unit] : [];
+    });
 }
 
 export function readUnitGraph(): UnitGraph {
@@ -41,9 +48,8 @@ export function readUnitGraph(): UnitGraph {
 
     const needs = graph.get(unit) ?? new Set();
     graph.set(unit, needs);
-    for (const { fileName } of importsOf(file)) {
-      const other = unitOf(fileName, file);
-      if (other && other !== unit) needs.add(other);
+    for (const other of neededUnits(file, readFileSync(file, 'utf8'))) {
+      needs.add(other);
     }
   }
 
