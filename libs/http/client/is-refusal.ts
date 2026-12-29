@@ -1,13 +1,16 @@
-import { z } from 'zod';
 import type { RefusalCode } from '../shared/refusal';
 
-// A failed request holds the response body, which holds what the server refused with.
-const failureSchema = z.object({
-  data: z.object({ data: z.object({ code: z.string() }) }),
-});
+// Without Zod, which nothing else in the browser loads.
+function dataOf(value: unknown) {
+  return typeof value === 'object' && value !== null && 'data' in value
+    ? value.data
+    : undefined;
+}
 
 export function isRefusal(error: unknown, ...codes: RefusalCode[]) {
-  const { data: failure } = failureSchema.safeParse(error);
+  // A failed request holds the response body, which holds what the server refused with.
+  const refusal = dataOf(dataOf(error));
+  if (typeof refusal !== 'object' || refusal === null) return false;
 
-  return codes.some((code) => code === failure?.data.data.code);
+  return 'code' in refusal && codes.some((code) => code === refusal.code);
 }
