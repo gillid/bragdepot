@@ -1,17 +1,12 @@
-import { entryContentSchema, MAX_NOTES_LENGTH } from './content';
 import { randomUUID } from 'node:crypto';
-import { z } from 'zod';
-import { planPush } from './plan-push';
-import { hashEncryptionKey } from '#libs/encryption/server/encryption-key';
-import {
-  decryptPayload,
-  encryptPayload,
-} from '#libs/encryption/server/payload';
-import { insertEntries, readEntries } from './queries';
-import { insertUsage } from '#features/usage/server/queries';
-import { Refusal } from '#features/refusals/server/refusal';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
+import { Refusal } from '#features/refusals/server/refusal';
 import { takeCall, takeWeeklyPush } from '#features/usage/server/limits';
+import { hashEncryptionKey } from '#libs/encryption/server/encryption-key';
+import { MAX_NOTES_LENGTH } from './content';
+import { planPush } from './plan-push';
+import { insertEntries } from './queries';
+import { sealEntry } from './seal';
 
 // Only ever adds: overlaps and corrections are resolved when entries are pulled.
 export async function pushNotes(
@@ -28,15 +23,10 @@ export async function pushNotes(
   }
   const key = await openEncryptionKey(userId, keyText);
   await takeWeeklyPush(userId);
-  const planned = z.array(entryContentSchema).parse(await planPush(notes));
-  const added = planned.map((content) => {
+  const added = (await planPush(notes)).map((content) => {
     const id = randomUUID();
-    const plaintext = JSON.stringify(content);
 
-    return {
-      id,
-      payload: encryptPayload(key, { userId, entryId: id }, plaintext),
-    };
+    return { id, payload: sealEntry(key, { userId, entryId: id }, content) };
   });
   if (!(await insertEntries(userId, hashEncryptionKey(key), added))) {
     throw new Refusal(
@@ -46,22 +36,4 @@ export async function pushNotes(
   }
 
   return added.length;
-}
-
-export async function pullEntries(userId: string, keyText: string | undefined) {
-  await takeCall(userId);
-  const key = await openEncryptionKey(userId, keyText);
-  const rows = await readEntries(userId);
-  const found = rows.map(({ id, payload, createdAt }) => {
-    const plaintext = decryptPayload(key, { userId, entryId: id }, payload);
-
-    return {
-      id,
-      ...entryContentSchema.parse(JSON.parse(plaintext)),
-      createdAt: createdAt.toISOString(),
-    };
-  });
-  await insertUsage(userId, 'pull');
-
-  return found;
 }

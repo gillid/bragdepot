@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertEntries, readEntries } from './queries';
 import { insertUsage } from '#features/usage/server/queries';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
-import { pullEntries, pushNotes } from './push';
+import { pullEntries } from './pull';
+import { pushNotes } from './push';
 import { takeCall, takeWeeklyPush } from '#features/usage/server/limits';
 
 vi.mock('#features/encryption-keys/server/encryption-key', () => ({

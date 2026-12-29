@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
 import { track } from '#libs/analytics/server/track';
-import { pullEntries } from '#features/entries/server/push';
+import { pullEntries } from '#features/entries/server/pull';
 import { encryptionKeyHeader } from '#libs/encryption/server/key-header';
 import { toolResult } from '../tool-result';
 
