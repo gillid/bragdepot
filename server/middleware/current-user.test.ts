@@ -1,6 +1,6 @@
 import { createApp, eventHandler, toWebHandler } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import middleware from './auth';
+import middleware from './current-user';
 import { getCurrentUser } from '#features/accounts/server/session';
 
 vi.mock('#features/accounts/server/session', () => ({
@@ -27,7 +27,7 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-describe('auth middleware', () => {
+describe('current user middleware', () => {
   it('identifies the user and forbids caching the response', async () => {
     vi.mocked(getCurrentUser).mockResolvedValue(user);
 
