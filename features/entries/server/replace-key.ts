@@ -25,7 +25,6 @@ function refuseWrongKey(event: H3Event, userId: string) {
   return createError({ statusCode: 403, statusMessage: 'Wrong key' });
 }
 
-// Every entry goes to the new key, or with the old one lost, is deleted.
 export async function replaceKey(
   event: H3Event,
   userId: string,
