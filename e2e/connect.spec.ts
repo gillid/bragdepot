@@ -311,7 +311,9 @@ test.describe('connect page', { tag: '@auth' }, () => {
     await setUpButton(page).click();
 
     await expect(
-      page.getByText('Token generation failed.').first()
+      page
+        .getByText('Token generation failed. Reload the page and try again.')
+        .first()
     ).toBeVisible();
     expect((await callTool(page, { token }, 'ping')).status).toBe(200);
   });
