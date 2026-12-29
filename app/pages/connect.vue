@@ -34,7 +34,10 @@ async function setUp() {
 }
 
 function replaceKey(replaces: KeyReplacement) {
-  return save(createEncryptionKey(), replaces);
+  // An unconfirmed key may be the one in use, so a retry must not discard it.
+  const pending = isUnconfirmed.value ? newKey.value : undefined;
+
+  return save(pending ?? createEncryptionKey(), replaces);
 }
 
 // The button that was pressed is gone or was disabled, which drops keyboard focus.

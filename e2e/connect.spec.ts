@@ -242,6 +242,18 @@ test.describe('connect page', { tag: '@auth' }, () => {
     await expect(page.getByText('Not confirmed:')).toBeVisible();
     const next = { token: old.token, key: await shown(page, 'New key') };
     expect((await callTool(page, next, 'ping')).text).toContain('Key ✓');
+
+    // A retry that never reaches the server must not swap out the shown key.
+    await page.unroute('**/api/encryption-key');
+    await page.route('**/api/encryption-key', (route) =>
+      route.request().method() === 'POST' ? route.abort() : route.continue()
+    );
+    await replaceKey(page, old.key);
+
+    await expect(
+      page.getByRole('dialog', { name: /entries|key/ })
+    ).toBeHidden();
+    expect(await shown(page, 'New key')).toBe(next.key);
   });
 
   test('the key is not replaced while a new token is on its way', async ({
