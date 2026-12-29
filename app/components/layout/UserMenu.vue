@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
 import type { DropdownMenuItem } from '@nuxt/ui';
-import type { CurrentUser } from '#features/accounts/shared/auth';
+import type { CurrentUser } from '#libs/http/shared/current-user';
 
 defineProps<{ user: CurrentUser }>();
 

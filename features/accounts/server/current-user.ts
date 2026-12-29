@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { CurrentUser } from '../shared/auth';
+import type { CurrentUser } from '#libs/http/shared/current-user';
 
 const claimsSchema = z.object({
   sub: z.uuid(),
