@@ -68,7 +68,7 @@ export function neededUnits(file: string, text: string) {
 
 export function readUnitGraph(): UnitGraph {
   const graph: UnitGraph = new Map();
-  for (const file of globSync('{features,libs}/**/*.{ts,vue}', {
+  for (const file of globSync('{features,libs}/**/*.{ts,js,mjs,vue}', {
     posix: true,
   })) {
     const unit = UNIT.exec(file)?.[0];

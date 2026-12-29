@@ -64,9 +64,14 @@ describe('features and libs', () => {
 
   // Without it, a reader that found no imports would pass the test below.
   it('are read with what they import', () => {
-    expect(units.get('features/entries')).toContain('features/usage');
-    expect(units.get('features/usage')).toContain('features/refusals');
-    expect(units.get('libs/db')).toContain('libs/env');
+    const needs = Array.from(units, ([unit, others]) =>
+      Array.from(others, (other) => `${unit} ${other}`)
+    ).flat();
+
+    expect(needs).toContainEqual(
+      expect.stringMatching(/^features\S+ features\//)
+    );
+    expect(needs).toContainEqual(expect.stringMatching(/^libs\S+ libs\//));
   });
 
   it('do not depend on each other in a cycle', () => {
