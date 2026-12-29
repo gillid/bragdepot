@@ -1,10 +1,8 @@
-import { fileURLToPath } from 'node:url';
+import { aliases } from './aliases.config';
 import posthogCli from './posthog.json';
 
 const posthogToken = process.env.NUXT_PUBLIC_POSTHOG_PUBLIC_KEY ?? '';
 const posthogApiKey = process.env.POSTHOG_PERSONAL_API_KEY;
-
-const path = (to: string) => fileURLToPath(new URL(to, import.meta.url));
 
 // Nuxt type-checks only its own folders, so those of features and libs are added.
 const sources = (side: string, files = '*') => [
@@ -18,7 +16,7 @@ const sharedDeclarations = sources('shared', '*.d.ts');
 export default defineNuxtConfig({
   modules: ['@nuxt/ui', '@nuxt/eslint', '@posthog/nuxt'],
   css: ['~/assets/css/main.css'],
-  alias: { '#features': path('./features'), '#libs': path('./libs') },
+  alias: aliases,
   runtimeConfig: {
     public: { environment: process.env.VERCEL_ENV ?? 'local' },
   },
