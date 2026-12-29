@@ -76,6 +76,7 @@ function onCloseAutoFocus(event: Event) {
             type="password"
             autocomplete="off"
             class="w-full"
+            :disabled="isBusy"
             @keydown.enter="submit"
           />
         </UFormField>
@@ -84,6 +85,7 @@ function onCloseAutoFocus(event: Event) {
           color="neutral"
           variant="link"
           class="mt-2 px-0 underline"
+          :disabled="isBusy"
           @click="isLost = true"
         />
       </template>

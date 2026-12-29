@@ -147,6 +147,30 @@ test.describe('connect page', { tag: '@auth' }, () => {
     expect((await callTool(page, secrets, 'ping')).text).toContain('Key ✓');
   });
 
+  test('a replacement on its way cannot turn into a deletion', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const old = await setUp(page);
+    await openPage(page);
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/api/encryption-key', async (route) => {
+      if (route.request().method() === 'POST') await released;
+      await route.continue();
+    });
+
+    await replaceKey(page, old.key);
+
+    const dialog = page.getByRole('dialog', { name: 'Replace key?' });
+    await expect(
+      dialog.getByRole('button', { name: 'I lost my key' })
+    ).toBeDisabled();
+    await expect(dialog.getByLabel('Current key')).toBeDisabled();
+    release();
+    await expect(dialog).toBeHidden();
+  });
+
   test('a lost key is replaced by deleting the entries', async ({
     page,
     signedIn: _,
