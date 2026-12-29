@@ -61,23 +61,32 @@ function onCloseAutoFocus(event: Event) {
       variant="outline"
       :disabled="isBlocked"
     />
-    <template v-if="!isLost" #body>
-      <UFormField label="Current key">
-        <UInput
-          v-model="currentKey"
-          type="password"
-          autocomplete="off"
-          class="w-full"
-          @keydown.enter="submit"
+    <template #body>
+      <p class="text-sm font-medium">
+        {{
+          isLost
+            ? 'Stay on this page until it finishes.'
+            : 'Back up first: ask your agent to pull all your entries and save them to a file. Then stay on this page until it finishes.'
+        }}
+      </p>
+      <template v-if="!isLost">
+        <UFormField label="Current key" class="mt-4">
+          <UInput
+            v-model="currentKey"
+            type="password"
+            autocomplete="off"
+            class="w-full"
+            @keydown.enter="submit"
+          />
+        </UFormField>
+        <UButton
+          label="I lost my key"
+          color="neutral"
+          variant="link"
+          class="mt-2 px-0 underline"
+          @click="isLost = true"
         />
-      </UFormField>
-      <UButton
-        label="I lost my key"
-        color="neutral"
-        variant="link"
-        class="mt-2 px-0 underline"
-        @click="isLost = true"
-      />
+      </template>
     </template>
     <template #footer="{ close }">
       <UButton
