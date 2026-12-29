@@ -22,29 +22,35 @@ description: Target architecture, stack, folder layout, layer boundaries and aut
 ## Folder layout (Nuxt 4)
 
 ```
-app/        UI: pages, components, composables (client + SSR)
-server/
-  api/      HTTP routes: thin transport, parse and validate, call services
-  mcp/      MCP endpoint and tool definitions: thin transport, same rules as api/
+app/        Nuxt entry points (pages, layouts, middleware, plugins) and app-wide UI
+server/     Nitro entry points only
+  api/      HTTP routes
+  mcp/      MCP endpoint and tool definitions
   routes/   mounts the MCP endpoint at /mcp, since Nitro only routes api/ and routes/
-  services/ business logic; every function takes the authenticated user explicitly
-  ai/       LLM calls and prompts (see entry-processing.md)
-  db/       Drizzle schema, migrations, queries
-  auth/     Supabase Auth client, session reading and access token format
-  crypto/   encryption of brag content (see security-and-privacy.md)
-  utils/    env/config, logger, small helpers
-  plugins/  server startup and shutdown hooks
-shared/     types and Zod schemas used by both app and server
+  middleware/, plugins/
+features/   business logic, one folder per feature
+  accounts/, access-tokens/, encryption-keys/, entries/, usage/, refusals/, test-accounts/
+libs/       code with no business rules
+  encryption/, analytics/, http/, db/, supabase-auth/, env/
 e2e/        Playwright specs
 docs/       design docs
 scripts/    repo tooling
 ```
 
+A feature or lib splits into `client/`, `server/` and `shared/`, each only when needed. `shared/` is for code that both sides use.
+
 ## Layer rules
 
-- `api/` and `mcp/` do transport only: authenticate, validate with Zod, call a service, shape the response. No business logic, no direct database access.
-- `services/` hold the rules and are the only callers of `db/`, `auth/`, `crypto/` and `ai/`.
-- Imports flow downward: transport, then services, then db, auth, crypto and ai.
+The goal is that code is found next to what it serves, and that a rule lives in one place.
+
+- **Direction:** entry points, then features, then libs. Entry points call a lib directly only where no business rule is involved, such as the health check or the analytics proxy.
+- **Entry points are thin:** authenticate, validate with Zod, call a feature, shape the response. No business logic, no direct database access.
+- **A lib knows formats and tables, not rules.** `db` knows the schema and `encryption` the key and payload format. Limits, ownership and what happens when are features.
+- **A feature owns its queries** and takes the authenticated user explicitly.
+- **One consumer: keep it next to that consumer,** and move it up when a second one appears. A feature's own behavior and controls belong to the feature even with one page using them; page layout and wording belong to the page.
+- **Imports:** `#features/...` and `#libs/...` across units, relative inside one. Vue and Nuxt functions are auto-imported, while our own code in `features/` and `libs/` is imported explicitly, so that every dependency is visible to lint.
+- **Features depend on each other only as listed** in `eslint.config.ts`. Lint enforces that list and these directions, but it cannot see auto-imports, so nothing with a boundary goes into an auto-imported folder.
+- **Nitro loads every non-test file** under `server/api`, `routes`, `middleware` and `plugins`, so helpers never go there.
 
 ## Web login
 
@@ -81,5 +87,5 @@ Users delete their own account on the account page, and it takes effect at once:
 Drizzle connects to Postgres with a privileged role, so Supabase row-level policies are not what protects data. Authorization is enforced in Nitro:
 
 - Authentication resolves to one `userId` (from the Supabase session or an MCP token).
-- Services receive that `userId` and scope every query by it. Request input never supplies it.
+- Features receive that `userId` and scope every query by it. Request input never supplies it.
 - RLS is enabled on tables as defense in depth (see `database.md`); it does not replace the rule above.

@@ -12,6 +12,10 @@ TypeScript 7 is the native port and no longer exposes the JS compiler API that t
 
 Match the major in `.node-version`, not the latest release.
 
+## Lint import plugin and parsers follow `@nuxt/eslint`
+
+`eslint-plugin-import-x`, `@typescript-eslint/parser` and `vue-eslint-parser` are direct dependencies only so that `eslint.config.ts` can point the import rules at them. Keep each on the version `@nuxt/eslint` brings, or lint runs two copies.
+
 ## pnpm build scripts
 
 Only packages listed in `pnpm.onlyBuiltDependencies` in `package.json` may run install scripts. Add to that list deliberately.
