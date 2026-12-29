@@ -18,7 +18,6 @@ function unitOf(specifier: string, importer: string) {
   return UNIT.exec(path)?.[0];
 }
 
-// What names a module: imports, re-exports, `import()` and `import('…').Type`.
 function specifierOf(node: ts.Node) {
   if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
     return node.moduleSpecifier;
@@ -50,7 +49,6 @@ function importsIn(code: string) {
   return found;
 }
 
-// The units a file imports from, other than its own.
 export function neededUnits(file: string, text: string) {
   // Only the scripts of a component import anything.
   const code = file.endsWith('.vue')
