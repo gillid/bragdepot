@@ -1,7 +1,7 @@
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
 import { track } from '#libs/analytics/server/track';
-import { Refusal } from '#features/refusals/server/refusal';
+import { Refusal } from '#libs/http/server/refusal';
 import { refusalText } from './refusal-text';
 import { reportError } from '#libs/analytics/server/report-error';
 
@@ -22,7 +22,7 @@ export async function toolResult(
   } catch (error) {
     const isForCaller = error instanceof Refusal;
     if (isForCaller) {
-      const properties = { tool, reason: error.reason };
+      const properties = { tool, reason: error.code };
       track(event, 'mcp_call_refused', properties, userId);
     } else {
       reportError(event, error);

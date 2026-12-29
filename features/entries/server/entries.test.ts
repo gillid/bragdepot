@@ -80,14 +80,14 @@ describe('entries', () => {
     vi.mocked(insertEntries).mockResolvedValue(false);
 
     await expect(pushNotes(userId, 'key', 'No')).rejects.toMatchObject({
-      reason: 'wrong_key',
+      code: 'wrong_key',
     });
   });
 
   it('takes notes of 4000 characters and no more', async () => {
     await expect(push('a'.repeat(4000))).resolves.toHaveLength(1);
     await expect(push('a'.repeat(4001))).rejects.toMatchObject({
-      reason: 'notes_too_long',
+      code: 'notes_too_long',
     });
     expect(takeWeeklyPush).toHaveBeenCalledOnce();
   });

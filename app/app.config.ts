@@ -1,31 +1,29 @@
 export default defineAppConfig({
   ui: {
+    // Nuxt UI sets these states per color and variant, so what holds for every button has no condition.
     button: {
       slots: {
-        base: 'cursor-pointer font-bold tracking-wide uppercase hover:ease-switch focus-visible:ease-switch active:ease-switch',
+        base: 'cursor-pointer font-bold tracking-wide uppercase transition-[color,background-color,outline-color,box-shadow] hover:ease-switch focus-visible:ease-switch active:ease-switch',
       },
       compoundVariants: [
         {
-          color: 'neutral',
-          variant: 'link',
-          class: 'focus-visible:outline-primary',
+          class: 'focus-visible:outline-primary focus-visible:ring-primary',
+        },
+        // Loading keeps the normal look, so that it never passes for disabled.
+        {
+          loading: true,
+          class:
+            'disabled:cursor-progress disabled:opacity-100 aria-disabled:cursor-progress aria-disabled:opacity-100',
         },
         {
           color: 'neutral',
-          variant: 'ghost',
-          class: 'focus-visible:outline-primary active:text-default/75',
+          variant: ['outline', 'ghost'],
+          class: 'active:text-default/75',
         },
         {
           color: 'error',
           variant: 'outline',
-          class:
-            'transition-[color,background-color,outline-color,box-shadow] focus-visible:outline-primary focus-visible:ring-primary active:text-error/75',
-        },
-        {
-          color: 'neutral',
-          variant: 'outline',
-          class:
-            'transition-[color,background-color,outline-color,box-shadow] focus-visible:outline-primary focus-visible:ring-primary active:text-default/75',
+          class: 'active:text-error/75',
         },
         {
           variant: 'link',
@@ -36,7 +34,7 @@ export default defineAppConfig({
           color: 'primary',
           variant: 'solid',
           class:
-            'hover:bg-primary/85 active:bg-primary/80 disabled:bg-depot-800 disabled:text-muted disabled:opacity-100 aria-disabled:bg-depot-800 aria-disabled:text-muted aria-disabled:opacity-100',
+            'hover:bg-primary/90 active:bg-primary/80 disabled:bg-depot-800 disabled:text-muted disabled:opacity-100 aria-disabled:bg-depot-800 aria-disabled:text-muted aria-disabled:opacity-100',
         },
         {
           color: 'primary',
@@ -47,6 +45,8 @@ export default defineAppConfig({
         },
       ],
     },
+    // Flat, like the rest; see docs/design-system.md.
+    toast: { slots: { root: 'shadow-none' } },
     header: {
       slots: {
         root: 'bg-default backdrop-blur-none',

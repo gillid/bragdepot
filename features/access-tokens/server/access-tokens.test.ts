@@ -66,7 +66,7 @@ describe('generateAccessToken', () => {
         ...shown,
         userId: '7d9d1b52-57a4-4a43-9a53-0e4f4a0c9b77',
       })
-    ).rejects.toMatchObject({ statusCode: 409 });
+    ).rejects.toMatchObject({ code: 'account_changed' });
     expect(saveTokenHash).not.toHaveBeenCalled();
   });
 
@@ -75,7 +75,7 @@ describe('generateAccessToken', () => {
 
     await expect(
       generateAccessToken(event, userId, shown)
-    ).rejects.toMatchObject({ statusCode: 409 });
+    ).rejects.toMatchObject({ code: 'page_out_of_date' });
     expect(track).not.toHaveBeenCalled();
   });
 

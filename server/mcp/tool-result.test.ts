@@ -1,7 +1,7 @@
 import type { H3Event } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { track } from '#libs/analytics/server/track';
-import { Refusal } from '#features/refusals/server/refusal';
+import { Refusal } from '#libs/http/server/refusal';
 import { reportError } from '#libs/analytics/server/report-error';
 import { toolResult } from './tool-result';
 
@@ -24,7 +24,7 @@ afterEach(() => {
 
 describe('a failed tool call', () => {
   it('says what the caller can put right', async () => {
-    const refusal = new Refusal('wrong_key', 'Wrong encryption key.');
+    const refusal = new Refusal('wrong_key', 'Wrong encryption key.', 403);
 
     expect(await failing(refusal)).toEqual({
       content: [{ type: 'text', text: 'Wrong encryption key. Push failed.' }],

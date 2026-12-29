@@ -26,7 +26,7 @@ describe('takeCall', () => {
     vi.mocked(takeBurstSlot).mockResolvedValue(false);
 
     await expect(takeCall(userId)).rejects.toMatchObject({
-      reason: 'burst_limit',
+      code: 'burst_limit',
       message: 'Too many calls. Try again in a few seconds.',
     });
   });
@@ -45,7 +45,7 @@ describe('takeWeeklyPush', () => {
     vi.mocked(insertUsageWithinWeek).mockResolvedValue(false);
 
     await expect(takeWeeklyPush(userId)).rejects.toMatchObject({
-      reason: 'weekly_limit',
+      code: 'weekly_limit',
       message: expect.stringContaining('Weekly limit of 200 pushes reached.'),
     });
   });

@@ -57,6 +57,24 @@ test.describe('signed in', { tag: '@auth' }, () => {
     await expect(page).toHaveURL(/\/auth$/);
   });
 
+  test('a page of another account is told to reload', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const dialog = await openDeletionDialog(page);
+    // As a page that was loaded before another account signed in would send.
+    await page.route('**/api/account', (route) =>
+      route.continue({
+        postData: { userId: '7d9d1b52-57a4-4a43-9a53-0e4f4a0c9b77' },
+      })
+    );
+    await dialog.getByRole('button', { name: 'Delete for good' }).click();
+
+    await expect(
+      page.getByText('You are now logged in to another account.').first()
+    ).toBeVisible();
+  });
+
   test('deleting after the session ended elsewhere asks to log in', async ({
     page,
     signedIn: _,

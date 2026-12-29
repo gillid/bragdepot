@@ -6,7 +6,7 @@ import {
 } from '#libs/encryption/server/encryption-key';
 import { readEncryptionKeyHash, saveFirstEncryptionKeyHash } from './queries';
 import { ensureAccount } from '#features/accounts/server/account';
-import { Refusal } from '#features/refusals/server/refusal';
+import { Refusal } from '#libs/http/server/refusal';
 
 export async function registerEncryptionKey(
   event: H3Event,
@@ -19,7 +19,7 @@ export async function registerEncryptionKey(
   // The row is missing when recording the account failed at sign-in.
   await ensureAccount(event, userId);
   if (!(await saveFirstEncryptionKeyHash(userId, hashEncryptionKey(key)))) {
-    throw createError({ statusCode: 409, statusMessage: 'Key already set' });
+    throw new Refusal('key_already_set', 'A key is already set.', 409);
   }
   track(event, 'encryption_key_registered', {}, userId);
 }
@@ -47,17 +47,18 @@ export async function openEncryptionKey(
   if (!stored) {
     throw new Refusal(
       'no_key_set',
-      'No encryption key is set up for this account. Set one up on the Connect page of the web app.'
+      'No encryption key is set up for this account. Set one up on the Connect page of the web app.',
+      409
     );
   }
   const key = readEncryptionKey(text);
   if (!key) {
     throw text
-      ? new Refusal('malformed_key', 'Malformed encryption key.')
-      : new Refusal('missing_key', 'Missing encryption key.');
+      ? new Refusal('malformed_key', 'Malformed encryption key.', 400)
+      : new Refusal('missing_key', 'Missing encryption key.', 400);
   }
   if (!hashEncryptionKey(key).equals(stored)) {
-    throw new Refusal('wrong_key', 'Wrong encryption key.');
+    throw new Refusal('wrong_key', 'Wrong encryption key.', 403);
   }
 
   return key;

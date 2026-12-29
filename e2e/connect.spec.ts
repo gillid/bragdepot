@@ -123,6 +123,29 @@ test.describe('connect page', { tag: '@auth' }, () => {
     await expect(page.getByText(secrets.key)).toBeHidden();
   });
 
+  test('the cookie notice leaves every button reachable', async ({
+    page,
+    signedIn: _,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await setUp(page);
+    const notice = page.getByRole('complementary', { name: 'Cookie notice' });
+    test.skip(!(await notice.isVisible()), 'Shown only with analytics set up.');
+    // A later visit, where the button is the last thing on the page.
+    await page.reload();
+    await expect(
+      page.getByRole('button', { name: 'Replace key' })
+    ).toBeVisible();
+
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
+    const button = await page
+      .getByRole('button', { name: 'Replace key' })
+      .boundingBox();
+    const covered = await notice.boundingBox();
+    expect(button!.y + button!.height).toBeLessThanOrEqual(covered!.y);
+  });
+
   test('replacing the key keeps the entries', async ({ page, signedIn: _ }) => {
     const old = await setUp(page);
     await callTool(page, old, 'push', { notes: 'Kept through the change' });
@@ -288,7 +311,9 @@ test.describe('connect page', { tag: '@auth' }, () => {
     await setUpButton(page).click();
 
     await expect(
-      page.getByText('Token generation failed.').first()
+      page
+        .getByText('Token generation failed. Reload the page and try again.')
+        .first()
     ).toBeVisible();
     expect((await callTool(page, { token }, 'ping')).status).toBe(200);
   });
