@@ -12,7 +12,6 @@ const path = (to: string) => fileURLToPath(new URL(to, import.meta.url));
 const ALIASES = {
   '#features': [aliases['#features']],
   '#libs': [aliases['#libs']],
-  '#shared': [path('shared')],
   '#server': [path('server')],
   '~~': [path('.')],
   '@@': [path('.')],
@@ -47,7 +46,7 @@ const side = (name: string) => [
 ];
 const serverCode = ['./server/**/*', ...side('server')];
 const clientCode = ['./app/**/*', ...side('client')];
-const sharedCode = ['./shared/**/*', ...side('shared')];
+const sharedCode = side('shared');
 
 const zones = [
   {
@@ -82,7 +81,7 @@ const zones = [
 
 export default withNuxt(
   {
-    files: ['app/**', 'features/**', 'libs/**', 'server/**', 'shared/**'],
+    files: ['app/**', 'features/**', 'libs/**', 'server/**'],
     settings: {
       'import-x/extensions': ['.ts', '.vue', '.js', '.mjs'],
       'import-x/parsers-next': [
@@ -117,6 +116,19 @@ export default withNuxt(
         {
           selector: 'Program',
           message: 'Move this into client/, server/ or shared/.',
+        },
+      ],
+    },
+  },
+  {
+    // Nuxt would auto-import from it, past every boundary.
+    files: ['shared/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Program',
+          message: 'Move this into the shared/ folder of a feature or lib.',
         },
       ],
     },
