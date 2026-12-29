@@ -5,7 +5,7 @@ import {
   decryptPayload,
   encryptPayload,
 } from '#libs/encryption/server/payload';
-import { discardEntries, reencryptEntries } from '../db/encryption-keys';
+import { discardEntries, reencryptEntries } from '../db/entries';
 import { registerEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { saveEncryptionKey } from './save-encryption-key';
 
@@ -13,7 +13,7 @@ vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 vi.mock('#features/encryption-keys/server/encryption-key', () => ({
   registerEncryptionKey: vi.fn(),
 }));
-vi.mock('../db/encryption-keys', () => ({
+vi.mock('../db/entries', () => ({
   discardEntries: vi.fn(),
   reencryptEntries: vi.fn(),
 }));

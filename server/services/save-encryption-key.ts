@@ -10,7 +10,7 @@ import {
   decryptPayload,
   encryptPayload,
 } from '#libs/encryption/server/payload';
-import { discardEntries, reencryptEntries } from '../db/encryption-keys';
+import { discardEntries, reencryptEntries } from '../db/entries';
 import { registerEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 
 export interface KeyChange {
