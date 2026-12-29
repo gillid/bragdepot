@@ -72,8 +72,8 @@ export default defineNuxtConfig({
   },
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  // Components of one page sit next to it, and are not pages themselves.
-  pages: { pattern: ['**/*.vue', '!**/components/**'] },
+  // Components of one page sit next to it. One pattern, as the dev watcher ORs a list and ignores a negation.
+  pages: { pattern: '*(!(components)/)*.vue' },
   typescript: {
     tsConfig: { include: [...sources('client'), ...sharedDeclarations] },
     sharedTsConfig: { include: sources('shared') },
