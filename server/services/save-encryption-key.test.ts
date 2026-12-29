@@ -1,18 +1,15 @@
 import type { H3Event } from 'h3';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { KeyReplacement } from '#features/encryption-keys/shared/replacement';
 import { track } from '#libs/analytics/server/track';
 import {
   decryptPayload,
   encryptPayload,
 } from '#libs/encryption/server/payload';
 import { discardEntries, reencryptEntries } from '../db/entries';
-import { registerEncryptionKey } from '#features/encryption-keys/server/encryption-key';
-import { saveEncryptionKey } from './save-encryption-key';
+import { replaceKey } from './save-encryption-key';
 
 vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
-vi.mock('#features/encryption-keys/server/encryption-key', () => ({
-  registerEncryptionKey: vi.fn(),
-}));
 vi.mock('../db/entries', () => ({
   discardEntries: vi.fn(),
   reencryptEntries: vi.fn(),
@@ -24,26 +21,20 @@ const key = 'bdk_CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg';
 // The collaborators that read the event are mocked.
 const event = {} as H3Event;
 
-const save = (change: object) =>
-  saveEncryptionKey(event, userId, { userId, key, ...change });
+const replace = (replaces: KeyReplacement) =>
+  replaceKey(event, userId, key, replaces);
 
 beforeEach(() => {
   vi.resetAllMocks();
 });
 
-describe('saveEncryptionKey', () => {
-  it('registers a first key', async () => {
-    await save({});
-
-    expect(registerEncryptionKey).toHaveBeenCalledWith(event, userId, key);
-  });
-
+describe('replaceKey', () => {
   it('re-encrypts each entry from the current key to the new one', async () => {
     vi.mocked(reencryptEntries).mockResolvedValue(true);
     const owner = { userId, entryId: 'entry' };
     const before = encryptPayload(Buffer.alloc(32, 7), owner, 'Kept');
 
-    await save({ replaces: { currentKey } });
+    await replace({ currentKey });
     const [, , reencrypt] = vi.mocked(reencryptEntries).mock.lastCall ?? [];
     const after = reencrypt?.({ id: 'entry', payload: before });
 
@@ -61,12 +52,12 @@ describe('saveEncryptionKey', () => {
   it('refuses a wrong current key', async () => {
     vi.mocked(reencryptEntries).mockResolvedValue(false);
 
-    await expect(save({ replaces: { currentKey } })).rejects.toMatchObject({
+    await expect(replace({ currentKey })).rejects.toMatchObject({
       statusCode: 403,
     });
-    await expect(
-      save({ replaces: { currentKey: 'mistyped' } })
-    ).rejects.toMatchObject({ statusCode: 403 });
+    await expect(replace({ currentKey: 'mistyped' })).rejects.toMatchObject({
+      statusCode: 403,
+    });
     expect(track).toHaveBeenCalledTimes(2);
     expect(track).toHaveBeenCalledWith(
       event,
@@ -79,18 +70,15 @@ describe('saveEncryptionKey', () => {
   it('discards the entries of a lost key', async () => {
     vi.mocked(discardEntries).mockResolvedValue(true);
 
-    await save({ replaces: { discardEntries: true } });
+    await replace({ discardEntries: true });
 
     expect(discardEntries).toHaveBeenCalledWith(userId, expect.any(Buffer));
     expect(reencryptEntries).not.toHaveBeenCalled();
   });
 
-  it('changes nothing for a page of another account or a bad key', async () => {
+  it('changes nothing for a new key that is not one', async () => {
     await expect(
-      save({ userId: 'someone else', replaces: { discardEntries: true } })
-    ).rejects.toMatchObject({ statusCode: 409 });
-    await expect(
-      save({ key: 'bdk_short', replaces: { discardEntries: true } })
+      replaceKey(event, userId, 'bdk_short', { discardEntries: true })
     ).rejects.toMatchObject({ statusCode: 400 });
     expect(discardEntries).not.toHaveBeenCalled();
   });

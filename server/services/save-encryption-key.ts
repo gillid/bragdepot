@@ -1,6 +1,5 @@
 import type { KeyReplacement } from '#features/encryption-keys/shared/replacement';
 import { createError, type H3Event } from 'h3';
-import { requireShownAccount } from '#features/accounts/server/require-shown-account';
 import { track } from '#libs/analytics/server/track';
 import {
   hashEncryptionKey,
@@ -11,15 +10,6 @@ import {
   encryptPayload,
 } from '#libs/encryption/server/payload';
 import { discardEntries, reencryptEntries } from '../db/entries';
-import { registerEncryptionKey } from '#features/encryption-keys/server/encryption-key';
-
-export interface KeyChange {
-  // The account the page shows.
-  userId: string;
-  key: string;
-  // Absent for a first key.
-  replaces?: KeyReplacement;
-}
 
 function parseKey(text: string) {
   const key = readEncryptionKey(text);
@@ -35,14 +25,13 @@ function refuseWrongKey(event: H3Event, userId: string) {
   return createError({ statusCode: 403, statusMessage: 'Wrong key' });
 }
 
-export async function saveEncryptionKey(
+// Every entry goes to the new key, or with the old one lost, is deleted.
+export async function replaceKey(
   event: H3Event,
   userId: string,
-  { userId: shownUserId, key, replaces }: KeyChange
+  key: string,
+  replaces: KeyReplacement
 ) {
-  requireShownAccount(userId, shownUserId);
-  if (!replaces) return registerEncryptionKey(event, userId, key);
-
   const next = parseKey(key);
   if ('discardEntries' in replaces) {
     if (!(await discardEntries(userId, hashEncryptionKey(next)))) {
