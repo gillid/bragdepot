@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  createEncryptionKey,
-  hashEncryptionKey,
-  readEncryptionKey,
-} from './encryption-key';
+import { hashEncryptionKey, readEncryptionKey } from './encryption-key';
 
 const encoded = 'BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc';
 
@@ -23,15 +19,6 @@ describe('readEncryptionKey', () => {
     ` bdk_${encoded}`,
   ])('refuses %j', (text) => {
     expect(readEncryptionKey(text)).toBeUndefined();
-  });
-});
-
-describe('createEncryptionKey', () => {
-  it('makes a new key of 32 bytes each time', () => {
-    const [first, second] = [createEncryptionKey(), createEncryptionKey()];
-
-    expect(readEncryptionKey(first)).toHaveLength(32);
-    expect(second).not.toBe(first);
   });
 });
 

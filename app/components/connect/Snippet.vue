@@ -37,9 +37,12 @@ async function copy() {
 <template>
   <figure class="border border-default">
     <figcaption
-      class="flex items-center justify-between gap-2 bg-elevated py-2 pr-2 pl-3"
+      class="flex items-center justify-between gap-2 border-b border-default py-2 pr-2 pl-3"
     >
-      <span class="tracking-wide uppercase">{{ label }}</span>
+      <span class="flex items-center gap-2 tracking-wide text-muted uppercase">
+        <UIcon name="i-carbon-code" class="size-4 shrink-0" />
+        {{ label }}
+      </span>
       <UButton
         :icon="isCopied ? undefined : 'i-carbon-copy'"
         :label="isCopied ? 'Copied ✓' : 'Copy'"
@@ -53,7 +56,7 @@ async function copy() {
       <span role="status" class="sr-only">{{ isCopied ? 'Copied' : '' }}</span>
     </figcaption>
     <pre
-      class="p-3 text-sm wrap-anywhere whitespace-pre-wrap"
+      class="bg-elevated p-4 text-sm wrap-anywhere whitespace-pre-wrap"
     ><code>{{ text }}</code></pre>
   </figure>
 </template>

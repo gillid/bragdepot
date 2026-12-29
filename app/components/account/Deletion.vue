@@ -16,9 +16,7 @@ async function deleteAccount() {
     // Cleared by useApi when the session has ended, and it has already moved on.
     if (currentUser.value) {
       const title =
-        error instanceof Error &&
-        'statusCode' in error &&
-        error.statusCode === 409
+        statusCodeOf(error) === 409
           ? 'You are now logged in to another account. Reload the page.'
           : 'Deletion failed. Try again.';
       toast.add({ title, color: 'error' });

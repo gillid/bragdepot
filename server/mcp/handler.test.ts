@@ -2,6 +2,8 @@ import { createApp, toWebHandler } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { track } from '../analytics/track';
 import { authenticateAccessToken } from '../services/access-tokens';
+import { CallerError } from '../services/caller-error';
+import { openEncryptionKey } from '../services/encryption-key';
 import { reportError } from '../utils/report-error';
 import handler from './handler';
 import { createMcpServer } from './server';
@@ -13,6 +15,7 @@ vi.mock('./server', async (importOriginal) => {
 
   return { createMcpServer: vi.fn(original.createMcpServer) };
 });
+vi.mock('../services/encryption-key', () => ({ openEncryptionKey: vi.fn() }));
 vi.mock('../services/access-tokens', () => ({
   authenticateAccessToken: vi.fn(),
 }));
@@ -61,7 +64,7 @@ describe('the MCP endpoint', () => {
     const { response, text } = await send(rpc('tools/list'));
 
     expect(response.status).toBe(401);
-    expect(text).toContain('access token page');
+    expect(text).toContain('Connect page');
     expect(response.headers.get('www-authenticate')).toBe('Bearer');
   });
 
@@ -99,13 +102,27 @@ describe('the MCP endpoint', () => {
       rpc('tools/call', { name: 'ping', arguments: {} })
     );
 
-    expect(text).toContain('Connected ✓');
+    expect(text).toContain('Connected ✓ Key ✓');
     expect(track).toHaveBeenCalledWith(
       expect.anything(),
       'mcp_tool_called',
       { tool: 'ping' },
       userId
     );
+  });
+
+  it('says in a ping why the key is not accepted', async () => {
+    signIn();
+    vi.mocked(openEncryptionKey).mockRejectedValueOnce(
+      new CallerError('wrong_key', 'Wrong encryption key.')
+    );
+
+    const { text } = await send(
+      rpc('tools/call', { name: 'ping', arguments: {} })
+    );
+
+    expect(text).toContain('Connected ✓ Wrong encryption key.');
+    expect(reportError).not.toHaveBeenCalled();
   });
 
   it('reports what made a request fail', async () => {

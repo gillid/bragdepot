@@ -6,7 +6,11 @@ import {
   saveFirstEncryptionKeyHash,
 } from '../db/encryption-keys';
 import { ensureAccount } from './accounts';
-import { openEncryptionKey, registerEncryptionKey } from './encryption-key';
+import {
+  describeEncryptionKey,
+  openEncryptionKey,
+  registerEncryptionKey,
+} from './encryption-key';
 
 vi.mock('./accounts', () => ({ ensureAccount: vi.fn() }));
 vi.mock('../analytics/track', () => ({ track: vi.fn() }));
@@ -61,6 +65,30 @@ describe('registerEncryptionKey', () => {
       registerEncryptionKey(event, userId, 'bdk_short')
     ).rejects.toMatchObject({ statusCode: 400 });
     expect(saveFirstEncryptionKeyHash).not.toHaveBeenCalled();
+  });
+});
+
+describe('describeEncryptionKey', () => {
+  const otherKey = 'bdk_CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg';
+
+  it.each([
+    [key, true],
+    [otherKey, false],
+    [undefined, false],
+  ])('says whether %s is the key in use', async (sent, isCurrent) => {
+    vi.mocked(readEncryptionKeyHash).mockResolvedValue(keyHash);
+
+    expect(await describeEncryptionKey(userId, sent)).toEqual({
+      exists: true,
+      isCurrent,
+    });
+  });
+
+  it('has nothing in use before a key is set up', async () => {
+    expect(await describeEncryptionKey(userId, key)).toEqual({
+      exists: false,
+      isCurrent: false,
+    });
   });
 });
 

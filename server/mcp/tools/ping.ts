@@ -1,7 +1,22 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
 import { track } from '../../analytics/track';
+import { CallerError } from '../../services/caller-error';
+import { openEncryptionKey } from '../../services/encryption-key';
+import { reportError } from '../../utils/report-error';
+import { encryptionKeyHeader } from '../encryption-key-header';
 import { textResult } from '../tool-result';
+
+async function keyStatus(event: H3Event, userId: string) {
+  try {
+    await openEncryptionKey(userId, encryptionKeyHeader(event));
+    return 'Key ✓';
+  } catch (error) {
+    if (error instanceof CallerError) return error.message;
+    reportError(event, error);
+    return 'The key could not be checked.';
+  }
+}
 
 export function registerPingTool(
   server: McpServer,
@@ -11,13 +26,15 @@ export function registerPingTool(
   server.registerTool(
     'ping',
     {
-      description: 'Check that the connection to BragDepot works.',
+      description:
+        'Check that the connection to BragDepot works, and that the encryption key is the right one.',
       annotations: { readOnlyHint: true },
     },
-    () => {
+    async () => {
+      const status = await keyStatus(event, userId);
       track(event, 'mcp_tool_called', { tool: 'ping' }, userId);
 
-      return textResult('Connected ✓');
+      return textResult(`Connected ✓ ${status}`);
     }
   );
 }

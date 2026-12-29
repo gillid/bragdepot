@@ -24,6 +24,20 @@ export async function registerEncryptionKey(
   track(event, 'encryption_key_registered', {}, userId);
 }
 
+// Lets a page that lost an answer find out which key the account ended up with.
+export async function describeEncryptionKey(
+  userId: string,
+  text: string | undefined
+) {
+  const stored = await readEncryptionKeyHash(userId);
+  const key = readEncryptionKey(text);
+
+  return {
+    exists: Boolean(stored),
+    isCurrent: Boolean(stored && key && hashEncryptionKey(key).equals(stored)),
+  };
+}
+
 export async function openEncryptionKey(
   userId: string,
   text: string | undefined
@@ -33,7 +47,7 @@ export async function openEncryptionKey(
   if (!stored) {
     throw new CallerError(
       'no_key_set',
-      'No encryption key is set up for this account. The web app cannot set one up yet.'
+      'No encryption key is set up for this account. Set one up on the Connect page of the web app.'
     );
   }
   const key = readEncryptionKey(text);

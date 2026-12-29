@@ -1,19 +1,21 @@
 <script setup lang="ts">
-defineProps<{ isBusy: boolean }>();
+// Blocked while the key is being saved, so that two new tokens never race.
+defineProps<{ isBusy: boolean; isBlocked: boolean }>();
 const emit = defineEmits<{ confirm: [] }>();
 </script>
 
 <template>
   <UModal
-    title="Rotate token?"
+    title="Replace token?"
     description="The current token stops working at once, and every client using it needs the new one."
     :ui="{ content: 'before:h-1 before:shrink-0 before:hazard-stripe' }"
   >
     <UButton
-      label="Rotate"
+      label="Replace token"
       color="neutral"
       variant="outline"
       :loading="isBusy"
+      :disabled="isBlocked"
     />
     <template #footer="{ close }">
       <UButton
@@ -23,7 +25,7 @@ const emit = defineEmits<{ confirm: [] }>();
         @click="close"
       />
       <UButton
-        label="Rotate token"
+        label="Replace token"
         color="error"
         variant="outline"
         @click="
