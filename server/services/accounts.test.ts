@@ -1,13 +1,15 @@
 import { createApp, eventHandler, toWebHandler, type H3Event } from 'h3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { track } from '../analytics/track';
+import { track } from '#libs/analytics/server/track';
 import middleware from '../middleware/auth';
 import { insertUserIfMissing } from '../db/users';
-import { reportError } from '../utils/report-error';
+import { reportError } from '#libs/analytics/server/report-error';
 import { deleteAccount, recordAccount } from './accounts';
 
-vi.mock('../analytics/track', () => ({ track: vi.fn() }));
-vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
+vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
+vi.mock('#libs/analytics/server/report-error', () => ({
+  reportError: vi.fn(),
+}));
 vi.mock('../db/users', () => ({ insertUserIfMissing: vi.fn() }));
 
 const userId = '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11';

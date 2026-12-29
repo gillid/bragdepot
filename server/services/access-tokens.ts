@@ -1,5 +1,5 @@
 import { createError, type H3Event } from 'h3';
-import { track } from '../analytics/track';
+import { track } from '#libs/analytics/server/track';
 import {
   createAccessToken,
   hashAccessToken,

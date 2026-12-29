@@ -1,8 +1,8 @@
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
-import { track } from '../analytics/track';
+import { track } from '#libs/analytics/server/track';
 import { CallerError } from '../services/caller-error';
-import { reportError } from '../utils/report-error';
+import { reportError } from '#libs/analytics/server/report-error';
 
 export function textResult(text: string): CallToolResult {
   return { content: [{ type: 'text', text }] };

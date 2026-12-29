@@ -1,8 +1,8 @@
 import { createError, type H3Event } from 'h3';
-import { track } from '../analytics/track';
-import { deleteAuthUser } from '../auth/admin';
+import { track } from '#libs/analytics/server/track';
+import { deleteAuthUser } from '#libs/supabase-auth/server/admin';
 import { insertUserIfMissing } from '../db/users';
-import { reportError } from '../utils/report-error';
+import { reportError } from '#libs/analytics/server/report-error';
 import { endSession } from './auth';
 
 // Creating the row is what counts as a sign-up, so every creation goes through here.

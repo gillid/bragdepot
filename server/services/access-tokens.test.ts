@@ -1,6 +1,6 @@
 import type { H3Event } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { track } from '../analytics/track';
+import { track } from '#libs/analytics/server/track';
 import { recordTokenUse, saveTokenHash } from '../db/access-tokens';
 import { authenticateAccessToken, generateAccessToken } from './access-tokens';
 import { ensureAccount } from './accounts';
@@ -10,7 +10,7 @@ vi.mock('../auth/access-token', async (importOriginal) => ({
   createAccessToken: () => `bd_${'b'.repeat(43)}`,
 }));
 vi.mock('./accounts', () => ({ ensureAccount: vi.fn() }));
-vi.mock('../analytics/track', () => ({ track: vi.fn() }));
+vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 vi.mock('../db/access-tokens', () => ({
   readTokenState: vi.fn(),
   recordTokenUse: vi.fn(),

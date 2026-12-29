@@ -1,6 +1,6 @@
 import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
 import { createError, type H3Event } from 'h3';
-import { track } from '../analytics/track';
+import { track } from '#libs/analytics/server/track';
 import {
   hashEncryptionKey,
   readEncryptionKey,

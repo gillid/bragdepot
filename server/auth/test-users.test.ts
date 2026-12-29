@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { adminAuth } from './admin';
+import { adminAuth } from '#libs/supabase-auth/server/admin';
 import { createTestUser, listTestUsers } from './test-users';
 
-vi.mock('./admin', () => ({ adminAuth: vi.fn() }));
+vi.mock('#libs/supabase-auth/server/admin', () => ({ adminAuth: vi.fn() }));
 
 const createdAt = '2026-12-26T12:00:00Z';
 

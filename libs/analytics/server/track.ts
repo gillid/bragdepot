@@ -1,6 +1,6 @@
 import { getPostHogServerClient } from '@posthog/nuxt/server';
 import type { H3Event } from 'h3';
-import type { AnalyticsEvents } from '#shared/analytics/events';
+import type { AnalyticsEvents } from './events';
 import { analyticsIdentity } from './identity';
 
 export function track<Name extends keyof AnalyticsEvents>(

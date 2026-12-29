@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { scrubProperties } from '#shared/analytics/scrub';
+import { scrubProperties } from '../../shared/scrub';
 
 const flagsBody = z.looseObject({
   person_properties: z.record(z.string(), z.unknown()).optional(),

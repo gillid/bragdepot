@@ -1,12 +1,14 @@
 import type { H3Event } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { track } from '../analytics/track';
+import { track } from '#libs/analytics/server/track';
 import { CallerError } from '../services/caller-error';
-import { reportError } from '../utils/report-error';
+import { reportError } from '#libs/analytics/server/report-error';
 import { toolResult } from './tool-result';
 
-vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
-vi.mock('../analytics/track', () => ({ track: vi.fn() }));
+vi.mock('#libs/analytics/server/report-error', () => ({
+  reportError: vi.fn(),
+}));
+vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 
 // Only the mocked collaborators read the event.
 const event = {} as H3Event;

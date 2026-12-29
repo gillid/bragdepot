@@ -1,19 +1,23 @@
 import { createApp, eventHandler, toWebHandler, type H3Event } from 'h3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { track } from '../analytics/track';
-import { deleteAuthUser } from '../auth/admin';
+import { track } from '#libs/analytics/server/track';
+import { deleteAuthUser } from '#libs/supabase-auth/server/admin';
 import { createTestUser, listTestUsers } from '../auth/test-users';
-import { reportError } from '../utils/report-error';
+import { reportError } from '#libs/analytics/server/report-error';
 import { recordAccount } from './accounts';
 import { createTestAccount, deleteTestAccounts } from './test-accounts';
 
-vi.mock('../analytics/track', () => ({ track: vi.fn() }));
-vi.mock('../auth/admin', () => ({ deleteAuthUser: vi.fn() }));
+vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
+vi.mock('#libs/supabase-auth/server/admin', () => ({
+  deleteAuthUser: vi.fn(),
+}));
 vi.mock('../auth/test-users', () => ({
   createTestUser: vi.fn(),
   listTestUsers: vi.fn(),
 }));
-vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
+vi.mock('#libs/analytics/server/report-error', () => ({
+  reportError: vi.fn(),
+}));
 vi.mock('./access-tokens', () => ({ generateAccessToken: vi.fn() }));
 vi.mock('./accounts', () => ({ recordAccount: vi.fn() }));
 vi.mock('./encryption-key', () => ({ registerEncryptionKey: vi.fn() }));

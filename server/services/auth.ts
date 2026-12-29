@@ -1,12 +1,12 @@
 import type { AuthError } from '@supabase/supabase-js';
 import type { H3Event } from 'h3';
-import { REFUSAL_CAUSES } from '#shared/analytics/events';
-import { analyticsIdentity } from '../analytics/identity';
-import { track } from '../analytics/track';
-import { createAuthClient } from '../auth/client';
+import { REFUSAL_CAUSES } from '#libs/analytics/server/events';
+import { analyticsIdentity } from '#libs/analytics/server/identity';
+import { track } from '#libs/analytics/server/track';
+import { createAuthClient } from '#libs/supabase-auth/server/client';
 import { toCurrentUser } from '../auth/current-user';
-import { clearSessionCookies } from '../auth/session-cookies';
-import { reportError } from '../utils/report-error';
+import { clearSessionCookies } from '#libs/supabase-auth/server/session-cookies';
+import { reportError } from '#libs/analytics/server/report-error';
 
 // Other 4xx answers are ordinary ends of a session or sign-in; a rejected key or rate limit is not.
 function reportBreakage(event: H3Event, error: AuthError | null) {

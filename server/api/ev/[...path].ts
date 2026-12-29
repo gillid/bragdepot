@@ -1,5 +1,5 @@
-import { relay } from '../../utils/posthog-proxy/relay';
-import { proxyTarget } from '../../utils/posthog-proxy/target';
+import { relay } from '#libs/analytics/server/proxy/relay';
+import { proxyTarget } from '#libs/analytics/server/proxy/target';
 
 // Same-origin proxy for the PostHog browser SDK.
 export default defineEventHandler((event) => {

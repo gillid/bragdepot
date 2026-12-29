@@ -1,7 +1,7 @@
 import { createApp, eventHandler, toWebHandler, type H3Event } from 'h3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { track } from '../analytics/track';
-import { reportError } from '../utils/report-error';
+import { track } from '#libs/analytics/server/track';
+import { reportError } from '#libs/analytics/server/report-error';
 import {
   completeSignIn,
   getCurrentUser,
@@ -10,8 +10,10 @@ import {
   startGithubSignIn,
 } from './auth';
 
-vi.mock('../analytics/track', () => ({ track: vi.fn() }));
-vi.mock('../utils/report-error', () => ({ reportError: vi.fn() }));
+vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
+vi.mock('#libs/analytics/server/report-error', () => ({
+  reportError: vi.fn(),
+}));
 
 const user = { id: '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11' };
 

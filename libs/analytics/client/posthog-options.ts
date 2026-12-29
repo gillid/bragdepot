@@ -1,5 +1,5 @@
 import type { BeforeSendFn, PostHogConfig } from 'posthog-js';
-import { scrubProperties } from '#shared/analytics/scrub';
+import { scrubProperties } from '../shared/scrub';
 
 export function clientOptions(environment: string): Partial<PostHogConfig> {
   const scrub: BeforeSendFn = (event) =>

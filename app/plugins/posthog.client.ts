@@ -2,8 +2,8 @@
 import 'posthog-js/dist/exception-autocapture';
 import 'posthog-js/dist/web-vitals';
 import posthog from 'posthog-js';
-import { needsIdentityReset } from '~/utils/identity-reset';
-import { clientOptions } from '~/utils/posthog-options';
+import { needsIdentityReset } from '#libs/analytics/client/identity-reset';
+import { clientOptions } from '#libs/analytics/client/posthog-options';
 
 // Runs before the module's plugin, so scrubbing covers events sent during init.
 export default defineNuxtPlugin({

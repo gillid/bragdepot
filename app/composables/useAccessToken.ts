@@ -1,3 +1,5 @@
+import { statusCodeOf } from '#libs/http/client/status-code';
+
 export function useAccessToken() {
   const api = useApi();
   const toast = useToast();

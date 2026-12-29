@@ -1,15 +1,15 @@
 import { createEncryptionKey } from '#libs/encryption/shared/create-key';
 import type { H3Event } from 'h3';
-import { track } from '../analytics/track';
-import { deleteAuthUser } from '../auth/admin';
-import { createAuthClient } from '../auth/client';
+import { track } from '#libs/analytics/server/track';
+import { deleteAuthUser } from '#libs/supabase-auth/server/admin';
+import { createAuthClient } from '#libs/supabase-auth/server/client';
 import {
   createSignInToken,
   createTestUser,
   listTestUsers,
 } from '../auth/test-users';
 import { insertUsage } from '../db/usage';
-import { reportError } from '../utils/report-error';
+import { reportError } from '#libs/analytics/server/report-error';
 import { generateAccessToken } from './access-tokens';
 import { recordAccount } from './accounts';
 import { registerEncryptionKey } from './encryption-key';

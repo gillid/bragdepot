@@ -20,7 +20,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: { environment: process.env.VERCEL_ENV ?? 'local' },
   },
-  // Browser options are in app/utils/posthog-options.ts.
+  // Browser options are in libs/analytics/client/posthog-options.ts.
   posthogConfig: {
     publicKey: posthogToken,
     host: 'https://eu.i.posthog.com',

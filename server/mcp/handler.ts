@@ -10,7 +10,7 @@ import {
   toWebRequest,
 } from 'h3';
 import { authenticateAccessToken } from '../services/access-tokens';
-import { reportError } from '../utils/report-error';
+import { reportError } from '#libs/analytics/server/report-error';
 import { createMcpServer } from './server';
 
 const discard = () => {};

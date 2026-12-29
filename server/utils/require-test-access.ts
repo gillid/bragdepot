@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { createError, getHeader, type H3Event } from 'h3';
 import { useTestAccountEnv } from '#libs/env/server/env';
-import { reportError } from './report-error';
+import { reportError } from '#libs/analytics/server/report-error';
 
 const digest = (value: string) => createHash('sha256').update(value).digest();
 

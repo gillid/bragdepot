@@ -1,6 +1,6 @@
 import type { H3Event } from 'h3';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { track } from '../analytics/track';
+import { track } from '#libs/analytics/server/track';
 import {
   decryptPayload,
   encryptPayload,
@@ -9,7 +9,7 @@ import { discardEntries, reencryptEntries } from '../db/encryption-keys';
 import { registerEncryptionKey } from './encryption-key';
 import { saveEncryptionKey } from './save-encryption-key';
 
-vi.mock('../analytics/track', () => ({ track: vi.fn() }));
+vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 vi.mock('./encryption-key', () => ({ registerEncryptionKey: vi.fn() }));
 vi.mock('../db/encryption-keys', () => ({
   discardEntries: vi.fn(),

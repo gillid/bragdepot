@@ -1,9 +1,11 @@
 import { createApp, eventHandler, toWebHandler } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { reportError } from './report-error';
+import { reportError } from '#libs/analytics/server/report-error';
 import { requireTestAccess } from './require-test-access';
 
-vi.mock('./report-error', () => ({ reportError: vi.fn() }));
+vi.mock('#libs/analytics/server/report-error', () => ({
+  reportError: vi.fn(),
+}));
 
 const key = 'k'.repeat(40);
 

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { adminAuth } from './admin';
+import { adminAuth } from '#libs/supabase-auth/server/admin';
 
 // In app_metadata, which unlike user_metadata the user cannot edit.
 const MARK = 'e2e_test';
