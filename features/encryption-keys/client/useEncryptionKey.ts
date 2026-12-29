@@ -1,4 +1,4 @@
-import { useApi } from '#features/accounts/client/useApi';
+import { useSessionApi } from '#features/accounts/client/useSessionApi';
 import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
 import { statusCodeOf } from '#libs/http/client/status-code';
 import { createEncryptionKey } from '#libs/encryption/shared/create-key';
@@ -11,7 +11,7 @@ import {
 } from './pending-key';
 
 export function useEncryptionKey() {
-  const api = useApi();
+  const api = useSessionApi();
   const toast = useToast();
   const currentUser = useCurrentUser();
   const userId = currentUser.value?.id ?? '';

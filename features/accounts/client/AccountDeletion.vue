@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useApi } from './useApi';
+import { useSessionApi } from './useSessionApi';
 import { useCurrentUser } from './useCurrentUser';
 import { statusCodeOf } from '#libs/http/client/status-code';
 
 const currentUser = useCurrentUser();
-const api = useApi();
+const api = useSessionApi();
 const toast = useToast();
 const isOpen = ref(false);
 const isDeleting = ref(false);
@@ -17,7 +17,7 @@ async function deleteAccount() {
       body: { userId: currentUser.value?.id },
     });
   } catch (error) {
-    // Cleared by useApi when the session has ended, and it has already moved on.
+    // Cleared by useSessionApi when the session has ended, and it has already moved on.
     if (currentUser.value) {
       const title =
         statusCodeOf(error) === 409

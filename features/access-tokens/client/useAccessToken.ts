@@ -1,9 +1,9 @@
-import { useApi } from '#features/accounts/client/useApi';
+import { useSessionApi } from '#features/accounts/client/useSessionApi';
 import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
 import { statusCodeOf } from '#libs/http/client/status-code';
 
 export function useAccessToken() {
-  const api = useApi();
+  const api = useSessionApi();
   const toast = useToast();
   const currentUser = useCurrentUser();
   // Held in the component only: not in useState, which would outlive the page.
@@ -35,7 +35,7 @@ export function useAccessToken() {
       newToken.value = token;
       toast.add({ title: 'Token generated ✓' });
     } catch (failure) {
-      // Cleared by useApi when the session has ended, and it has already moved on.
+      // Cleared by useSessionApi when the session has ended, and it has already moved on.
       if (isGone || !currentUser.value) return;
       toast.add({
         // Reloading would drop a new key still on screen, so only a stale page is told to.
