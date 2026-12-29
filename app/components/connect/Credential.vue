@@ -6,6 +6,7 @@ defineProps<{
   valueLabel: string;
   value?: string;
 }>();
+defineEmits<{ copied: [] }>();
 </script>
 
 <template>
@@ -17,6 +18,11 @@ defineProps<{
       </div>
       <slot />
     </div>
-    <ConnectSnippet v-if="value" :label="valueLabel" :text="value" />
+    <ConnectSnippet
+      v-if="value"
+      :label="valueLabel"
+      :text="value"
+      @copied="$emit('copied')"
+    />
   </section>
 </template>

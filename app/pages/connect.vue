@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import { createEncryptionKey } from '#shared/encryption/create-key';
-import type { KeyReplacement } from '#shared/encryption/replacement';
-
 definePageMeta({ middleware: 'auth', sidebar: true });
 usePageTitle('Connect');
 
@@ -19,6 +16,7 @@ const {
   isUnconfirmed,
   isBusy: isKeyBusy,
   save,
+  markCopied,
 } = useEncryptionKey();
 
 const isLoaded = computed(() => Boolean(token.value && key.value));
@@ -26,23 +24,37 @@ const isSetUp = computed(() =>
   Boolean(token.value?.exists && key.value?.exists)
 );
 
+// The button that was pressed is gone or was disabled, which drops keyboard focus.
+const prompt = useTemplateRef('prompt');
+async function focusPrompt() {
+  await nextTick();
+  prompt.value?.focus();
+}
+
 async function setUp() {
-  if (!key.value?.exists && !(await save(createEncryptionKey()))) return;
+  if (!key.value?.exists && !(await save())) return;
 
   // Without a key nothing worked yet, so replacing an older token loses nothing.
   await generate();
+  if (newToken.value) await focusPrompt();
 }
 
-function replaceKey(replaces: KeyReplacement) {
-  // An unconfirmed key may be the one in use, so a retry must not discard it.
-  const pending = isUnconfirmed.value ? newKey.value : undefined;
-
-  return save(pending ?? createEncryptionKey(), replaces);
+async function replaceToken() {
+  await generate();
+  if (newToken.value) await focusPrompt();
 }
 
-// The button that was pressed is gone or was disabled, which drops keyboard focus.
-const prompt = useTemplateRef('prompt');
-watch([newToken, newKey], () => prompt.value?.focus(), { flush: 'post' });
+const keyStatus = computed(() => {
+  if (isUnconfirmed.value) {
+    return key.value?.exists
+      ? 'Not confirmed: your old key may still be in use. Keep both, and retry.'
+      : 'Not confirmed. Set up again to send it once more.';
+  }
+
+  return newKey.value
+    ? 'Only you have it. Copy it: this browser holds it until you do.'
+    : 'Only you have it. Keep a copy: it cannot be recovered.';
+});
 
 const formatDate = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',
@@ -94,6 +106,7 @@ const tokenStatus = computed(() => {
           :token="newToken"
           :encryption-key="newKey"
           :is-primary="isSetUp && Boolean(newToken || newKey)"
+          @copied="markCopied"
         />
       </div>
 
@@ -109,26 +122,24 @@ const tokenStatus = computed(() => {
           v-if="isLoaded"
           :is-busy="isTokenBusy"
           :is-blocked="isKeyBusy"
-          @confirm="generate"
+          @confirm="replaceToken"
         />
       </ConnectCredential>
       <ConnectCredential
         v-if="key?.exists || newKey"
         title="Encryption key"
-        :status="
-          isUnconfirmed
-            ? 'Not confirmed: it may or may not be in use. Keep your old key too, and check with ping.'
-            : 'Only you have it. Keep a copy: it cannot be recovered.'
-        "
+        :status="keyStatus"
         value-label="New key"
         :value="newKey"
+        @copied="markCopied"
       >
         <ConnectKeyReplacement
           v-if="isLoaded && key?.exists"
           :is-busy="isKeyBusy"
           :is-blocked="isTokenBusy"
-          :replace="replaceKey"
-          @replaced="prompt?.focus()"
+          :is-retry="isUnconfirmed"
+          :replace="save"
+          @replaced="focusPrompt"
         />
       </ConnectCredential>
     </template>

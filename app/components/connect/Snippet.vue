@@ -4,6 +4,7 @@ const props = defineProps<{
   text: string;
   isPrimary?: boolean;
 }>();
+const emit = defineEmits<{ copied: [] }>();
 
 const toast = useToast();
 const isCopied = ref(false);
@@ -29,6 +30,7 @@ async function copy() {
     });
     return;
   }
+  emit('copied');
   isCopied.value = true;
   reset = setTimeout(forget, 2000);
 }

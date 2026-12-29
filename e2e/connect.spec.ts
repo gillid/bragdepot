@@ -43,6 +43,19 @@ function shown(page: Page, label: 'New token' | 'New key') {
   return figure(page, label).getByRole('code').innerText();
 }
 
+// Past the page, as a request that arrives a second time would be.
+function sendKey(page: Page, body: unknown) {
+  return page.evaluate(async (body) => {
+    const response = await fetch('/api/encryption-key', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    return response.status;
+  }, body);
+}
+
 const setUpButton = (page: Page) =>
   page.getByRole('button', { name: 'Set up', exact: true });
 
@@ -71,11 +84,15 @@ async function replaceToken(page: Page) {
     .click();
 }
 
-async function replaceKey(page: Page, currentKey: string) {
-  await page.getByRole('button', { name: 'Replace key' }).click();
+async function replaceKey(
+  page: Page,
+  currentKey: string,
+  action: 'Replace key' | 'Retry' = 'Replace key'
+) {
+  await page.getByRole('button', { name: action }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Current key').fill(currentKey);
-  await dialog.getByRole('button', { name: 'Replace key' }).click();
+  await dialog.getByRole('button', { name: action }).click();
 }
 
 test.describe('connect page', { tag: '@auth' }, () => {
@@ -248,14 +265,16 @@ test.describe('connect page', { tag: '@auth' }, () => {
     ).toBeHidden();
   });
 
-  test('a key whose answer was lost is still shown', async ({
+  test('a lost answer is settled by asking which key is in use', async ({
     page,
     signedIn: _,
   }) => {
     const old = await setUp(page);
     await openPage(page);
+    let body: unknown;
     await page.route('**/api/encryption-key', async (route) => {
       if (route.request().method() !== 'POST') return route.continue();
+      body = route.request().postDataJSON();
       // The server takes the key, and the page never hears of it.
       await route.fetch();
       await route.abort();
@@ -263,21 +282,86 @@ test.describe('connect page', { tag: '@auth' }, () => {
 
     await replaceKey(page, old.key);
 
-    await expect(page.getByText('Not confirmed:')).toBeVisible();
+    await expect(page.getByText('Key replaced ✓').first()).toBeVisible();
+    await expect(page.getByText('Not confirmed')).toBeHidden();
     const next = { token: old.token, key: await shown(page, 'New key') };
     expect((await callTool(page, next, 'ping')).text).toContain('Key ✓');
-
-    // A retry that never reaches the server must not swap out the shown key.
+    // The same request again, whose current key is no longer the one in use.
     await page.unroute('**/api/encryption-key');
+    expect(await sendKey(page, body)).toBe(204);
+  });
+
+  test('an unconfirmed key survives a reload and can be sent again', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const old = await setUp(page);
+    await openPage(page);
     await page.route('**/api/encryption-key', (route) =>
       route.request().method() === 'POST' ? route.abort() : route.continue()
     );
+
     await replaceKey(page, old.key);
 
+    await expect(page.getByText('Not confirmed:')).toBeVisible();
+    const key = await shown(page, 'New key');
+    await page.unroute('**/api/encryption-key');
+    await openPage(page);
+    expect(await shown(page, 'New key')).toBe(key);
+
+    await replaceKey(page, old.key, 'Retry');
+
+    await expect(page.getByText('Key replaced ✓').first()).toBeVisible();
+    expect(await shown(page, 'New key')).toBe(key);
+    const next = { token: old.token, key };
+    expect((await callTool(page, next, 'ping')).text).toContain('Key ✓');
+  });
+
+  test('a new key is kept in the browser only until copied', async ({
+    page,
+    context,
+    signedIn: _,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const secrets = await setUp(page);
+    await openPage(page);
+    expect(await shown(page, 'New key')).toBe(secrets.key);
+
+    await page.getByRole('button', { name: 'Copy New key' }).click();
     await expect(
-      page.getByRole('dialog', { name: /entries|key/ })
-    ).toBeHidden();
-    expect(await shown(page, 'New key')).toBe(next.key);
+      page.getByRole('button', { name: 'Copied New key' })
+    ).toBeVisible();
+    await openPage(page);
+
+    await expect(page.getByText('Last used:')).toBeVisible();
+    await expect(page.getByText(secrets.key)).toBeHidden();
+  });
+
+  test('a repeated deletion keeps what was pushed in between', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const old = await setUp(page);
+    await openPage(page);
+    await page.getByRole('button', { name: 'Replace key' }).click();
+    await page.getByRole('button', { name: 'I lost my key' }).click();
+    const sent = page.waitForRequest(
+      (request) =>
+        request.method() === 'POST' &&
+        request.url().endsWith('/api/encryption-key')
+    );
+    await page
+      .getByRole('button', { name: 'Delete entries and replace' })
+      .click();
+    const body: unknown = (await sent).postDataJSON();
+    await expect(figure(page, 'New key')).toBeVisible();
+    const next = { token: old.token, key: await shown(page, 'New key') };
+    await callTool(page, next, 'push', { notes: 'Made with the new key' });
+
+    expect(await sendKey(page, body)).toBe(204);
+    expect((await callTool(page, next, 'pull')).text).toContain(
+      'Made with the new key'
+    );
   });
 
   test('the key is not replaced while a new token is on its way', async ({
