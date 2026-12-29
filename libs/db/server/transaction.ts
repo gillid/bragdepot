@@ -1,7 +1,9 @@
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { Pool } from 'pg';
 
-type Transaction = Parameters<Parameters<NodePgDatabase['transaction']>[0]>[0];
+export type Transaction = Parameters<
+  Parameters<NodePgDatabase['transaction']>[0]
+>[0];
 
 // Drizzle never returns a pool's connection when `begin` fails, so it is checked out here.
 export async function runTransaction<T>(

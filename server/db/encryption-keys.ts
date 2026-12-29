@@ -1,10 +1,9 @@
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { inTransaction, useDatabase } from '#libs/db/server/client';
 import { entries, users } from '#libs/db/server/schema';
+import type { Transaction } from '#libs/db/server/transaction';
 
 const BATCH = 500;
-
-type Transaction = Parameters<Parameters<typeof inTransaction>[0]>[0];
 
 // False when another key is set, which only a replacement may change.
 export async function saveFirstEncryptionKeyHash(userId: string, hash: Buffer) {
