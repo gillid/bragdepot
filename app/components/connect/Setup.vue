@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
+
 const props = defineProps<{
   token?: string;
   encryptionKey?: string;
@@ -14,7 +16,7 @@ const prompt = computed(
 URL: ${endpoint}
 Transport: Streamable HTTP
 Header: Authorization: Bearer ${props.token ?? '<your-token>'}
-Header: BragDepot-Key: ${props.encryptionKey ?? '<your-key>'}
+Header: ${ENCRYPTION_KEY_HEADER}: ${props.encryptionKey ?? '<your-key>'}
 
 Keep these headers out of any file that gets committed. Then call the ping tool to check the connection and the key, telling me first if you need a restart.`
 );

@@ -1,4 +1,5 @@
 import { createEncryptionKey } from '#libs/encryption/shared/create-key';
+import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
 import type { KeyReplacement } from '#shared/encryption/replacement';
 
 export function useEncryptionKey() {
@@ -28,7 +29,7 @@ export function useEncryptionKey() {
       const stored = readPendingKey(userId);
       try {
         const state = await api('/api/encryption-key', {
-          headers: stored ? { 'bragdepot-key': stored } : {},
+          headers: stored ? { [ENCRYPTION_KEY_HEADER]: stored } : {},
         });
         if (stored) settle(stored, state.isCurrent);
 
