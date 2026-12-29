@@ -40,17 +40,14 @@ const features = existsSync(path('features'))
   ? readdirSync(path('features'))
   : [];
 
-const units = ['./features/*', './libs/*'];
-const inUnits = (files: string) => units.map((unit) => `${unit}/${files}`);
-const serverCode = ['./server/**/*', ...inUnits('server/**/*')];
-const clientCode = ['./app/**/*', ...inUnits('client/**/*')];
-// Whatever is outside `client/` and `server/` is held to the rules of shared code.
-const sharedCode = [
-  './shared/**/*',
-  // Not `*`: after a Windows backslash the plugin would not see a glob.
-  ...inUnits('*.*'),
-  ...inUnits('!(client|server)/**/*'),
+// The `client`, `server` or `shared` folder of every feature and lib.
+const side = (name: string) => [
+  `./features/*/${name}/**/*`,
+  `./libs/*/${name}/**/*`,
 ];
+const serverCode = ['./server/**/*', ...side('server')];
+const clientCode = ['./app/**/*', ...side('client')];
+const sharedCode = ['./shared/**/*', ...side('shared')];
 
 const zones = [
   {
@@ -108,6 +105,20 @@ export default withNuxt(
       ],
       // Server code logs through the shared logger, not the console.
       'no-console': 'error',
+    },
+  },
+  {
+    // Boundaries and type checks only know these folders, so nothing may sit outside them.
+    files: ['features/**', 'libs/**'],
+    ignores: ['{features,libs}/*/{client,server,shared}/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Program',
+          message: 'Move this into client/, server/ or shared/.',
+        },
+      ],
     },
   },
   {

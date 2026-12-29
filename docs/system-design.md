@@ -37,7 +37,7 @@ docs/       design docs
 scripts/    repo tooling
 ```
 
-A feature or lib splits into `client/`, `server/` and `shared/`, each only when needed. `shared/` is for code that both sides use.
+A feature or lib splits into `client/`, `server/` and `shared/`, each only when needed, with nothing outside them. `shared/` is for code that both sides use.
 
 ## Layer rules
 
