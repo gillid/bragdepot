@@ -399,6 +399,25 @@ test.describe('connect page', { tag: '@auth' }, () => {
     ).toBeVisible();
   });
 
+  test('an accepted key is kept while its status cannot be checked', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const old = await setUp(page);
+    await openPage(page);
+    await page.route('**/api/encryption-key', (route) =>
+      route.request().method() === 'GET' ? route.abort() : route.continue()
+    );
+
+    await replaceKey(page, old.key);
+
+    await expect(page.getByText('Key replaced ✓').first()).toBeVisible();
+    const key = await shown(page, 'New key');
+    await page.unroute('**/api/encryption-key');
+    await openPage(page);
+    expect(await shown(page, 'New key')).toBe(key);
+  });
+
   test('no new key stays in the browser after success', async ({
     page,
     signedIn: _,

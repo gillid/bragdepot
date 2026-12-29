@@ -82,11 +82,12 @@ export function useEncryptionKey() {
     }
     if (isGone || !currentUser.value) return false;
 
-    if (isConfirmed) removePendingKey(userId);
     newKey.value = key;
     isUnconfirmed.value = !isConfirmed;
     // Still busy, so the old state offers no click; may find the server took it.
     await refresh();
+    // The status check may fail after the server has already said yes.
+    if (isConfirmed) isUnconfirmed.value = false;
     isBusy.value = false;
     if (isUnconfirmed.value) {
       toast.add({ title: 'Could not confirm the new key.', color: 'error' });
