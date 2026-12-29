@@ -4,7 +4,7 @@ import { track } from '#libs/analytics/server/track';
 import { deleteAuthUser } from '#libs/supabase-auth/server/admin';
 import { createTestUser, listTestUsers } from '../auth/test-users';
 import { reportError } from '#libs/analytics/server/report-error';
-import { recordAccount } from './accounts';
+import { recordAccount } from '#features/accounts/server/account';
 import { createTestAccount, deleteTestAccounts } from './test-accounts';
 
 vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
@@ -19,7 +19,9 @@ vi.mock('#libs/analytics/server/report-error', () => ({
   reportError: vi.fn(),
 }));
 vi.mock('./access-tokens', () => ({ generateAccessToken: vi.fn() }));
-vi.mock('./accounts', () => ({ recordAccount: vi.fn() }));
+vi.mock('#features/accounts/server/account', () => ({
+  recordAccount: vi.fn(),
+}));
 vi.mock('./encryption-key', () => ({ registerEncryptionKey: vi.fn() }));
 vi.mock('../db/usage', () => ({ insertUsage: vi.fn() }));
 

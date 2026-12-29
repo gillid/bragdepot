@@ -5,14 +5,16 @@ import {
   readEncryptionKeyHash,
   saveFirstEncryptionKeyHash,
 } from '../db/encryption-keys';
-import { ensureAccount } from './accounts';
+import { ensureAccount } from '#features/accounts/server/account';
 import {
   describeEncryptionKey,
   openEncryptionKey,
   registerEncryptionKey,
 } from './encryption-key';
 
-vi.mock('./accounts', () => ({ ensureAccount: vi.fn() }));
+vi.mock('#features/accounts/server/account', () => ({
+  ensureAccount: vi.fn(),
+}));
 vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 vi.mock('../db/encryption-keys', () => ({
   saveFirstEncryptionKeyHash: vi.fn(),

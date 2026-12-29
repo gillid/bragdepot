@@ -1,16 +1,16 @@
 import { createApp, eventHandler, toWebHandler, type H3Event } from 'h3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { track } from '#libs/analytics/server/track';
-import middleware from '../middleware/auth';
-import { insertUserIfMissing } from '../db/users';
+import { getCurrentUser } from './session';
+import { insertUserIfMissing } from './queries';
 import { reportError } from '#libs/analytics/server/report-error';
-import { deleteAccount, recordAccount } from './accounts';
+import { deleteAccount, recordAccount } from './account';
 
 vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 vi.mock('#libs/analytics/server/report-error', () => ({
   reportError: vi.fn(),
 }));
-vi.mock('../db/users', () => ({ insertUserIfMissing: vi.fn() }));
+vi.mock('./queries', () => ({ insertUserIfMissing: vi.fn() }));
 
 const userId = '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11';
 const session = `sb-auth-auth-token=base64-${Buffer.from(
@@ -167,15 +167,14 @@ describe('deleteAccount', () => {
         Response.json({ msg: 'Invalid Refresh Token' }, { status: 400 })
       );
     });
-    const app = createApp()
-      .use(middleware)
-      .use(
-        eventHandler(async (event) => {
-          await deleteAccount(event, userId, userId);
+    const app = createApp().use(
+      eventHandler(async (event) => {
+        await getCurrentUser(event);
+        await deleteAccount(event, userId, userId);
 
-          return 'done';
-        })
-      );
+        return 'done';
+      })
+    );
 
     const response = await toWebHandler(app)(
       new Request('http://localhost/api/account', {

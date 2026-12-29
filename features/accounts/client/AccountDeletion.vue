@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useApi } from './useApi';
+import { useCurrentUser } from './useCurrentUser';
 import { statusCodeOf } from '#libs/http/client/status-code';
 
 const currentUser = useCurrentUser();

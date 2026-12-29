@@ -1,6 +1,6 @@
 import { createApp, eventHandler, toWebHandler } from 'h3';
 import { describe, expect, it } from 'vitest';
-import type { CurrentUser } from '#shared/types/auth';
+import type { CurrentUser } from '../shared/auth';
 import { requireUser } from './require-user';
 
 const user = { id: '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11', name: 'octocat' };

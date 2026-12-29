@@ -1,5 +1,5 @@
 import { defineEventHandler, setResponseHeader } from 'h3';
-import { getCurrentUser } from '../services/auth';
+import { getCurrentUser } from '#features/accounts/server/session';
 
 // Routes that never ask who is calling.
 const ANONYMOUS_PATHS = [

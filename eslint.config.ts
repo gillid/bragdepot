@@ -92,7 +92,7 @@ export default withNuxt(
       'import-x/resolver-next': [
         createNodeResolver({
           alias: ALIASES,
-          extensions: ['.ts', '.vue', '.js', '.mjs', '.json'],
+          extensions: ['.ts', '.d.ts', '.vue', '.js', '.mjs', '.json'],
         }),
       ],
     },

@@ -11,7 +11,7 @@ import {
 import { insertUsage } from '../db/usage';
 import { reportError } from '#libs/analytics/server/report-error';
 import { generateAccessToken } from './access-tokens';
-import { recordAccount } from './accounts';
+import { recordAccount } from '#features/accounts/server/account';
 import { registerEncryptionKey } from './encryption-key';
 
 // Longer than any test run, so a sweep cannot take an account that is in use.

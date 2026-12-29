@@ -10,7 +10,7 @@ import {
   recordTokenUse,
   saveTokenHash,
 } from '../db/access-tokens';
-import { ensureAccount } from './accounts';
+import { ensureAccount } from '#features/accounts/server/account';
 
 export function getAccessTokenState(userId: string) {
   return readTokenState(userId);

@@ -1,9 +1,11 @@
 import { createApp, eventHandler, toWebHandler } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import middleware from '../middleware/auth';
-import { getCurrentUser } from '../services/auth';
+import { getCurrentUser } from '#features/accounts/server/session';
 
-vi.mock('../services/auth', () => ({ getCurrentUser: vi.fn() }));
+vi.mock('#features/accounts/server/session', () => ({
+  getCurrentUser: vi.fn(),
+}));
 
 const user = { id: '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11', name: 'octocat' };
 

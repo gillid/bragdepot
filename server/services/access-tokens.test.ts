@@ -3,13 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { track } from '#libs/analytics/server/track';
 import { recordTokenUse, saveTokenHash } from '../db/access-tokens';
 import { authenticateAccessToken, generateAccessToken } from './access-tokens';
-import { ensureAccount } from './accounts';
+import { ensureAccount } from '#features/accounts/server/account';
 
 vi.mock('../auth/access-token', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../auth/access-token')>()),
   createAccessToken: () => `bd_${'b'.repeat(43)}`,
 }));
-vi.mock('./accounts', () => ({ ensureAccount: vi.fn() }));
+vi.mock('#features/accounts/server/account', () => ({
+  ensureAccount: vi.fn(),
+}));
 vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 vi.mock('../db/access-tokens', () => ({
   readTokenState: vi.fn(),

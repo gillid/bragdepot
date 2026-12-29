@@ -1,3 +1,5 @@
+import { useCurrentUser } from './useCurrentUser';
+
 // The server refreshes the session itself, so a 401 means logging in again.
 export function useApi() {
   const currentUser = useCurrentUser();

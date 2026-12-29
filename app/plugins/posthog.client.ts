@@ -1,6 +1,7 @@
 // Bundled so no script is fetched from PostHog at runtime.
 import 'posthog-js/dist/exception-autocapture';
 import 'posthog-js/dist/web-vitals';
+import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
 import posthog from 'posthog-js';
 import { needsIdentityReset } from '#libs/analytics/client/identity-reset';
 import { clientOptions } from '#libs/analytics/client/posthog-options';

@@ -9,7 +9,7 @@ import {
   readEncryptionKeyHash,
   saveFirstEncryptionKeyHash,
 } from '../db/encryption-keys';
-import { ensureAccount } from './accounts';
+import { ensureAccount } from '#features/accounts/server/account';
 import { CallerError } from './caller-error';
 
 export async function registerEncryptionKey(

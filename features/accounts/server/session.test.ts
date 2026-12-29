@@ -8,7 +8,7 @@ import {
   recordRefusedSignIn,
   signOut,
   startGithubSignIn,
-} from './auth';
+} from './session';
 
 vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 vi.mock('#libs/analytics/server/report-error', () => ({

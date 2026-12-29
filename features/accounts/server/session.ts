@@ -4,7 +4,7 @@ import { REFUSAL_CAUSES } from '#libs/analytics/server/events';
 import { analyticsIdentity } from '#libs/analytics/server/identity';
 import { track } from '#libs/analytics/server/track';
 import { createAuthClient } from '#libs/supabase-auth/server/client';
-import { toCurrentUser } from '../auth/current-user';
+import { toCurrentUser } from './current-user';
 import { clearSessionCookies } from '#libs/supabase-auth/server/session-cookies';
 import { reportError } from '#libs/analytics/server/report-error';
 

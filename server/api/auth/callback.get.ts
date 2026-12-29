@@ -1,6 +1,9 @@
 import { z } from 'zod';
-import { recordAccount } from '../../services/accounts';
-import { completeSignIn, recordRefusedSignIn } from '../../services/auth';
+import { recordAccount } from '#features/accounts/server/account';
+import {
+  completeSignIn,
+  recordRefusedSignIn,
+} from '#features/accounts/server/session';
 
 const querySchema = z.object({
   code: z.string().min(1).optional(),

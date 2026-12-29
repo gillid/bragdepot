@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { saveEncryptionKey } from '../services/save-encryption-key';
-import { requireUser } from '../utils/require-user';
+import { requireUser } from '#features/accounts/server/require-user';
 
 const key = z.string().max(100);
 const bodySchema = z.object({

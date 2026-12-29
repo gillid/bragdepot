@@ -1,9 +1,9 @@
 import { createError, type H3Event } from 'h3';
 import { track } from '#libs/analytics/server/track';
 import { deleteAuthUser } from '#libs/supabase-auth/server/admin';
-import { insertUserIfMissing } from '../db/users';
+import { insertUserIfMissing } from './queries';
 import { reportError } from '#libs/analytics/server/report-error';
-import { endSession } from './auth';
+import { endSession } from './session';
 
 // Creating the row is what counts as a sign-up, so every creation goes through here.
 export async function ensureAccount(event: H3Event, userId: string) {

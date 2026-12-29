@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { deleteAccount } from '../services/accounts';
-import { requireUser } from '../utils/require-user';
+import { deleteAccount } from '#features/accounts/server/account';
+import { requireUser } from '#features/accounts/server/require-user';
 
 const bodySchema = z.object({ userId: z.uuid() });
 
