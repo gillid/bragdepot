@@ -28,13 +28,17 @@ export async function readEncryptionKeyHash(userId: string) {
   return row?.hash ?? undefined;
 }
 
-// Holds off pushes and other replacements until the transaction ends.
-export async function lockKeyHash(tx: Transaction, userId: string) {
+// Held until the transaction ends. Pushes share it; a replacement takes it alone.
+export async function lockKeyHash(
+  tx: Transaction,
+  userId: string,
+  strength: 'share' | 'no key update'
+) {
   const [row] = await tx
     .select({ hash: users.encryptionKeyHash })
     .from(users)
     .where(eq(users.id, userId))
-    .for('no key update');
+    .for(strength);
 
   return row?.hash ?? undefined;
 }

@@ -1,6 +1,6 @@
 import { asc, eq, sql } from 'drizzle-orm';
 import { inTransaction, useDatabase } from '#libs/db/server/client';
-import { entries, users } from '#libs/db/server/schema';
+import { entries } from '#libs/db/server/schema';
 import {
   lockKeyHash,
   saveKeyHash,
@@ -30,12 +30,8 @@ export async function insertEntries(
 
   return inTransaction(async (tx) => {
     // Shared, so that pushes do not wait for each other, only for a key replacement.
-    const [owner] = await tx
-      .select({ hash: users.encryptionKeyHash })
-      .from(users)
-      .where(eq(users.id, userId))
-      .for('share');
-    if (!owner?.hash?.equals(keyHash)) return false;
+    const stored = await lockKeyHash(tx, userId, 'share');
+    if (!stored?.equals(keyHash)) return false;
 
     await tx
       .insert(entries)
@@ -52,7 +48,7 @@ export function reencryptEntries(
   reencrypt: (entry: { id: string; payload: Buffer }) => Buffer
 ) {
   return inTransaction(async (tx) => {
-    const stored = await lockKeyHash(tx, userId);
+    const stored = await lockKeyHash(tx, userId, 'no key update');
     if (stored?.equals(hashes.next)) return true;
     if (!stored?.equals(hashes.current)) return false;
 
@@ -78,7 +74,7 @@ export function reencryptEntries(
 // For a lost key, with its entries; false if none was set. Safe to repeat.
 export function discardEntries(userId: string, nextHash: Buffer) {
   return inTransaction(async (tx) => {
-    const stored = await lockKeyHash(tx, userId);
+    const stored = await lockKeyHash(tx, userId, 'no key update');
     if (!stored) return false;
     if (stored.equals(nextHash)) return true;
 
