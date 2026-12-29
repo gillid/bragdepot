@@ -84,8 +84,7 @@ export function useEncryptionKey() {
 
     newKey.value = key;
     isUnconfirmed.value = !isConfirmed;
-    // Still busy, so that the old state offers no second click. May also find
-    // that the server took a key whose answer was lost.
+    // Still busy, so the old state offers no click; may find the server took it.
     await refresh();
     isBusy.value = false;
     if (isUnconfirmed.value) {

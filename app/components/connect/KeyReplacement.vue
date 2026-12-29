@@ -4,8 +4,6 @@ import type { KeyReplacement } from '#shared/encryption/replacement';
 const props = defineProps<{
   isBusy: boolean;
   isBlocked: boolean;
-  // The last new key is unconfirmed, and is the one sent again.
-  isRetry: boolean;
   replace: (replaces: KeyReplacement) => Promise<boolean>;
 }>();
 const emit = defineEmits<{ replaced: [] }>();
@@ -14,12 +12,6 @@ let isReplaced = false;
 const isOpen = ref(false);
 const isLost = ref(false);
 const currentKey = ref('');
-const action = computed(() => (props.isRetry ? 'Retry' : 'Replace key'));
-const title = computed(() => {
-  if (isLost.value) return 'Delete all entries?';
-
-  return props.isRetry ? 'Retry replacing the key?' : 'Replace key?';
-});
 
 watch(isOpen, () => {
   isLost.value = false;
@@ -53,7 +45,7 @@ function onCloseAutoFocus(event: Event) {
   <UModal
     v-model:open="isOpen"
     :content="{ onCloseAutoFocus }"
-    :title="title"
+    :title="isLost ? 'Delete all entries?' : 'Replace key?'"
     :description="
       isLost
         ? 'Without the current key your entries cannot be read. All of them will be deleted, and you get a new key. This cannot be undone.'
@@ -64,7 +56,7 @@ function onCloseAutoFocus(event: Event) {
     :ui="{ content: 'before:h-1 before:shrink-0 before:hazard-stripe' }"
   >
     <UButton
-      :label="action"
+      label="Replace key"
       color="neutral"
       variant="outline"
       :disabled="isBlocked"
@@ -107,7 +99,7 @@ function onCloseAutoFocus(event: Event) {
         @click="close"
       />
       <UButton
-        :label="isLost ? 'Delete entries and replace' : action"
+        :label="isLost ? 'Delete entries and replace' : 'Replace key'"
         color="error"
         variant="outline"
         :disabled="!isLost && !currentKey.trim()"

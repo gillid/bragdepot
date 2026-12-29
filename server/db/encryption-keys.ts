@@ -79,8 +79,7 @@ export function reencryptEntries(
   });
 }
 
-// For a lost key: what it encrypted goes with it. False when no key was set.
-// A repeat deletes nothing, as the entries since then open with the new key.
+// For a lost key, with its entries; false if none was set. Safe to repeat.
 export function discardEntries(userId: string, nextHash: Buffer) {
   return inTransaction(async (tx) => {
     const stored = await lockKeyHash(tx, userId);

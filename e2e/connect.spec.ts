@@ -84,15 +84,11 @@ async function replaceToken(page: Page) {
     .click();
 }
 
-async function replaceKey(
-  page: Page,
-  currentKey: string,
-  action: 'Replace key' | 'Retry' = 'Replace key'
-) {
-  await page.getByRole('button', { name: action }).click();
+async function replaceKey(page: Page, currentKey: string) {
+  await page.getByRole('button', { name: 'Replace key' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Current key').fill(currentKey);
-  await dialog.getByRole('button', { name: action }).click();
+  await dialog.getByRole('button', { name: 'Replace key' }).click();
 }
 
 test.describe('connect page', { tag: '@auth' }, () => {
@@ -309,7 +305,7 @@ test.describe('connect page', { tag: '@auth' }, () => {
     await openPage(page);
     expect(await shown(page, 'New key')).toBe(key);
 
-    await replaceKey(page, old.key, 'Retry');
+    await replaceKey(page, old.key);
 
     await expect(page.getByText('Key replaced ✓').first()).toBeVisible();
     expect(await shown(page, 'New key')).toBe(key);
@@ -318,6 +314,21 @@ test.describe('connect page', { tag: '@auth' }, () => {
     ).not.toContain(key);
     const next = { token: old.token, key };
     expect((await callTool(page, next, 'ping')).text).toContain('Key ✓');
+  });
+
+  test('going offline does not pass for a first setup', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const old = await setUp(page);
+    await openPage(page);
+    await page.route('**/api/encryption-key', (route) => route.abort());
+
+    await replaceKey(page, old.key);
+
+    await expect(
+      page.getByText('keep your old key too, and reload')
+    ).toBeVisible();
   });
 
   test('no new key stays in the browser after success', async ({

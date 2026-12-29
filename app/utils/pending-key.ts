@@ -1,5 +1,4 @@
-// A new key waits here from before it is sent until the server confirms it, so
-// that a lost answer or a reload does not take the only copy. Ends with the tab.
+// Holds a new key until the server confirms it, for as long as the tab lives.
 const storageKey = (userId: string) => `bragdepot:new-key:${userId}`;
 
 export function readPendingKey(userId: string) {

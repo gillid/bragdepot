@@ -45,8 +45,11 @@ async function replaceToken() {
 
 const keyStatus = computed(() => {
   if (isUnconfirmed.value) {
-    return key.value?.exists
-      ? 'Not confirmed: your old key may still be in use. Keep both, and retry.'
+    // Unknown when the reload failed too.
+    if (!key.value) return 'Not confirmed: keep your old key too, and reload.';
+
+    return key.value.exists
+      ? 'Not confirmed: keep your old key too, and replace again.'
       : 'Not confirmed. Set up again to send it once more.';
   }
 
@@ -132,7 +135,6 @@ const tokenStatus = computed(() => {
           v-if="isLoaded && key?.exists"
           :is-busy="isKeyBusy"
           :is-blocked="isTokenBusy"
-          :is-retry="isUnconfirmed"
           :replace="save"
           @replaced="focusPrompt"
         />
