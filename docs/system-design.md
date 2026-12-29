@@ -49,7 +49,8 @@ The goal is that code is found next to what it serves, and that a rule lives in 
 - **A feature owns its queries** and takes the authenticated user explicitly.
 - **One consumer: keep it next to that consumer,** and move it up when a second one appears. A feature's own behavior and controls belong to the feature even with one page using them; page layout and wording belong to the page.
 - **Imports:** `#features/...` and `#libs/...` across units, relative inside one. Vue and Nuxt functions are auto-imported, while our own code in `features/` and `libs/` is imported explicitly, so that every dependency is visible to lint.
-- **Features depend on each other only as listed** in `eslint.config.ts`. Lint enforces that list and these directions, but it cannot see auto-imports, so nothing with a boundary goes into an auto-imported folder.
+- **No cycles.** A feature may use other features and a lib other libs, as long as nothing depends back on what uses it. What fits no feature without closing a cycle becomes a new, narrower feature that uses both.
+- Lint enforces these directions and `scripts/unit-graph.test.ts` the absence of cycles between features or libs. Neither can see auto-imports, so nothing with a boundary goes into an auto-imported folder.
 - **Nitro loads every non-test file** under `server/api`, `routes`, `middleware` and `plugins`, so helpers never go there.
 - **Nuxt makes a route of every `.vue` file** under `app/pages`, except in a `components/` folder, which holds the parts of one page (`pages.pattern` in `nuxt.config.ts`).
 

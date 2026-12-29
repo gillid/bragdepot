@@ -1,7 +1,6 @@
 import tsParser from '@typescript-eslint/parser';
 import prettier from 'eslint-config-prettier';
 import { createNodeResolver } from 'eslint-plugin-import-x';
-import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vueParser from 'vue-eslint-parser';
 import { aliases } from './aliases.config';
@@ -18,27 +17,6 @@ const ALIASES = {
   '~': [path('app')],
   '@': [path('app')],
 };
-
-// The only dependencies between features; see docs/system-design.md.
-const FEATURE_DEPENDENCIES: Record<string, string[] | undefined> = {
-  accounts: [],
-  refusals: [],
-  usage: ['refusals'],
-  'access-tokens': ['accounts'],
-  'encryption-keys': ['accounts', 'refusals'],
-  entries: ['encryption-keys', 'usage', 'refusals'],
-  'test-accounts': [
-    'accounts',
-    'access-tokens',
-    'encryption-keys',
-    'usage',
-  ],
-};
-
-// Read from disk, so that a feature missing from the table may import none.
-const features = existsSync(path('features'))
-  ? readdirSync(path('features'))
-  : [];
 
 const side = (name: string) => [
   `./features/*/${name}/**/*`,
@@ -59,14 +37,6 @@ const zones = [
     from: ['./app', './server'],
     message: 'Features do not depend on entry points.',
   },
-  ...features.map((feature) => ({
-    target: `./features/${feature}`,
-    from: './features',
-    except: [feature, ...(FEATURE_DEPENDENCIES[feature] ?? [])].map(
-      (name) => `./${name}`
-    ),
-    message: 'Not a listed feature dependency.',
-  })),
   {
     target: [...clientCode, ...sharedCode],
     from: serverCode,
@@ -96,7 +66,7 @@ export default withNuxt(
       ],
     },
     rules: {
-      // Libraries may depend on each other as long as the graph stays acyclic.
+      // Between files; scripts/unit-graph.test.ts covers cycles between features and between libs.
       'import/no-cycle': 'error',
       'import/no-restricted-paths': [
         'error',
