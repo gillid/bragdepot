@@ -1,4 +1,4 @@
-import { encryptionKeyHeader } from '../mcp/encryption-key-header';
+import { encryptionKeyHeader } from '#libs/encryption/server/key-header';
 import { describeEncryptionKey } from '../services/encryption-key';
 import { requireUser } from '../utils/require-user';
 

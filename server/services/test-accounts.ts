@@ -1,4 +1,4 @@
-import { createEncryptionKey } from '#shared/encryption/create-key';
+import { createEncryptionKey } from '#libs/encryption/shared/create-key';
 import type { H3Event } from 'h3';
 import { track } from '../analytics/track';
 import { deleteAuthUser } from '../auth/admin';

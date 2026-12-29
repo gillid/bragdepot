@@ -4,7 +4,7 @@ import { track } from '../../analytics/track';
 import { CallerError } from '../../services/caller-error';
 import { openEncryptionKey } from '../../services/encryption-key';
 import { reportError } from '../../utils/report-error';
-import { encryptionKeyHeader } from '../encryption-key-header';
+import { encryptionKeyHeader } from '#libs/encryption/server/key-header';
 import { textResult } from '../tool-result';
 
 async function keyStatus(event: H3Event, userId: string) {

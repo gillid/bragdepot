@@ -4,7 +4,7 @@ import type { H3Event } from 'h3';
 import { z } from 'zod';
 import { track } from '../../analytics/track';
 import { pushNotes } from '../../services/entries';
-import { encryptionKeyHeader } from '../encryption-key-header';
+import { encryptionKeyHeader } from '#libs/encryption/server/key-header';
 import { toolResult } from '../tool-result';
 
 export function registerPushTool(

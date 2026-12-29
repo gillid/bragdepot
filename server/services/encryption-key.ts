@@ -1,6 +1,9 @@
 import { createError, type H3Event } from 'h3';
 import { track } from '../analytics/track';
-import { hashEncryptionKey, readEncryptionKey } from '../crypto/encryption-key';
+import {
+  hashEncryptionKey,
+  readEncryptionKey,
+} from '#libs/encryption/server/encryption-key';
 import {
   readEncryptionKeyHash,
   saveFirstEncryptionKeyHash,

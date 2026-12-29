@@ -1,7 +1,10 @@
 import type { H3Event } from 'h3';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { track } from '../analytics/track';
-import { decryptPayload, encryptPayload } from '../crypto/payload';
+import {
+  decryptPayload,
+  encryptPayload,
+} from '#libs/encryption/server/payload';
 import { discardEntries, reencryptEntries } from '../db/encryption-keys';
 import { registerEncryptionKey } from './encryption-key';
 import { saveEncryptionKey } from './save-encryption-key';

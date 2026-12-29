@@ -1,4 +1,4 @@
-import { createEncryptionKey } from '#shared/encryption/create-key';
+import { createEncryptionKey } from '#libs/encryption/shared/create-key';
 import type { KeyReplacement } from '#shared/encryption/replacement';
 
 export function useEncryptionKey() {

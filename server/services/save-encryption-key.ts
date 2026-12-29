@@ -1,8 +1,14 @@
 import type { KeyReplacement } from '#shared/encryption/replacement';
 import { createError, type H3Event } from 'h3';
 import { track } from '../analytics/track';
-import { hashEncryptionKey, readEncryptionKey } from '../crypto/encryption-key';
-import { decryptPayload, encryptPayload } from '../crypto/payload';
+import {
+  hashEncryptionKey,
+  readEncryptionKey,
+} from '#libs/encryption/server/encryption-key';
+import {
+  decryptPayload,
+  encryptPayload,
+} from '#libs/encryption/server/payload';
 import { discardEntries, reencryptEntries } from '../db/encryption-keys';
 import { registerEncryptionKey } from './encryption-key';
 

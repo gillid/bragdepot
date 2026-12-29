@@ -2,8 +2,11 @@ import { entryContentSchema, MAX_NOTES_LENGTH } from '#shared/entries/content';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { planPush } from '../ai/plan-push';
-import { hashEncryptionKey } from '../crypto/encryption-key';
-import { decryptPayload, encryptPayload } from '../crypto/payload';
+import { hashEncryptionKey } from '#libs/encryption/server/encryption-key';
+import {
+  decryptPayload,
+  encryptPayload,
+} from '#libs/encryption/server/payload';
 import { insertEntries, readEntries } from '../db/entries';
 import { insertUsage } from '../db/usage';
 import { CallerError } from './caller-error';
