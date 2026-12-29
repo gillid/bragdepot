@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { parseEnv } from './env';
+import { parseDatabaseEnv } from './env';
 
-describe('parseEnv', () => {
+describe('parseDatabaseEnv', () => {
   it.each(['postgres', 'postgresql'])('accepts a %s URL', (protocol) => {
     const url = `${protocol}://user:secret@127.0.0.1:54332/postgres`;
 
-    expect(parseEnv({ DATABASE_URL: url }).DATABASE_URL).toBe(url);
+    expect(parseDatabaseEnv({ DATABASE_URL: url }).DATABASE_URL).toBe(url);
   });
 
   it.each([undefined, '', 'https://example.com'])('rejects %s', (url) => {
-    expect(() => parseEnv({ DATABASE_URL: url })).toThrow();
+    expect(() => parseDatabaseEnv({ DATABASE_URL: url })).toThrow();
   });
 });

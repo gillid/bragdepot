@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const envSchema = z.object({
+const databaseEnvSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
 });
 
@@ -22,12 +22,12 @@ const testAccountEnvSchema = z.object({
   VERCEL_ENV: z.string().optional(),
 });
 
-export function parseEnv(source: Record<string, string | undefined>) {
-  return envSchema.parse(source);
+export function parseDatabaseEnv(source: Record<string, string | undefined>) {
+  return databaseEnvSchema.parse(source);
 }
 
-export function useEnv() {
-  return parseEnv(process.env);
+export function useDatabaseEnv() {
+  return parseDatabaseEnv(process.env);
 }
 
 export function useAuthEnv() {
