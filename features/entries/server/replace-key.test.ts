@@ -6,11 +6,11 @@ import {
   decryptPayload,
   encryptPayload,
 } from '#libs/encryption/server/payload';
-import { discardEntries, reencryptEntries } from '../db/entries';
-import { replaceKey } from './save-encryption-key';
+import { discardEntries, reencryptEntries } from './queries';
+import { replaceKey } from './replace-key';
 
 vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
-vi.mock('../db/entries', () => ({
+vi.mock('./queries', () => ({
   discardEntries: vi.fn(),
   reencryptEntries: vi.fn(),
 }));

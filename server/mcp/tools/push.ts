@@ -1,9 +1,9 @@
-import { MAX_NOTES_LENGTH } from '#shared/entries/content';
+import { MAX_NOTES_LENGTH } from '#features/entries/server/content';
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
 import { z } from 'zod';
 import { track } from '#libs/analytics/server/track';
-import { pushNotes } from '../../services/entries';
+import { pushNotes } from '#features/entries/server/push';
 import { encryptionKeyHeader } from '#libs/encryption/server/key-header';
 import { toolResult } from '../tool-result';
 

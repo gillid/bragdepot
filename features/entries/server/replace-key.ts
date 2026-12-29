@@ -9,7 +9,7 @@ import {
   decryptPayload,
   encryptPayload,
 } from '#libs/encryption/server/payload';
-import { discardEntries, reencryptEntries } from '../db/entries';
+import { discardEntries, reencryptEntries } from './queries';
 
 function parseKey(text: string) {
   const key = readEncryptionKey(text);

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { replaceKey } from '../services/save-encryption-key';
+import { replaceKey } from '#features/entries/server/replace-key';
 import { requireShownAccount } from '#features/accounts/server/require-shown-account';
 import { registerEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { requireUser } from '#features/accounts/server/require-user';
