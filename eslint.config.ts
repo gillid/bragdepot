@@ -4,13 +4,14 @@ import { createNodeResolver } from 'eslint-plugin-import-x';
 import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vueParser from 'vue-eslint-parser';
+import { aliases } from './aliases.config';
 import withNuxt from './.nuxt/eslint.config.mjs';
 
 const path = (to: string) => fileURLToPath(new URL(to, import.meta.url));
 
 const ALIASES = {
-  '#features': [path('features')],
-  '#libs': [path('libs')],
+  '#features': [aliases['#features']],
+  '#libs': [aliases['#libs']],
   '#shared': [path('shared')],
   '#server': [path('server')],
   '~~': [path('.')],
@@ -40,7 +41,6 @@ const features = existsSync(path('features'))
   ? readdirSync(path('features'))
   : [];
 
-// The `client`, `server` or `shared` folder of every feature and lib.
 const side = (name: string) => [
   `./features/*/${name}/**/*`,
   `./libs/*/${name}/**/*`,
