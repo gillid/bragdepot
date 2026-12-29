@@ -34,11 +34,10 @@ async function setUp() {
   if (!key.value?.exists && !(await save())) return;
 
   // Without a key nothing worked yet, so replacing an older token loses nothing.
-  await generate();
-  if (newToken.value) await focusPrompt();
+  await generateToken();
 }
 
-async function replaceToken() {
+async function generateToken() {
   await generate();
   if (newToken.value) await focusPrompt();
 }
@@ -126,7 +125,7 @@ const tokenStatus = computed(() => {
           v-if="isLoaded"
           :is-busy="isTokenBusy"
           :is-blocked="isKeyBusy"
-          @confirm="replaceToken"
+          @confirm="generateToken"
         />
       </ConnectCredential>
       <ConnectCredential
