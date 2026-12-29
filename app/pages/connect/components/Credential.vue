@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Snippet from './Snippet.vue';
+
 // The value is there only right after it was made.
 defineProps<{
   title: string;
@@ -17,6 +19,6 @@ defineProps<{
       </div>
       <slot />
     </div>
-    <ConnectSnippet v-if="value" :label="valueLabel" :text="value" />
+    <Snippet v-if="value" :label="valueLabel" :text="value" />
   </section>
 </template>

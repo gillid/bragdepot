@@ -3,7 +3,12 @@ import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
 import { statusCodeOf } from '#libs/http/client/status-code';
 import { createEncryptionKey } from '#libs/encryption/shared/create-key';
 import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
-import type { KeyReplacement } from '#features/encryption-keys/shared/replacement';
+import type { KeyReplacement } from '../shared/replacement';
+import {
+  readPendingKey,
+  removePendingKey,
+  writePendingKey,
+} from './pending-key';
 
 export function useEncryptionKey() {
   const api = useApi();

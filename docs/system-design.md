@@ -51,6 +51,7 @@ The goal is that code is found next to what it serves, and that a rule lives in 
 - **Imports:** `#features/...` and `#libs/...` across units, relative inside one. Vue and Nuxt functions are auto-imported, while our own code in `features/` and `libs/` is imported explicitly, so that every dependency is visible to lint.
 - **Features depend on each other only as listed** in `eslint.config.ts`. Lint enforces that list and these directions, but it cannot see auto-imports, so nothing with a boundary goes into an auto-imported folder.
 - **Nitro loads every non-test file** under `server/api`, `routes`, `middleware` and `plugins`, so helpers never go there.
+- **Nuxt makes a route of every `.vue` and `.ts` file** under `app/pages`, except in a `components/` folder, which holds the parts of one page (`pages.pattern` in `nuxt.config.ts`).
 
 ## Web login
 

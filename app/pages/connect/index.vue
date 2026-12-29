@@ -1,4 +1,11 @@
 <script setup lang="ts">
+import { useAccessToken } from '#features/access-tokens/client/useAccessToken';
+import TokenReplacement from '#features/access-tokens/client/TokenReplacement.vue';
+import KeyReplacement from '#features/encryption-keys/client/KeyReplacement.vue';
+import { useEncryptionKey } from '#features/encryption-keys/client/useEncryptionKey';
+import Credential from './components/Credential.vue';
+import Setup from './components/Setup.vue';
+
 definePageMeta({ middleware: 'auth', sidebar: true });
 usePageTitle('Connect');
 
@@ -106,14 +113,14 @@ const tokenStatus = computed(() => {
       </div>
 
       <div ref="prompt" role="group" aria-label="Setup" tabindex="-1">
-        <ConnectSetup
+        <Setup
           :token="newToken"
           :encryption-key="promptKey"
           :is-primary="isSetUp && Boolean(newToken || promptKey)"
         />
       </div>
 
-      <ConnectCredential
+      <Credential
         v-if="token?.exists || newToken"
         title="Access token"
         :status="tokenStatus"
@@ -121,28 +128,28 @@ const tokenStatus = computed(() => {
         :value="newToken"
       >
         <!-- Not on a failed reload, where replacing would wipe what is on screen. -->
-        <ConnectTokenReplacement
+        <TokenReplacement
           v-if="isLoaded"
           :is-busy="isTokenBusy"
           :is-blocked="isKeyBusy"
           @confirm="generateToken"
         />
-      </ConnectCredential>
-      <ConnectCredential
+      </Credential>
+      <Credential
         v-if="key?.exists || newKey"
         title="Encryption key"
         :status="keyStatus"
         value-label="New key"
         :value="newKey"
       >
-        <ConnectKeyReplacement
+        <KeyReplacement
           v-if="isLoaded && key?.exists"
           :is-busy="isKeyBusy"
           :is-blocked="isTokenBusy"
           :replace="save"
           @replaced="focusPrompt"
         />
-      </ConnectCredential>
+      </Credential>
     </template>
   </div>
 </template>

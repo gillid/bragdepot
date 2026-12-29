@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Snippet from './Snippet.vue';
 import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
 
 const props = defineProps<{
@@ -24,11 +25,7 @@ Keep these headers out of any file that gets committed. Then call the ping tool 
 
 <template>
   <div class="space-y-2">
-    <ConnectSnippet
-      label="Setup prompt"
-      :text="prompt"
-      :is-primary="isPrimary"
-    />
+    <Snippet label="Setup prompt" :text="prompt" :is-primary="isPrimary" />
     <p class="text-sm text-muted">
       Paste it into your agent. The token and key end up in its transcript. The
       MCP client has to send headers: URL-only and OAuth clients cannot connect
