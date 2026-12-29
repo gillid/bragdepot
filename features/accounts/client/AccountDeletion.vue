@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useSessionApi } from './useSessionApi';
 import { useCurrentUser } from './useCurrentUser';
-import { statusCodeOf } from '#libs/http/client/status-code';
+import { isRefusal } from '#libs/http/client/is-refusal';
 
 const currentUser = useCurrentUser();
 const api = useSessionApi();
@@ -19,10 +19,9 @@ async function deleteAccount() {
   } catch (error) {
     // Cleared by useSessionApi when the session has ended, and it has already moved on.
     if (currentUser.value) {
-      const title =
-        statusCodeOf(error) === 409
-          ? 'You are now logged in to another account. Reload the page.'
-          : 'Deletion failed. Try again.';
+      const title = isRefusal(error, 'account_changed')
+        ? 'You are now logged in to another account. Reload the page.'
+        : 'Deletion failed. Try again.';
       toast.add({ title, color: 'error' });
     }
     return;

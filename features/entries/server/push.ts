@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
-import { Refusal } from '#features/refusals/server/refusal';
+import { Refusal } from '#libs/http/server/refusal';
 import { takeCall, takeWeeklyPush } from '#features/usage/server/limits';
 import { hashEncryptionKey } from '#libs/encryption/server/encryption-key';
 import { MAX_NOTES_LENGTH } from './content';
@@ -18,7 +18,8 @@ export async function pushNotes(
   if (notes.length > MAX_NOTES_LENGTH) {
     throw new Refusal(
       'notes_too_long',
-      `Notes are over ${MAX_NOTES_LENGTH} characters.`
+      `Notes are over ${MAX_NOTES_LENGTH} characters.`,
+      400
     );
   }
   const key = await openEncryptionKey(userId, keyText);
@@ -31,7 +32,8 @@ export async function pushNotes(
   if (!(await insertEntries(userId, hashEncryptionKey(key), added))) {
     throw new Refusal(
       'wrong_key',
-      'The key was replaced during the push. Nothing was saved.'
+      'The key was replaced during the push. Nothing was saved.',
+      403
     );
   }
 

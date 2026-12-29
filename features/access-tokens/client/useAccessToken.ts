@@ -1,6 +1,6 @@
 import { useSessionApi } from '#features/accounts/client/useSessionApi';
 import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
-import { statusCodeOf } from '#libs/http/client/status-code';
+import { isRefusal } from '#libs/http/client/is-refusal';
 
 export function useAccessToken() {
   const api = useSessionApi();
@@ -39,10 +39,9 @@ export function useAccessToken() {
       if (isGone || !currentUser.value) return;
       toast.add({
         // Reloading would drop a new key still on screen, so only a stale page is told to.
-        title:
-          statusCodeOf(failure) === 409
-            ? 'Token generation failed. Reload the page and try again.'
-            : 'Token generation failed. Try again.',
+        title: isRefusal(failure, 'account_changed', 'page_out_of_date')
+          ? 'Token generation failed. Reload the page and try again.'
+          : 'Token generation failed. Try again.',
         color: 'error',
       });
     }

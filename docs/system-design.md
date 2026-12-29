@@ -29,7 +29,7 @@ server/     Nitro entry points only
   routes/   mounts the MCP endpoint at /mcp, since Nitro only routes api/ and routes/
   middleware/, plugins/
 features/   business logic, one folder per feature
-  accounts/, access-tokens/, encryption-keys/, entries/, usage/, refusals/, test-accounts/
+  accounts/, access-tokens/, encryption-keys/, entries/, usage/, test-accounts/
 libs/       code with no business rules
   encryption/, analytics/, http/, db/, supabase-auth/, env/
 e2e/        Playwright specs
@@ -53,6 +53,10 @@ The goal is that code is found next to what it serves, and that a rule lives in 
 - Lint enforces these directions and `scripts/unit-graph.test.ts` the absence of cycles between features or libs. Neither can see auto-imports, so nothing with a boundary goes into an auto-imported folder.
 - **Nitro loads every non-test file** under `server/api`, `routes`, `middleware` and `plugins`, so helpers never go there.
 - **Nuxt makes a route of every `.vue` file** under `app/pages`, except in a `components/` folder, which holds the parts of one page (`pages.pattern` in `nuxt.config.ts`).
+
+## Refusals
+
+A request refused by a business rule throws a `Refusal` (`libs/http`): a code, a message the caller may see and an HTTP status. A route answers it as it is, and the web client reads the code instead of guessing from the status; the MCP tools turn it into a text result. Each feature declares its own codes. A missing session and malformed input stay plain HTTP errors.
 
 ## Web login
 

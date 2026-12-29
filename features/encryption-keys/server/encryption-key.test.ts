@@ -103,7 +103,7 @@ describe('openEncryptionKey', () => {
 
   it('says so when no key was ever set up, whatever was sent', async () => {
     await expect(openEncryptionKey(userId, undefined)).rejects.toMatchObject({
-      reason: 'no_key_set',
+      code: 'no_key_set',
     });
   });
 
@@ -111,11 +111,11 @@ describe('openEncryptionKey', () => {
     [undefined, 'missing_key'],
     ['bdk_short', 'malformed_key'],
     [otherKey, 'wrong_key'],
-  ])('refuses %s', async (sent, reason) => {
+  ])('refuses %s', async (sent, code) => {
     vi.mocked(readEncryptionKeyHash).mockResolvedValue(keyHash);
 
     await expect(openEncryptionKey(userId, sent)).rejects.toMatchObject({
-      reason,
+      code,
     });
   });
 });

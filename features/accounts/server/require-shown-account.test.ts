@@ -14,7 +14,7 @@ describe('requireShownAccount', () => {
     ).toThrow(
       expect.objectContaining({
         statusCode: 409,
-        statusMessage: 'Account changed',
+        code: 'account_changed',
       })
     );
   });

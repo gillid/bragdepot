@@ -1,5 +1,6 @@
-import { createError, type H3Event } from 'h3';
+import type { H3Event } from 'h3';
 import { track } from '#libs/analytics/server/track';
+import { Refusal } from '#libs/http/server/refusal';
 import { createAccessToken, hashAccessToken, readBearerToken } from './token';
 import { readTokenState, recordTokenUse, saveTokenHash } from './queries';
 import { ensureAccount } from '#features/accounts/server/account';
@@ -10,7 +11,7 @@ export function getAccessTokenState(userId: string) {
 }
 
 function outOfDate() {
-  return createError({ statusCode: 409, statusMessage: 'Page out of date' });
+  return new Refusal('page_out_of_date', 'The page is out of date.', 409);
 }
 
 // The plaintext is returned here and nowhere else.

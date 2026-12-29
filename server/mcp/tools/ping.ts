@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
 import { track } from '#libs/analytics/server/track';
-import { Refusal } from '#features/refusals/server/refusal';
+import { Refusal } from '#libs/http/server/refusal';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { reportError } from '#libs/analytics/server/report-error';
 import { encryptionKeyHeader } from '#libs/encryption/server/key-header';

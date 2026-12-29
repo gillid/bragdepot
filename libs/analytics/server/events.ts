@@ -1,3 +1,5 @@
+import type { RefusalCode } from '#libs/http/shared/refusal';
+
 // The error parameters are the caller's text, so only known values are recorded.
 export const REFUSAL_CAUSES = [
   'access_denied',
@@ -17,15 +19,6 @@ export const REFUSAL_CAUSES = [
   'validation_failed',
 ] as const;
 
-export type CallRefusal =
-  | 'burst_limit'
-  | 'notes_too_long'
-  | 'weekly_limit'
-  | 'no_key_set'
-  | 'missing_key'
-  | 'malformed_key'
-  | 'wrong_key';
-
 export interface AnalyticsEvents {
   signed_up: Record<string, never>;
   signed_in: Record<string, never>;
@@ -40,7 +33,7 @@ export interface AnalyticsEvents {
   encryption_key_replacement_refused: Record<string, never>;
   access_token_generated: { replaced: boolean };
   mcp_tool_called: { tool: 'ping' | 'push' | 'pull' };
-  mcp_call_refused: { tool: 'push' | 'pull'; reason: CallRefusal };
+  mcp_call_refused: { tool: 'push' | 'pull'; reason: RefusalCode };
   // Never expected on production.
   test_account_created: Record<string, never>;
   account_deleted: { $set: { account_deleted: true } };

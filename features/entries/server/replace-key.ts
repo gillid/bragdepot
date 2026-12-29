@@ -9,6 +9,7 @@ import {
   decryptPayload,
   encryptPayload,
 } from '#libs/encryption/server/payload';
+import { Refusal } from '#libs/http/server/refusal';
 import { discardEntries, reencryptEntries } from './queries';
 
 function parseKey(text: string) {
@@ -22,7 +23,7 @@ function parseKey(text: string) {
 function refuseWrongKey(event: H3Event, userId: string) {
   track(event, 'encryption_key_replacement_refused', {}, userId);
 
-  return createError({ statusCode: 403, statusMessage: 'Wrong key' });
+  return new Refusal('wrong_key', 'Wrong encryption key.', 403);
 }
 
 export async function replaceKey(
@@ -34,7 +35,7 @@ export async function replaceKey(
   const next = parseKey(key);
   if ('discardEntries' in replaces) {
     if (!(await discardEntries(userId, hashEncryptionKey(next)))) {
-      throw createError({ statusCode: 409, statusMessage: 'No key set' });
+      throw new Refusal('no_key_set', 'No encryption key is set up.', 409);
     }
     track(event, 'encryption_key_replaced', { entries: 'discarded' }, userId);
     return;

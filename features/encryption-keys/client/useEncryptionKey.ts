@@ -1,5 +1,6 @@
 import { useSessionApi } from '#features/accounts/client/useSessionApi';
 import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
+import { isRefusal } from '#libs/http/client/is-refusal';
 import { statusCodeOf } from '#libs/http/client/status-code';
 import { createEncryptionKey } from '#libs/encryption/shared/create-key';
 import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
@@ -78,10 +79,9 @@ export function useEncryptionKey() {
         if (!previous) removePendingKey(userId);
         if (!isGone && currentUser.value) {
           toast.add({
-            title:
-              status === 403
-                ? 'That is not your current key. Nothing changed.'
-                : 'Saving the key failed. Reload the page and try again.',
+            title: isRefusal(failure, 'wrong_key')
+              ? 'That is not your current key. Nothing changed.'
+              : 'Saving the key failed. Reload the page and try again.',
             color: 'error',
           });
         }
