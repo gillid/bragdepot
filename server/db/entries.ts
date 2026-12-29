@@ -1,6 +1,6 @@
 import { asc, eq } from 'drizzle-orm';
-import { inTransaction, useDatabase } from './client';
-import { entries, users } from './schema';
+import { inTransaction, useDatabase } from '#libs/db/server/client';
+import { entries, users } from '#libs/db/server/schema';
 
 export function readEntries(userId: string) {
   return useDatabase()

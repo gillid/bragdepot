@@ -1,6 +1,6 @@
 import { and, eq, lte, sql } from 'drizzle-orm';
-import { useDatabase } from './client';
-import { users } from './schema';
+import { useDatabase } from '#libs/db/server/client';
+import { users } from '#libs/db/server/schema';
 
 const seconds = (count: number) => sql`make_interval(secs => ${count})`;
 

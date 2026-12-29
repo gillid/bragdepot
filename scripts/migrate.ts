@@ -2,8 +2,8 @@ import { existsSync } from 'node:fs';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
-import { connectionOptions } from '../server/db/connection-options';
-import { useEnv } from '../server/utils/env';
+import { connectionOptions } from '../libs/db/server/connection-options';
+import { useEnv } from '../libs/env/server/env';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 
@@ -24,7 +24,7 @@ try {
       "select pg_advisory_xact_lock(hashtext('bragdepot:migrate'))"
     );
     await migrate(drizzle(pool), {
-      migrationsFolder: 'server/db/migrations',
+      migrationsFolder: 'libs/db/server/migrations',
     });
     await lock.query('commit');
   } finally {

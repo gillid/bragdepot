@@ -1,6 +1,6 @@
 import { and, eq, isNull, sql } from 'drizzle-orm';
-import { useDatabase } from './client';
-import { users } from './schema';
+import { useDatabase } from '#libs/db/server/client';
+import { users } from '#libs/db/server/schema';
 
 export async function readTokenState(userId: string) {
   const [row] = await useDatabase()

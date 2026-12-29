@@ -1,7 +1,7 @@
 import { attachDatabasePool } from '@vercel/functions';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import { useEnv } from '../utils/env';
+import { useEnv } from '#libs/env/server/env';
 import { connectionOptions } from './connection-options';
 import { discardUnfinishedTransactions } from './discard-unfinished-transactions';
 import { runTransaction } from './transaction';

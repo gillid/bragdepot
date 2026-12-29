@@ -1,5 +1,5 @@
-import { useDatabase } from './client';
-import { users } from './schema';
+import { useDatabase } from '#libs/db/server/client';
+import { users } from '#libs/db/server/schema';
 
 // True only for the call that created the row, also when two sign-ins race.
 export async function insertUserIfMissing(userId: string) {

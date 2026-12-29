@@ -1,6 +1,6 @@
 import { and, eq, gte, sql } from 'drizzle-orm';
-import { inTransaction, useDatabase } from './client';
-import { usage, users } from './schema';
+import { inTransaction, useDatabase } from '#libs/db/server/client';
+import { usage, users } from '#libs/db/server/schema';
 
 type Operation = (typeof usage.$inferInsert)['operation'];
 

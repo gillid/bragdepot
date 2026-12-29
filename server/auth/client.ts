@@ -10,7 +10,7 @@ import {
   setResponseHeaders,
   type H3Event,
 } from 'h3';
-import { useAuthEnv } from '../utils/env';
+import { useAuthEnv } from '#libs/env/server/env';
 import { fetchWithTimeout } from './fetch-with-timeout';
 
 // Follows Supabase's Nuxt recipe: https://supabase.com/docs/guides/auth/server-side/creating-a-client
