@@ -13,6 +13,9 @@ describe('neededUnits', () => {
     ['the root alias', "import { a } from '~~/libs/db/server/a';"],
     ['the other root alias', "import type { A } from '@@/libs/db/server/a';"],
     ['a re-export', "export { a } from '#libs/db/server/a';"],
+    ['a re-export of all', "export * from '#libs/db/server/a';"],
+    ['a namespace re-export', "export * as a from '#libs/db/server/a';"],
+    ['an imported type', "type A = import('#libs/db/server/a').A;"],
     ['a dynamic import', "await import('#libs/db/server/a');"],
   ])('sees another unit reached by %s', (_form, code) => {
     expect(neededUnits('features/entries/server/x.ts', code)).toEqual([

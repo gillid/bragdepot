@@ -18,6 +18,38 @@ function unitOf(specifier: string, importer: string) {
   return UNIT.exec(path)?.[0];
 }
 
+// What names a module: imports, re-exports, `import()` and `import('…').Type`.
+function specifierOf(node: ts.Node) {
+  if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+    return node.moduleSpecifier;
+  }
+  if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
+    return node.argument.literal;
+  }
+  if (
+    ts.isCallExpression(node) &&
+    node.expression.kind === ts.SyntaxKind.ImportKeyword
+  ) {
+    return node.arguments[0];
+  }
+
+  return undefined;
+}
+
+function importsIn(code: string) {
+  const found: string[] = [];
+  function visit(node: ts.Node) {
+    const specifier = specifierOf(node);
+    if (specifier && ts.isStringLiteralLike(specifier)) {
+      found.push(specifier.text);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(ts.createSourceFile('unit.ts', code, ts.ScriptTarget.Latest));
+
+  return found;
+}
+
 // The units a file imports from, other than its own.
 export function neededUnits(file: string, text: string) {
   // Only the scripts of a component import anything.
@@ -29,13 +61,11 @@ export function neededUnits(file: string, text: string) {
     : text;
   const own = UNIT.exec(file)?.[0];
 
-  return ts
-    .preProcessFile(code, true, true)
-    .importedFiles.flatMap(({ fileName }) => {
-      const unit = unitOf(fileName, file);
+  return importsIn(code).flatMap((specifier) => {
+    const unit = unitOf(specifier, file);
 
-      return unit && unit !== own ? [unit] : [];
-    });
+    return unit && unit !== own ? [unit] : [];
+  });
 }
 
 export function readUnitGraph(): UnitGraph {
