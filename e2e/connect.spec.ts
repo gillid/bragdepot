@@ -313,28 +313,29 @@ test.describe('connect page', { tag: '@auth' }, () => {
 
     await expect(page.getByText('Key replaced ✓').first()).toBeVisible();
     expect(await shown(page, 'New key')).toBe(key);
+    expect(
+      await page.evaluate(() => JSON.stringify({ ...sessionStorage }))
+    ).not.toContain(key);
     const next = { token: old.token, key };
     expect((await callTool(page, next, 'ping')).text).toContain('Key ✓');
   });
 
-  test('a new key is kept in the browser only until copied', async ({
+  test('no new key stays in the browser after success', async ({
     page,
-    context,
     signedIn: _,
   }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    const secrets = await setUp(page);
-    await openPage(page);
-    expect(await shown(page, 'New key')).toBe(secrets.key);
-
-    await page.getByRole('button', { name: 'Copy New key' }).click();
-    await expect(
-      page.getByRole('button', { name: 'Copied New key' })
-    ).toBeVisible();
+    const stored = () =>
+      page.evaluate(() =>
+        JSON.stringify([{ ...localStorage }, { ...sessionStorage }])
+      );
+    const first = await setUp(page);
+    expect(await stored()).not.toContain(first.key);
     await openPage(page);
 
-    await expect(page.getByText('Last used:')).toBeVisible();
-    await expect(page.getByText(secrets.key)).toBeHidden();
+    await replaceKey(page, first.key);
+
+    await expect(figure(page, 'New key')).toBeVisible();
+    expect(await stored()).not.toContain(await shown(page, 'New key'));
   });
 
   test('a repeated deletion keeps what was pushed in between', async ({

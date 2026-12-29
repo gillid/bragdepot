@@ -6,28 +6,19 @@ export function useEncryptionKey() {
   const toast = useToast();
   const currentUser = useCurrentUser();
   const userId = currentUser.value?.id ?? '';
-  // The key made in this browser and shown here.
-  const made = ref<PendingKey>();
-  const newKey = computed(() => made.value?.key);
-  const isUnconfirmed = computed(() => made.value?.isConfirmed === false);
+  // The key made here; held for this visit, like a new token.
+  const newKey = ref<string>();
+  // Still in storage, since the server has not confirmed it.
+  const isUnconfirmed = ref(false);
   const isBusy = ref(false);
   let isGone = false;
   onScopeDispose(() => (isGone = true));
 
-  // Matches the stored key with what the server says about it.
-  function settle(stored: PendingKey, isCurrent: boolean) {
-    if (!isCurrent && stored.isConfirmed) {
-      // It was in use once, so it has been replaced since.
-      removePendingKey(userId);
-      made.value = undefined;
-      return;
-    }
-    if (isCurrent && !stored.isConfirmed) {
-      made.value = { key: stored.key, isConfirmed: true };
-      writePendingKey(userId, made.value);
-      return;
-    }
-    made.value = stored;
+  // Shows a stored key, and forgets it once the server says it is in use.
+  function settle(key: string, isCurrent: boolean) {
+    newKey.value = key;
+    isUnconfirmed.value = !isCurrent;
+    if (isCurrent) removePendingKey(userId);
   }
 
   const { data, error, refresh } = useAsyncData(
@@ -36,13 +27,13 @@ export function useEncryptionKey() {
       const stored = readPendingKey(userId);
       try {
         const state = await api('/api/encryption-key', {
-          headers: stored ? { 'bragdepot-key': stored.key } : {},
+          headers: stored ? { 'bragdepot-key': stored } : {},
         });
         if (stored) settle(stored, state.isCurrent);
 
         return state;
       } catch (failure) {
-        if (stored) made.value = stored;
+        if (stored) settle(stored, false);
         throw failure;
       }
     },
@@ -53,9 +44,8 @@ export function useEncryptionKey() {
   async function save(replaces?: KeyReplacement) {
     const previous = readPendingKey(userId);
     // An unconfirmed key may be the one in use, so it is sent again.
-    const key =
-      previous?.isConfirmed === false ? previous.key : createEncryptionKey();
-    if (!writePendingKey(userId, { key, isConfirmed: false })) {
+    const key = previous ?? createEncryptionKey();
+    if (!writePendingKey(userId, key)) {
       toast.add({
         title: 'This browser blocks storage. Nothing changed.',
         color: 'error',
@@ -71,13 +61,12 @@ export function useEncryptionKey() {
         body: { userId: currentUser.value?.id, key, replaces },
       });
       isConfirmed = true;
-      writePendingKey(userId, { key, isConfirmed });
+      removePendingKey(userId);
     } catch (failure) {
       const status = statusCodeOf(failure);
       // Only a refusal says for sure that this request changed nothing.
       if (typeof status === 'number' && status < 500) {
-        if (previous) writePendingKey(userId, previous);
-        else removePendingKey(userId);
+        if (!previous) removePendingKey(userId);
         if (!isGone && currentUser.value) {
           toast.add({
             title:
@@ -93,7 +82,8 @@ export function useEncryptionKey() {
     }
     if (isGone || !currentUser.value) return false;
 
-    made.value = { key, isConfirmed };
+    newKey.value = key;
+    isUnconfirmed.value = !isConfirmed;
     // Still busy, so that the old state offers no second click. May also find
     // that the server took a key whose answer was lost.
     await refresh();
@@ -109,11 +99,6 @@ export function useEncryptionKey() {
     return !isGone;
   }
 
-  // Once copied, the browser has no reason to hold on to it.
-  function markCopied() {
-    if (made.value?.isConfirmed) removePendingKey(userId);
-  }
-
   return {
     state: data,
     error,
@@ -121,6 +106,5 @@ export function useEncryptionKey() {
     isUnconfirmed,
     isBusy,
     save,
-    markCopied,
   };
 }

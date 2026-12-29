@@ -16,7 +16,6 @@ const {
   isUnconfirmed,
   isBusy: isKeyBusy,
   save,
-  markCopied,
 } = useEncryptionKey();
 
 const isLoaded = computed(() => Boolean(token.value && key.value));
@@ -51,9 +50,7 @@ const keyStatus = computed(() => {
       : 'Not confirmed. Set up again to send it once more.';
   }
 
-  return newKey.value
-    ? 'Only you have it. Copy it: this browser holds it until you do.'
-    : 'Only you have it. Keep a copy: it cannot be recovered.';
+  return 'Only you have it. Keep a copy: it cannot be recovered.';
 });
 
 const formatDate = new Intl.DateTimeFormat('en-GB', {
@@ -106,7 +103,6 @@ const tokenStatus = computed(() => {
           :token="newToken"
           :encryption-key="newKey"
           :is-primary="isSetUp && Boolean(newToken || newKey)"
-          @copied="markCopied"
         />
       </div>
 
@@ -131,7 +127,6 @@ const tokenStatus = computed(() => {
         :status="keyStatus"
         value-label="New key"
         :value="newKey"
-        @copied="markCopied"
       >
         <ConnectKeyReplacement
           v-if="isLoaded && key?.exists"
