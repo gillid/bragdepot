@@ -1,12 +1,24 @@
+import { fileURLToPath } from 'node:url';
 import posthogCli from './posthog.json';
 
 const posthogToken = process.env.NUXT_PUBLIC_POSTHOG_PUBLIC_KEY ?? '';
 const posthogApiKey = process.env.POSTHOG_PERSONAL_API_KEY;
 
+const path = (to: string) => fileURLToPath(new URL(to, import.meta.url));
+
+// Type-checks the `client`, `server` or `shared` folders of features and libs.
+const sources = (side: string, files = '*') => [
+  `../features/*/${side}/**/${files}`,
+  `../libs/*/${side}/**/${files}`,
+];
+// Declarations there extend types that app and server code use.
+const sharedDeclarations = sources('shared', '*.d.ts');
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: ['@nuxt/ui', '@nuxt/eslint', '@posthog/nuxt'],
   css: ['~/assets/css/main.css'],
+  alias: { '#features': path('./features'), '#libs': path('./libs') },
   runtimeConfig: {
     public: { environment: process.env.VERCEL_ENV ?? 'local' },
   },
@@ -63,9 +75,16 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   typescript: {
+    tsConfig: { include: [...sources('client'), ...sharedDeclarations] },
+    sharedTsConfig: { include: sources('shared') },
     nodeTsConfig: {
       compilerOptions: { types: ['node'] },
       include: ['../e2e/**/*', '../scripts/**/*', '../*.config.ts'],
+    },
+  },
+  nitro: {
+    typescript: {
+      tsConfig: { include: [...sources('server'), ...sharedDeclarations] },
     },
   },
 });

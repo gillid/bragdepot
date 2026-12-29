@@ -1,14 +1,20 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
+const path = (to: string) => fileURLToPath(new URL(to, import.meta.url));
+
 export default defineConfig({
-  // Nuxt's alias, which Vitest does not read from the Nuxt config.
+  // The aliases of the Nuxt config, which Vitest does not read.
   resolve: {
-    alias: { '#shared': fileURLToPath(new URL('./shared', import.meta.url)) },
+    alias: {
+      '#features': path('./features'),
+      '#libs': path('./libs'),
+      '#shared': path('./shared'),
+    },
   },
   test: {
     environment: 'node',
-    include: ['{app,server,shared,scripts}/**/*.test.ts'],
+    include: ['{app,features,libs,server,shared,scripts}/**/*.test.ts'],
     passWithNoTests: true,
   },
 });
