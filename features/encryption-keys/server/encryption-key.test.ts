@@ -1,10 +1,7 @@
 import type { H3Event } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { track } from '#libs/analytics/server/track';
-import {
-  readEncryptionKeyHash,
-  saveFirstEncryptionKeyHash,
-} from '../db/key-hashes';
+import { readEncryptionKeyHash, saveFirstEncryptionKeyHash } from './queries';
 import { ensureAccount } from '#features/accounts/server/account';
 import {
   describeEncryptionKey,
@@ -16,7 +13,7 @@ vi.mock('#features/accounts/server/account', () => ({
   ensureAccount: vi.fn(),
 }));
 vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
-vi.mock('../db/key-hashes', () => ({
+vi.mock('./queries', () => ({
   saveFirstEncryptionKeyHash: vi.fn(),
   readEncryptionKeyHash: vi.fn(),
 }));

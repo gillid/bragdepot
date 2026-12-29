@@ -1,9 +1,9 @@
 import { createApp, toWebHandler } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { track } from '#libs/analytics/server/track';
-import { authenticateAccessToken } from '../services/access-tokens';
-import { CallerError } from '../services/caller-error';
-import { openEncryptionKey } from '../services/encryption-key';
+import { authenticateAccessToken } from '#features/access-tokens/server/access-tokens';
+import { CallerError } from '#features/refusals/server/refusal';
+import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { reportError } from '#libs/analytics/server/report-error';
 import handler from './handler';
 import { createMcpServer } from './server';
@@ -17,8 +17,10 @@ vi.mock('./server', async (importOriginal) => {
 
   return { createMcpServer: vi.fn(original.createMcpServer) };
 });
-vi.mock('../services/encryption-key', () => ({ openEncryptionKey: vi.fn() }));
-vi.mock('../services/access-tokens', () => ({
+vi.mock('#features/encryption-keys/server/encryption-key', () => ({
+  openEncryptionKey: vi.fn(),
+}));
+vi.mock('#features/access-tokens/server/access-tokens', () => ({
   authenticateAccessToken: vi.fn(),
 }));
 

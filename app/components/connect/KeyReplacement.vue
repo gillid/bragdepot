@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { KeyReplacement } from '#shared/encryption/replacement';
+import type { KeyReplacement } from '#features/encryption-keys/shared/replacement';
 
 const props = defineProps<{
   isBusy: boolean;

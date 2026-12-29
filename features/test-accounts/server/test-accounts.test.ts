@@ -2,7 +2,7 @@ import { createApp, eventHandler, toWebHandler, type H3Event } from 'h3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { track } from '#libs/analytics/server/track';
 import { deleteAuthUser } from '#libs/supabase-auth/server/admin';
-import { createTestUser, listTestUsers } from '../auth/test-users';
+import { createTestUser, listTestUsers } from './test-users';
 import { reportError } from '#libs/analytics/server/report-error';
 import { recordAccount } from '#features/accounts/server/account';
 import { createTestAccount, deleteTestAccounts } from './test-accounts';
@@ -11,19 +11,23 @@ vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 vi.mock('#libs/supabase-auth/server/admin', () => ({
   deleteAuthUser: vi.fn(),
 }));
-vi.mock('../auth/test-users', () => ({
+vi.mock('./test-users', () => ({
   createTestUser: vi.fn(),
   listTestUsers: vi.fn(),
 }));
 vi.mock('#libs/analytics/server/report-error', () => ({
   reportError: vi.fn(),
 }));
-vi.mock('./access-tokens', () => ({ generateAccessToken: vi.fn() }));
+vi.mock('#features/access-tokens/server/access-tokens', () => ({
+  generateAccessToken: vi.fn(),
+}));
 vi.mock('#features/accounts/server/account', () => ({
   recordAccount: vi.fn(),
 }));
-vi.mock('./encryption-key', () => ({ registerEncryptionKey: vi.fn() }));
-vi.mock('../db/usage', () => ({ insertUsage: vi.fn() }));
+vi.mock('#features/encryption-keys/server/encryption-key', () => ({
+  registerEncryptionKey: vi.fn(),
+}));
+vi.mock('#features/usage/server/queries', () => ({ insertUsage: vi.fn() }));
 
 const userId = '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11';
 const tag = '7d9d1b52-57a4-4a43-9a53-0e4f4a0c9b77';

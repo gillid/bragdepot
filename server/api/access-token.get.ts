@@ -1,4 +1,4 @@
-import { getAccessTokenState } from '../services/access-tokens';
+import { getAccessTokenState } from '#features/access-tokens/server/access-tokens';
 import { requireUser } from '#features/accounts/server/require-user';
 
 export default defineEventHandler((event) =>

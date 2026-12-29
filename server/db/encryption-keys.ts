@@ -1,7 +1,10 @@
 import { eq, sql } from 'drizzle-orm';
 import { inTransaction } from '#libs/db/server/client';
 import { entries } from '#libs/db/server/schema';
-import { lockKeyHash, saveKeyHash } from './key-hashes';
+import {
+  lockKeyHash,
+  saveKeyHash,
+} from '#features/encryption-keys/server/queries';
 
 const BATCH = 500;
 

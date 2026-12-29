@@ -1,4 +1,4 @@
-import type { KeyReplacement } from '#shared/encryption/replacement';
+import type { KeyReplacement } from '#features/encryption-keys/shared/replacement';
 import { createError, type H3Event } from 'h3';
 import { requireShownAccount } from '#features/accounts/server/require-shown-account';
 import { track } from '#libs/analytics/server/track';
@@ -11,7 +11,7 @@ import {
   encryptPayload,
 } from '#libs/encryption/server/payload';
 import { discardEntries, reencryptEntries } from '../db/encryption-keys';
-import { registerEncryptionKey } from './encryption-key';
+import { registerEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 
 export interface KeyChange {
   // The account the page shows.

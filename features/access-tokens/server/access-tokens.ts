@@ -1,15 +1,7 @@
 import { createError, type H3Event } from 'h3';
 import { track } from '#libs/analytics/server/track';
-import {
-  createAccessToken,
-  hashAccessToken,
-  readBearerToken,
-} from '../auth/access-token';
-import {
-  readTokenState,
-  recordTokenUse,
-  saveTokenHash,
-} from '../db/access-tokens';
+import { createAccessToken, hashAccessToken, readBearerToken } from './token';
+import { readTokenState, recordTokenUse, saveTokenHash } from './queries';
 import { ensureAccount } from '#features/accounts/server/account';
 import { requireShownAccount } from '#features/accounts/server/require-shown-account';
 

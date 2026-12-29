@@ -1,7 +1,7 @@
 import type { H3Event } from 'h3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { track } from '#libs/analytics/server/track';
-import { CallerError } from '../services/caller-error';
+import { CallerError } from '#features/refusals/server/refusal';
 import { reportError } from '#libs/analytics/server/report-error';
 import { toolResult } from './tool-result';
 

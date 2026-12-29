@@ -5,12 +5,9 @@ import {
   hashEncryptionKey,
   readEncryptionKey,
 } from '#libs/encryption/server/encryption-key';
-import {
-  readEncryptionKeyHash,
-  saveFirstEncryptionKeyHash,
-} from '../db/key-hashes';
+import { readEncryptionKeyHash, saveFirstEncryptionKeyHash } from './queries';
 import { ensureAccount } from '#features/accounts/server/account';
-import { CallerError } from './caller-error';
+import { CallerError } from '#features/refusals/server/refusal';
 
 export async function registerEncryptionKey(
   event: H3Event,

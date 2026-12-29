@@ -3,16 +3,12 @@ import type { H3Event } from 'h3';
 import { track } from '#libs/analytics/server/track';
 import { deleteAuthUser } from '#libs/supabase-auth/server/admin';
 import { createAuthClient } from '#libs/supabase-auth/server/client';
-import {
-  createSignInToken,
-  createTestUser,
-  listTestUsers,
-} from '../auth/test-users';
-import { insertUsage } from '../db/usage';
+import { createSignInToken, createTestUser, listTestUsers } from './test-users';
+import { insertUsage } from '#features/usage/server/queries';
 import { reportError } from '#libs/analytics/server/report-error';
-import { generateAccessToken } from './access-tokens';
+import { generateAccessToken } from '#features/access-tokens/server/access-tokens';
 import { recordAccount } from '#features/accounts/server/account';
-import { registerEncryptionKey } from './encryption-key';
+import { registerEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 
 // Longer than any test run, so a sweep cannot take an account that is in use.
 const ABANDONED_AFTER_MS = 60 * 60 * 1000;

@@ -1,6 +1,6 @@
-import { deleteTestAccounts } from '../../services/test-accounts';
-import { requireTestAccess } from '../../utils/require-test-access';
-import { testAccountBodySchema } from '../../utils/test-account-body';
+import { deleteTestAccounts } from '#features/test-accounts/server/test-accounts';
+import { requireTestAccess } from '#features/test-accounts/server/require-test-access';
+import { testAccountBodySchema } from '#features/test-accounts/server/test-account-body';
 
 export default defineEventHandler(async (event) => {
   requireTestAccess(event);

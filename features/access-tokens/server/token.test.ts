@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  createAccessToken,
-  hashAccessToken,
-  readBearerToken,
-} from './access-token';
+import { createAccessToken, hashAccessToken, readBearerToken } from './token';
 
 const token = `bd_${'a'.repeat(43)}`;
 

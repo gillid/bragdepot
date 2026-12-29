@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { insertUsageWithinWeek, takeBurstSlot } from '../db/usage';
+import { insertUsageWithinWeek, takeBurstSlot } from './queries';
 import { takeCall, takeWeeklyPush } from './limits';
 
-vi.mock('../db/usage', () => ({
+vi.mock('./queries', () => ({
   takeBurstSlot: vi.fn(),
   insertUsageWithinWeek: vi.fn(),
 }));
