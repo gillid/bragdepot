@@ -1,52 +1,9 @@
-import { and, eq, isNull, or, sql } from 'drizzle-orm';
-import { inTransaction, useDatabase } from '#libs/db/server/client';
-import { entries, users } from '#libs/db/server/schema';
-import type { Transaction } from '#libs/db/server/transaction';
+import { eq, sql } from 'drizzle-orm';
+import { inTransaction } from '#libs/db/server/client';
+import { entries } from '#libs/db/server/schema';
+import { lockKeyHash, saveKeyHash } from './key-hashes';
 
 const BATCH = 500;
-
-// False when another key is set, which only a replacement may change.
-export async function saveFirstEncryptionKeyHash(userId: string, hash: Buffer) {
-  const saved = await useDatabase()
-    .update(users)
-    .set({ encryptionKeyHash: hash })
-    .where(
-      and(
-        eq(users.id, userId),
-        or(isNull(users.encryptionKeyHash), eq(users.encryptionKeyHash, hash))
-      )
-    )
-    .returning({ id: users.id });
-
-  return saved.length > 0;
-}
-
-export async function readEncryptionKeyHash(userId: string) {
-  const [row] = await useDatabase()
-    .select({ hash: users.encryptionKeyHash })
-    .from(users)
-    .where(eq(users.id, userId));
-
-  return row?.hash ?? undefined;
-}
-
-// Holds off pushes and other replacements until the transaction ends.
-async function lockKeyHash(tx: Transaction, userId: string) {
-  const [row] = await tx
-    .select({ hash: users.encryptionKeyHash })
-    .from(users)
-    .where(eq(users.id, userId))
-    .for('no key update');
-
-  return row?.hash ?? undefined;
-}
-
-function saveKeyHash(tx: Transaction, userId: string, hash: Buffer) {
-  return tx
-    .update(users)
-    .set({ encryptionKeyHash: hash })
-    .where(eq(users.id, userId));
-}
 
 // All or nothing, and safe to repeat. False when `current` is not the key in use.
 export function reencryptEntries(

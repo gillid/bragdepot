@@ -1,4 +1,4 @@
-import { and, eq, gte, sql } from 'drizzle-orm';
+import { and, eq, gte, lte, sql } from 'drizzle-orm';
 import { inTransaction, useDatabase } from '#libs/db/server/client';
 import { usage, users } from '#libs/db/server/schema';
 
@@ -45,4 +45,24 @@ export function insertUsageWithinWeek(
 
     return true;
   });
+}
+
+const seconds = (count: number) => sql`make_interval(secs => ${count})`;
+
+// A GCRA in one statement, so that concurrent calls cannot share a slot. False when none is free.
+export async function takeBurstSlot(
+  userId: string,
+  burst: number,
+  refillSeconds: number
+) {
+  const latest = sql`now() + ${seconds((burst - 1) * refillSeconds)}`;
+  const taken = await useDatabase()
+    .update(users)
+    .set({
+      rateLimitAt: sql`greatest(${users.rateLimitAt}, now()) + ${seconds(refillSeconds)}`,
+    })
+    .where(and(eq(users.id, userId), lte(users.rateLimitAt, latest)))
+    .returning({ id: users.id });
+
+  return taken.length > 0;
 }

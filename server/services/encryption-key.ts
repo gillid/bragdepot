@@ -8,7 +8,7 @@ import {
 import {
   readEncryptionKeyHash,
   saveFirstEncryptionKeyHash,
-} from '../db/encryption-keys';
+} from '../db/key-hashes';
 import { ensureAccount } from '#features/accounts/server/account';
 import { CallerError } from './caller-error';
 

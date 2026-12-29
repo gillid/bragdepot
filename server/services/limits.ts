@@ -1,5 +1,4 @@
-import { takeBurstSlot } from '../db/limits';
-import { insertUsageWithinWeek } from '../db/usage';
+import { insertUsageWithinWeek, takeBurstSlot } from '../db/usage';
 import { CallerError } from './caller-error';
 
 const BURST = 10;

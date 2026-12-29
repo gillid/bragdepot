@@ -1,13 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { takeBurstSlot } from '../db/limits';
-import { insertUsageWithinWeek } from '../db/usage';
+import { insertUsageWithinWeek, takeBurstSlot } from '../db/usage';
 import { takeCall, takeWeeklyPush } from './limits';
 
-vi.mock('../db/limits', () => ({
+vi.mock('../db/usage', () => ({
   takeBurstSlot: vi.fn(),
+  insertUsageWithinWeek: vi.fn(),
 }));
-
-vi.mock('../db/usage', () => ({ insertUsageWithinWeek: vi.fn() }));
 
 const userId = '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11';
 
