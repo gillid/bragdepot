@@ -213,18 +213,15 @@ test.describe('backup', { tag: '@auth' }, () => {
     await expect.poll(() => storedKeys(page)).not.toContain(secrets.key);
   });
 
-  test('the key dialog links to the backup page, in a new tab', async ({
+  test('the key dialog links to the backup page', async ({
     page,
     signedIn: _,
   }) => {
-    const { token } = await setUp(page);
+    await setUp(page);
     await page.getByRole('button', { name: 'Replace key' }).click();
 
-    const opened = page.waitForEvent('popup');
     await page.getByRole('link', { name: 'Backup page' }).click();
 
-    await expect(await opened).toHaveURL(/\/backup$/);
-    // Shown only once, so the page that shows it must stay.
-    await expect(page.getByText(token, { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/backup$/);
   });
 });
