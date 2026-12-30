@@ -42,8 +42,8 @@ async function deleteAccount() {
       <h2 id="delete-account">Delete account</h2>
       <p class="mt-2 text-muted">
         Removes your account and your entries, at once. This cannot be undone. A
-        hash of your GitHub id and this week's push count are kept, to enforce
-        limits.
+        hash of your GitHub id and your weekly push count are kept afterwards,
+        to enforce limits and prevent abuse.
       </p>
       <UModal
         v-model:open="isOpen"
