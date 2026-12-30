@@ -2,7 +2,7 @@ import {
   decryptPayload,
   encryptPayload,
 } from '#libs/encryption/server/payload';
-import { entryContentSchema, type EntryContent } from './content';
+import { entryContentSchema, type EntryContent } from '../shared/content';
 
 interface EntryOwner {
   userId: string;

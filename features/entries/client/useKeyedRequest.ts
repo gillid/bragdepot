@@ -4,7 +4,7 @@ import {
   rememberKey,
 } from '#features/encryption-keys/client/remembered-key';
 import { isRefusal } from '#libs/http/client/is-refusal';
-import { backupFailureTitle, WRONG_KEY_TITLE } from './backup-failure-title';
+import { keyedFailureTitle, WRONG_KEY_TITLE } from './keyed-failure-title';
 
 // A header takes no other characters, such as an invisible one pasted along.
 const SENDABLE = /^[!-~]+$/;
@@ -30,7 +30,7 @@ export function useKeyedRequest() {
       if (isRefusal(error, 'wrong_key')) forgetKey(userId, key);
       // Cleared by useSessionApi when the session has ended, and it has already moved on.
       if (currentUser.value) {
-        const title = backupFailureTitle(error, fallbackTitle(error));
+        const title = keyedFailureTitle(error, fallbackTitle(error));
         toast.add({ title, color: 'error' });
       }
       return false;
