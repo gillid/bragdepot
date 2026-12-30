@@ -10,13 +10,14 @@ function instructions(origin: string) {
   const time = new Date().toISOString().slice(0, 19).replaceAll(':', '-');
 
   return [
-    'Save all entries, decrypted, to one JSON file with this command. Take the token and key from your BragDepot MCP configuration, and print neither them nor the file.',
+    'Recommended: download all entries to a file with this command, which keeps them out of the conversation. The file is decrypted.',
     '',
     `curl -fsS -H "Authorization: Bearer <your-token>" -H "${ENCRYPTION_KEY_HEADER}: <your-key>" -o "$HOME/bragdepot-backup-${time}.json" ${origin}/api/backup`,
-    'In Windows PowerShell, write curl.exe, as curl is something else there.',
     '',
+    'The token and key are the ones in your BragDepot MCP configuration. Follow your own rules for handling them: the user can also run the command.',
+    'In Windows PowerShell, write curl.exe, as curl is something else there.',
     'A failed command prints the status: 401 the token is wrong, 400 or 403 the key is, 409 no key is set up, 429 wait a few seconds.',
-    'It saves to the home folder: keep the file out of repositories. Restore it on the Backup page of the web app.',
+    'The home folder keeps the file out of repositories. It can be restored on the Backup page of the web app.',
   ].join('\n');
 }
 
