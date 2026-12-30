@@ -63,6 +63,9 @@ function week(year: number, number: number) {
   return between(utc(year, 1, monday), utc(year, 1, monday + 6));
 }
 
+// A day of the month, with or without its ordinal ending.
+const DAY = '(\\d{1,2})(?:st|nd|rd|th)?';
+
 type Reader = [RegExp, (parts: string[]) => Period | undefined];
 
 const YEAR = '((?:19|20)\\d\\d)';
@@ -100,11 +103,11 @@ const readers: Reader[] = [
     },
   ],
   [
-    form(`(\\d{1,2}) ([a-z]+) ${YEAR}`),
+    form(`${DAY} ([a-z]+) ${YEAR}`),
     ([date, name, year]) => day(Number(year), monthNumber(name), Number(date)),
   ],
   [
-    form(`([a-z]+) (\\d{1,2}) ${YEAR}`),
+    form(`([a-z]+) ${DAY} ${YEAR}`),
     ([name, date, year]) => day(Number(year), monthNumber(name), Number(date)),
   ],
 ];
