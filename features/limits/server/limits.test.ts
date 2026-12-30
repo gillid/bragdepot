@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Transaction } from '#libs/db/server/transaction';
 import { accountHash } from './account-hash';
 import { insertPushWithinWeek, storedBytes, takeBurstSlot } from './queries';
 import {
+  hasStorageRoom,
   requireShortEntry,
   requireStorageFits,
   requireStorageLeft,
@@ -83,6 +85,15 @@ describe('storage', () => {
       code: 'storage_full',
       message: expect.stringContaining('Storage limit of 3 MB reached.'),
     });
+  });
+
+  it('has room for a push up to 3 MB and no further', async () => {
+    // The stored bytes are mocked, so the transaction is never used.
+    const tx = {} as Transaction;
+    vi.mocked(storedBytes).mockResolvedValue(2_999_000);
+
+    expect(await hasStorageRoom(tx, userId, 1_000)).toBe(true);
+    expect(await hasStorageRoom(tx, userId, 1_001)).toBe(false);
   });
 
   it('takes a restore of 3 MB and no more', () => {

@@ -10,6 +10,11 @@ describe('backupFailureTitle', () => {
     ['malformed_key', 'That is not your current key. Nothing changed.'],
     ['no_key_set', 'No key is set up. Set one up on the Connect page.'],
     ['burst_limit', 'Too many calls. Try again in a few seconds.'],
+    ['entry_too_long', 'An entry is over 1000 characters. Nothing changed.'],
+    [
+      'storage_full',
+      'These entries are over the storage limit of 3 MB. Nothing changed.',
+    ],
     [
       'account_changed',
       'You are now logged in to another account. Reload the page.',
