@@ -85,7 +85,9 @@ function askToDelete(entry: Entry) {
 // The button that opened a dialog can be gone afterwards, which would drop keyboard focus.
 function restoreFocus(event: Event) {
   event.preventDefault();
-  (opener?.isConnected ? opener : status.value)?.focus();
+  if (opener?.isConnected) opener.focus();
+  // Without scrolling, or the reader would lose their place to reach the count.
+  else status.value?.focus({ preventScroll: true });
 }
 </script>
 

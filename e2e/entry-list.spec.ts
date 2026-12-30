@@ -57,6 +57,16 @@ test.describe('entries page', { tag: '@auth' }, () => {
     await expect(edit).toBeFocused();
     await expect(cards.first()).toContainText('Shipped billing');
 
+    // Filling a gap removes its badge: focus moves to the count, and the page stays put.
+    await page.setViewportSize({ width: 1280, height: 300 });
+    await cards.last().getByRole('button', { name: 'Lacks: problem' }).click();
+    await form.getByLabel('Problem').fill('Requests failed');
+    await page.keyboard.press('Control+Enter');
+    await expect(form).toBeHidden();
+    await expect(page.getByText('2 of 2 entries')).toBeFocused();
+    await expect(page.getByText('2 of 2 entries')).not.toBeInViewport();
+    await page.setViewportSize({ width: 1280, height: 720 });
+
     // The key is remembered for the tab, so a reload asks for nothing.
     await page.reload({ waitUntil: 'networkidle' });
     await expect(cards).toHaveCount(2);
