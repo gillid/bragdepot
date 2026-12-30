@@ -26,7 +26,7 @@ Pulls and export start the same way:
 
 ## Push
 
-Push only adds entries. It never reads, changes or deletes stored ones, so it costs the same however many there are, and earlier entries do not reach the LLM. Duplicates and corrections are therefore stored too, and are resolved on pull, where the newer entry wins.
+Push only adds entries. It never decrypts, changes or deletes stored ones, so earlier entries do not reach the LLM. It only adds up their stored size, to hold the storage limit (see `product.md`). Duplicates and corrections are therefore stored too, and are resolved on pull, where the newer entry wins.
 
 The LLM turns the notes into the entries to add, filtering noise. The server validates them, encrypts them and writes them to the database. The MCP client gets back a short summary, which names anything useful that is missing, such as scale.
 
