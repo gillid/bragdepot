@@ -48,11 +48,32 @@ describe('backup', () => {
   it('stores a restored entry encrypted, and exports it back', async () => {
     await restore();
     const [, , stored = []] = vi.mocked(replaceEntries).mock.lastCall ?? [];
-    vi.mocked(readEntries).mockResolvedValue(stored);
+    vi.mocked(readEntries).mockResolvedValue(
+      stored.map((row) => ({ ...row, updatedAt: row.createdAt }))
+    );
 
     expect(stored[0]?.payload.includes('Fixed a timeout')).toBe(false);
     expect((await exportBackup(event, userId, 'key', 'web')).entries).toEqual([
       entry,
+    ]);
+  });
+
+  it('keeps when a restored entry was edited', async () => {
+    const edited = { ...entry, editedAt: '2026-04-01T10:00:00.000Z' };
+    await restoreBackup(event, userId, 'key', {
+      userId,
+      backup: { ...backup, entries: [edited] },
+    });
+    const [, , stored = []] = vi.mocked(replaceEntries).mock.lastCall ?? [];
+    vi.mocked(readEntries).mockResolvedValue(
+      stored.map((row) => ({
+        ...row,
+        updatedAt: row.editedAt ?? row.createdAt,
+      }))
+    );
+
+    expect((await exportBackup(event, userId, 'key', 'web')).entries).toEqual([
+      edited,
     ]);
   });
 

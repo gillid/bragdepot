@@ -15,6 +15,7 @@ export function readEntries(userId: string) {
       id: entries.id,
       payload: entries.payload,
       createdAt: entries.createdAt,
+      updatedAt: entries.updatedAt,
     })
     .from(entries)
     .where(eq(entries.userId, userId))
@@ -89,7 +90,7 @@ export async function removeEntry(userId: string, entryId: string) {
 export function replaceEntries(
   userId: string,
   keyHash: Buffer,
-  restored: { id: string; payload: Buffer; createdAt: Date }[]
+  restored: { id: string; payload: Buffer; createdAt: Date; editedAt?: Date }[]
 ) {
   return inTransaction(async (tx) => {
     // Alone, so that no push lands between the deletion and the insert.
@@ -99,10 +100,10 @@ export function replaceEntries(
     await tx.delete(entries).where(eq(entries.userId, userId));
     for (let start = 0; start < restored.length; start += BATCH) {
       await tx.insert(entries).values(
-        restored.slice(start, start + BATCH).map((entry) => ({
+        restored.slice(start, start + BATCH).map(({ editedAt, ...entry }) => ({
           ...entry,
           userId,
-          updatedAt: entry.createdAt,
+          updatedAt: editedAt ?? entry.createdAt,
         }))
       );
     }

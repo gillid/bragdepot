@@ -49,9 +49,12 @@ test.describe('entries page', { tag: '@auth' }, () => {
     await expect(form).toBeHidden();
     await expect(cards.first()).toContainText('Revenue up');
     await expect(cards.first()).not.toContainText('Lacks: result');
-    expect((await callTool(page, secrets, 'pull')).text).toContain(
-      'Revenue up'
-    );
+    // When it was edited is told only on request.
+    const withMetadata = await callTool(page, secrets, 'pull', {
+      metadata: true,
+    });
+    expect(withMetadata.text).toContain('Revenue up');
+    expect(withMetadata.text).toContain('editedAt');
 
     const edit = cards.first().getByRole('button', { name: 'Edit' });
     await edit.click();
@@ -86,6 +89,7 @@ test.describe('entries page', { tag: '@auth' }, () => {
     const pulled = (await callTool(page, secrets, 'pull')).text;
     expect(pulled).toContain('Shipped billing');
     expect(pulled).not.toContain('Fixed a timeout');
+    expect(pulled).not.toContain('editedAt');
 
     await page.getByRole('searchbox').fill('no such words');
     await page.getByRole('button', { name: 'Clear search and filter' }).click();

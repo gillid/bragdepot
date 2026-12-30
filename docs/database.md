@@ -9,6 +9,7 @@ description: Data model, database environments, local setup, connection, migrati
 The tables are defined in `libs/db/server/schema.ts`. What the columns do not say:
 
 - **A user row** shares its id with the Supabase Auth account, and deleting that account removes the user's rows from the app's tables.
+- **An entry was edited** when `updated_at` is later than `created_at`. Replacing the key leaves it alone, and a restore brings it back from the file.
 - **An entry's content is one encrypted payload:** `action`, and optionally `problem`, `result` and `occurred`. Every read fetches and decrypts all entries anyway (see `entry-processing.md`), so no query needs any of them in plaintext. What stays visible is listed in `security-and-privacy.md`.
 - **`encryption_key_hash`** checks the encryption key without storing it (see `security-and-privacy.md`).
 - **`occurred`** is as precise as what is known: a day, week, month, quarter or year. It is short free text, because a required format would make pushes fail over how a date is written, and pulls are framed by an LLM that reads any of them. An unknown date stays absent and is never filled in from the push date. Where dates are compared, a period is read from the text as it is needed (`features/entries/shared/occurred.ts`), so nothing derived is stored. It reads English and year-first forms only, and does not guess: relative text, a month without a year and all-numeric dates with the year last give none.

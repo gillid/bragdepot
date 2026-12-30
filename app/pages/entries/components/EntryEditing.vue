@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { EntryContent } from '#features/entries/shared/content';
 import type { Entry } from '#features/entries/shared/entry';
-import { contentOf, draftOf } from '#features/entries/client/entry-draft';
+import {
+  contentOf,
+  draftOf,
+  isUnchanged,
+} from '#features/entries/client/entry-draft';
 import type { OptionalField } from '#features/entries/client/entry-list';
 import { readPeriod } from '#features/entries/shared/occurred';
 import { entryLength } from '#features/limits/shared/entry-length';
@@ -40,11 +44,16 @@ watch(
 );
 
 async function save() {
-  const id = props.target?.entry.id;
-  if (!id || !canSave.value || isBusy.value) return;
+  const entry = props.target?.entry;
+  if (!entry || !canSave.value || isBusy.value) return;
+
+  if (isUnchanged(draft, entry)) {
+    emit('close');
+    return;
+  }
 
   isBusy.value = true;
-  const isSaved = await props.update(id, content.value);
+  const isSaved = await props.update(entry.id, content.value);
   isBusy.value = false;
   if (!isSaved) {
     // Disabling the fields dropped focus, and the shortcuts only hear keys from inside.

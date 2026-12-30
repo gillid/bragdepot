@@ -16,6 +16,11 @@ export function draftOf({
   return { action, problem, result, occurred };
 }
 
+// As the form would save it, so that saving nothing new does not count as an edit.
+export const isUnchanged = (draft: EntryDraft, saved: EntryContent) =>
+  JSON.stringify(contentOf(draft)) ===
+  JSON.stringify(contentOf(draftOf(saved)));
+
 // A blank field is one the entry lacks.
 export function contentOf(draft: EntryDraft): EntryContent {
   return {

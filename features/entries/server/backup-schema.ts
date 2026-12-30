@@ -4,6 +4,7 @@ import { entryContentSchema } from '../shared/content';
 
 const backupEntrySchema = entryContentSchema.extend({
   createdAt: z.iso.datetime({ offset: true }),
+  editedAt: z.iso.datetime({ offset: true }).optional(),
 });
 
 export const backupSchema = z.object({

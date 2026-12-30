@@ -29,11 +29,17 @@ export function restoreBackup(
     await takeCall(userId);
     const key = await openEncryptionKey(userId, keyText);
     backup.entries.forEach(requireShortEntry);
-    const restored = backup.entries.map(({ createdAt, ...content }) => {
+    const restored = backup.entries.map((entry) => {
+      const { createdAt, editedAt, ...content } = entry;
       const id = randomUUID();
       const payload = sealEntry(key, { userId, entryId: id }, content);
 
-      return { id, payload, createdAt: new Date(createdAt) };
+      return {
+        id,
+        payload,
+        createdAt: new Date(createdAt),
+        editedAt: editedAt ? new Date(editedAt) : undefined,
+      };
     });
     requireStorageFits(
       restored.reduce((sum, { payload }) => sum + payload.length, 0)
