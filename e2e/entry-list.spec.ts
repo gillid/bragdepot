@@ -31,6 +31,16 @@ test.describe('entries page', { tag: '@auth' }, () => {
     await expect(form.getByLabel('Result')).toBeFocused();
     await form.getByLabel('Result').fill('Revenue up');
     await expectNoViolations(page);
+    // Neither an input method's Escape nor a failed save may take the shortcuts away.
+    await form
+      .getByLabel('Result')
+      .dispatchEvent('keydown', { key: 'Escape', isComposing: true });
+    await expect(form).toBeVisible();
+    await page.route('**/api/entries/*', (route) => route.abort());
+    await page.keyboard.press('Control+Enter');
+    await expect(page.getByText('Saving failed.').first()).toBeVisible();
+    await expect(form.getByLabel('Result')).toBeFocused();
+    await page.unroute('**/api/entries/*');
     await page.keyboard.press('Control+Enter');
     await expect(form).toBeHidden();
     await expect(cards.first()).toContainText('Revenue up');
@@ -62,5 +72,12 @@ test.describe('entries page', { tag: '@auth' }, () => {
     const pulled = (await callTool(page, secrets, 'pull')).text;
     expect(pulled).toContain('Shipped billing');
     expect(pulled).not.toContain('Fixed a timeout');
+
+    await page.getByRole('searchbox').fill('no such words');
+    await page.getByRole('button', { name: 'Clear search and filter' }).click();
+    await expect(page.getByText('1 of 1 entries')).toBeFocused();
+    await cards.first().getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('button', { name: 'Delete for good' }).click();
+    await expect(page.getByText('No entries yet.')).toBeFocused();
   });
 });

@@ -49,13 +49,26 @@ async function save() {
   isBusy.value = true;
   const isSaved = await props.update(id, content.value);
   isBusy.value = false;
-  if (!isSaved) return;
+  if (!isSaved) {
+    // Disabling the fields dropped focus, and the shortcuts only hear keys from inside.
+    await nextTick();
+    focusField();
+    return;
+  }
 
   toast.add({ title: 'Saved ✓' });
   emit('close');
 }
 
+function focusField() {
+  form.value
+    ?.querySelector<HTMLElement>(`[name="${props.target?.field}"]`)
+    ?.focus();
+}
+
 function onKeydown(event: KeyboardEvent) {
+  // While an input method composes, these keys are its own.
+  if (event.isComposing) return;
   if (event.key === 'Escape' && !isBusy.value) emit('close');
   if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
     event.preventDefault();
@@ -65,9 +78,7 @@ function onKeydown(event: KeyboardEvent) {
 
 function onOpenAutoFocus(event: Event) {
   event.preventDefault();
-  form.value
-    ?.querySelector<HTMLElement>(`[name="${props.target?.field}"]`)
-    ?.focus();
+  focusField();
 }
 
 // A variable, since the modal's content type leaves out DOM listeners such as onKeydown.

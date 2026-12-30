@@ -58,6 +58,8 @@ const filters = computed(() => {
 function clear() {
   search.value = '';
   filter.value = 'all';
+  // The button that was pressed goes away with the empty result.
+  status.value?.focus();
 }
 
 const editing = shallowRef<{ entry: Entry; field: 'action' | OptionalField }>();
@@ -89,7 +91,7 @@ function restoreFocus(event: Event) {
 
 <template>
   <div>
-    <p v-if="!entries.length" class="text-muted">
+    <p v-if="!entries.length" ref="status" tabindex="-1" class="text-muted">
       No entries yet.
       <ULink to="/connect" class="underline">Connect your agent</ULink> and push
       one.
