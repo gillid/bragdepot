@@ -45,6 +45,8 @@ test.describe('entries page', { tag: '@auth' }, () => {
     await cards.first().getByRole('button', { name: 'Lacks: result' }).click();
     const form = page.getByRole('dialog', { name: 'Edit entry' });
     await expect(form.getByLabel('Result')).toBeFocused();
+    await form.getByLabel('Result').fill('x'.repeat(1001));
+    await expect(form.getByText('Too long to save.')).toBeAttached();
     await form.getByLabel('Result').fill('Revenue up');
     await expectNoViolations(page);
     // Neither an input method's Escape nor a failed save may take the shortcuts away.

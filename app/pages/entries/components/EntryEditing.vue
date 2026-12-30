@@ -176,6 +176,10 @@ const listeners = {
         {{ length }} / {{ MAX_ENTRY_LENGTH }}
         <span class="sr-only">characters</span>
       </p>
+      <!-- Always there, as a region added along with its text is not announced. -->
+      <p role="status" class="sr-only">
+        {{ isTooLong ? 'Too long to save.' : '' }}
+      </p>
     </template>
   </UModal>
 </template>
