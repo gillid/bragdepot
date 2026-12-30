@@ -26,6 +26,7 @@ test.describe('entries page', { tag: '@auth' }, () => {
     await page.getByLabel('Current key').fill(secrets.key);
     await page.getByRole('button', { name: 'Show entries' }).click();
     await expect(cards).toHaveCount(2);
+    await expect(page.getByText('2 of 2 entries')).toBeFocused();
     await expect(cards.first()).toContainText('Shipped billing');
     await expect(cards.first()).toContainText('Lacks: result');
     await expectNoViolations(page);

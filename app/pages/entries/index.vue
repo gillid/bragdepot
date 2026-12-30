@@ -16,6 +16,15 @@ const isBusy = ref(false);
 // Unknown until mounted, since the server render has no session storage.
 const isChecked = ref(false);
 
+// Set when the form opened the list, taking the focused control with it.
+const isUnlocked = ref(false);
+
+function unlock(key: string) {
+  // Before loading, since the list mounts as soon as the entries arrive.
+  isUnlocked.value = true;
+  return open(key);
+}
+
 async function open(key: string) {
   if (!key) return;
 
@@ -39,6 +48,7 @@ onMounted(async () => {
     <EntryList
       v-if="entries"
       :entries="entries"
+      :is-focused="isUnlocked"
       :update="update"
       :remove="remove"
     />
@@ -57,7 +67,7 @@ onMounted(async () => {
     <form
       v-else-if="isChecked"
       class="space-y-4"
-      @submit.prevent="open(typedKey.trim())"
+      @submit.prevent="unlock(typedKey.trim())"
     >
       <p class="text-muted">Your entries are encrypted. Enter your key.</p>
       <KeyField v-model="typedKey" :is-disabled="isBusy" is-required />

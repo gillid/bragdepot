@@ -17,6 +17,8 @@ import EntryEditing from './EntryEditing.vue';
 
 const props = defineProps<{
   entries: Entry[];
+  // Whether to take focus on arrival.
+  isFocused: boolean;
   update: (id: string, content: EntryContent) => Promise<boolean>;
   remove: (id: string) => Promise<boolean>;
 }>();
@@ -92,6 +94,10 @@ const editing = shallowRef<{ entry: Entry; field: 'action' | OptionalField }>();
 const deleting = shallowRef<Entry>();
 const status = useTemplateRef('status');
 let opener: HTMLElement | undefined;
+
+onMounted(() => {
+  if (props.isFocused) status.value?.focus({ preventScroll: true });
+});
 
 function rememberOpener() {
   const { activeElement } = document;
