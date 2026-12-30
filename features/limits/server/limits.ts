@@ -54,7 +54,7 @@ export async function takeWeeklyPush(userId: string) {
 export function storageFull() {
   return new Refusal(
     'storage_full',
-    `Storage limit of ${STORAGE_LIMIT_LABEL} reached. Nothing was saved. To free space, download a backup on the Backup page, remove entries from the file and restore it.`,
+    `Storage limit of ${STORAGE_LIMIT_LABEL} reached. Nothing was saved. To free space, delete entries on the Entries page of the web app.`,
     413
   );
 }
