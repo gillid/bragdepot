@@ -2,6 +2,7 @@ import type { H3Event } from 'h3';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { requireShortEntry } from '#features/limits/server/limits';
+import { Refusal } from '#libs/http/server/refusal';
 import { track } from '#libs/analytics/server/track';
 import { deleteEntry } from './delete-entry';
 import { removeEntry, replaceEntry } from './queries';
@@ -14,7 +15,7 @@ vi.mock('#features/encryption-keys/server/encryption-key', () => ({
 vi.mock('#features/limits/server/limits', () => ({
   takeCall: vi.fn(),
   requireShortEntry: vi.fn(),
-  storageFull: vi.fn(),
+  storageFull: () => new Refusal('storage_full', 'Full.', 413),
 }));
 vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 vi.mock('./queries', () => ({ replaceEntry: vi.fn(), removeEntry: vi.fn() }));
@@ -84,6 +85,7 @@ describe('changing an entry', () => {
   it.each([
     ['wrong_key', 'wrong_key'],
     ['not_found', 'entry_not_found'],
+    ['storage_full', 'storage_full'],
   ] as const)('refuses when the save finds %s', async (found, code) => {
     vi.mocked(replaceEntry).mockResolvedValue(found);
 

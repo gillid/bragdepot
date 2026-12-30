@@ -70,6 +70,9 @@ export async function hasStorageRoom(
   userId: string,
   addedBytes: number
 ) {
+  // What takes no more room is always taken, so that a full account can still trim.
+  if (addedBytes <= 0) return true;
+
   return (await storedBytes(userId, tx)) + addedBytes <= MAX_STORAGE_BYTES;
 }
 

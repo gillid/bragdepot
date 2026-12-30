@@ -65,9 +65,8 @@ export function replaceEntry(
       .from(entries)
       .where(ownEntry(userId, id));
     if (!previous) return 'not_found';
-    // A shorter entry is always taken, so that a full account can still trim.
     const grown = payload.length - previous.payload.length;
-    if (grown > 0 && !(await hasStorageRoom(tx, userId, grown))) {
+    if (!(await hasStorageRoom(tx, userId, grown))) {
       return 'storage_full';
     }
 
