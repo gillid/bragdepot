@@ -63,5 +63,7 @@ onMounted(async () => {
       <KeyField v-model="typedKey" :is-disabled="isBusy" />
       <UButton type="submit" label="Show entries" :loading="isBusy" />
     </form>
+
+    <p v-else role="status" class="text-muted">Loading…</p>
   </div>
 </template>
