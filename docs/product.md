@@ -41,7 +41,7 @@ Users can download a complete backup of their entries as a single JSON file and 
 - **Where:** the Backup page does both, and the dialog that replaces the key advises a backup first, with a link there. An agent can only export: its `backup` tool says how to request the file over HTTP, so that the entries need not pass through the model.
 - **Key:** a restore encrypts with the current key, which the user sends and the server checks, so a mistyped key cannot replace readable entries. Whoever lost the key sets a new one first, then restores.
 - **File:** `format` (`bragdepot-backup`), `version` (1), `exportedAt`, and `entries`, each with `action`, optionally `problem`, `result` and `occurred`, and `createdAt`. A restored entry keeps its `createdAt`, so newer still wins, and gets a new id.
-- **Size:** a restore takes the file in one request, and Vercel stops request and unstreamed response bodies at 4.5 MB (about 10,000 typical entries): a larger file is refused, and a larger account cannot be exported either.
+- **Size:** a restore takes the file in one request of at most 4 MB, under the 4.5 MB at which Vercel stops request and unstreamed response bodies. The storage limit keeps every export below that.
 
 ## Pricing (v1)
 

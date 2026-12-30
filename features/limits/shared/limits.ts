@@ -10,5 +10,5 @@ export const MAX_NOTES_LENGTH = 4_000;
 export const MAX_STORAGE_BYTES = 3_000_000;
 export const STORAGE_LIMIT_LABEL = `${MAX_STORAGE_BYTES / 1_000_000} MB`;
 
-// Restore takes the file in one request, and Vercel stops bodies at 4.5 MB.
-export const MAX_RESTORE_BYTES = 4_500_000;
+// Restore takes the file in one request; kept under the 4.5 MB at which Vercel stops bodies.
+export const MAX_RESTORE_BYTES = 4_000_000;
