@@ -32,7 +32,9 @@ An agent can also take the raw entries and do the framing itself.
 
 ## Web UI
 
-The web UI covers what MCP does not: onboarding, creating and replacing the key and the access token, viewing entries, export and restore, and deleting the account.
+The web UI covers what MCP does not: onboarding, creating and replacing the key and the access token, viewing, editing and deleting entries, export and restore, and deleting the account.
+
+The Entries page shows nothing until it has the key, which is typed once per tab. It loads every entry and searches, filters and pages them in the browser, since the server would have to decrypt them all to do the same. Entries are listed newest first, by the date they were added: `occurred` stays free text. An entry says when it lacks a problem, a result or a date that can be read from `occurred` (see `database.md`), and can be filtered by that. An edit keeps the entry's date.
 
 ## Data ownership
 
@@ -47,7 +49,7 @@ Users can download a complete backup of their entries as a single JSON file and 
 
 Storing entries, the MCP interface and encryption are free. Server-side LLM usage is limited to keep hosting sustainable, per week, resetting on Monday at 00:00 UTC. There is no bring-your-own LLM API key in v1.
 
-To keep the service sustainable, a push takes at most 1,000 characters, which is also the most an entry holds, an account can push 200 times a week, and pushes and pulls are limited to bursts of 10 calls, one more every 6 seconds. An account stores at most 3 MB, counted as the bytes of its encrypted entries, which keeps every export small enough to restore (see [Data ownership](#data-ownership)). A push or restore that would go past it saves nothing and says so. Deleting the account and signing up again does not reset the weekly count.
+To keep the service sustainable, a push takes at most 1,000 characters, which is also the most an entry holds, an account can push 200 times a week, and pushes, pulls and the web app's reads and changes of entries are limited to bursts of 10 calls, one more every 6 seconds. An account stores at most 3 MB, counted as the bytes of its encrypted entries, which keeps every export small enough to restore (see [Data ownership](#data-ownership)). A push or restore that would go past it saves nothing and says so. Deleting the account and signing up again does not reset the weekly count.
 
 ## Open details
 

@@ -1,0 +1,166 @@
+<script setup lang="ts">
+import type { EntryContent } from '#features/entries/shared/content';
+import type { Entry } from '#features/entries/shared/entry';
+import {
+  countLacking,
+  findEntries,
+  lackLabel,
+  OPTIONAL_FIELDS,
+  PAGE_SIZE,
+  pageOf,
+  type OptionalField,
+} from '#features/entries/client/entry-list';
+import EntryCard from './EntryCard.vue';
+import EntryDeletion from './EntryDeletion.vue';
+import EntryEditing from './EntryEditing.vue';
+
+const props = defineProps<{
+  entries: Entry[];
+  update: (id: string, content: EntryContent) => Promise<boolean>;
+  remove: (id: string) => Promise<boolean>;
+}>();
+
+const search = ref('');
+const filter = ref<OptionalField | 'all'>('all');
+const page = ref(1);
+
+watch([search, filter], () => (page.value = 1));
+
+const top = useTemplateRef('top');
+
+// The pagination sits below the list, so a new page would otherwise open at its end.
+function turnTo(next: number) {
+  page.value = next;
+  top.value?.scrollIntoView();
+}
+
+const found = computed(() =>
+  findEntries(props.entries, {
+    search: search.value,
+    lacking: filter.value === 'all' ? undefined : filter.value,
+  })
+);
+const shown = computed(() => pageOf(found.value, page.value));
+
+// Each option says how many it would show for the current search.
+const filters = computed(() => {
+  const searched = findEntries(props.entries, { search: search.value });
+
+  return [
+    { label: `All entries (${searched.length})`, value: 'all' as const },
+    ...OPTIONAL_FIELDS.map((field) => ({
+      label: `${lackLabel(field)} (${countLacking(searched, field)})`,
+      value: field,
+    })),
+  ];
+});
+
+function clear() {
+  search.value = '';
+  filter.value = 'all';
+}
+
+const editing = shallowRef<{ entry: Entry; field: 'action' | OptionalField }>();
+const deleting = shallowRef<Entry>();
+const status = useTemplateRef('status');
+let opener: HTMLElement | undefined;
+
+function rememberOpener() {
+  const { activeElement } = document;
+  opener = activeElement instanceof HTMLElement ? activeElement : undefined;
+}
+
+function edit(entry: Entry, field: 'action' | OptionalField) {
+  rememberOpener();
+  editing.value = { entry, field };
+}
+
+function askToDelete(entry: Entry) {
+  rememberOpener();
+  deleting.value = entry;
+}
+
+// The button that opened a dialog can be gone afterwards, which would drop keyboard focus.
+function restoreFocus(event: Event) {
+  event.preventDefault();
+  (opener?.isConnected ? opener : status.value)?.focus();
+}
+</script>
+
+<template>
+  <div>
+    <p v-if="!entries.length" class="text-muted">
+      No entries yet.
+      <ULink to="/connect" class="underline">Connect your agent</ULink> and push
+      one.
+    </p>
+
+    <div v-else ref="top" class="scroll-mt-(--ui-header-height) space-y-4">
+      <div class="flex flex-col gap-2 sm:flex-row">
+        <UInput
+          v-model="search"
+          type="search"
+          icon="i-carbon-search"
+          placeholder="Search"
+          aria-label="Search entries"
+          class="grow"
+        />
+        <USelect
+          v-model="filter"
+          :items="filters"
+          aria-label="Filter entries"
+          class="sm:w-60"
+        />
+      </div>
+
+      <p ref="status" role="status" tabindex="-1" class="text-sm text-muted">
+        {{ found.length }} of {{ entries.length }} entries
+      </p>
+
+      <UButton
+        v-if="!found.length"
+        label="Clear search and filter"
+        color="neutral"
+        variant="outline"
+        @click="clear"
+      />
+
+      <ul class="space-y-4">
+        <li v-for="entry in shown.entries" :key="entry.id">
+          <EntryCard
+            :entry="entry"
+            @edit="edit(entry, $event)"
+            @delete="askToDelete(entry)"
+          />
+        </li>
+      </ul>
+
+      <UPagination
+        v-if="found.length > PAGE_SIZE"
+        :page="shown.page"
+        :total="found.length"
+        :items-per-page="PAGE_SIZE"
+        :sibling-count="1"
+        :show-edges="false"
+        color="neutral"
+        variant="outline"
+        active-color="neutral"
+        active-variant="solid"
+        @update:page="turnTo"
+      />
+    </div>
+
+    <EntryEditing
+      :target="editing"
+      :update="update"
+      :restore-focus="restoreFocus"
+      @close="editing = undefined"
+    />
+    <EntryDeletion
+      :target="deleting"
+      :remove="remove"
+      :restore-focus="restoreFocus"
+      @close="deleting = undefined"
+    />
+  </div>
+</template>

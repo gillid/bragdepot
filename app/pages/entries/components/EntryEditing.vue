@@ -1,0 +1,159 @@
+<script setup lang="ts">
+import type { EntryContent } from '#features/entries/shared/content';
+import type { Entry } from '#features/entries/shared/entry';
+import {
+  contentLength,
+  contentOf,
+  draftOf,
+} from '#features/entries/client/entry-draft';
+import type { OptionalField } from '#features/entries/client/entry-list';
+import { readPeriod } from '#features/entries/shared/occurred';
+import { MAX_ENTRY_LENGTH } from '#features/limits/shared/limits';
+import { addedOn } from './added-on';
+
+const props = defineProps<{
+  // The entry being edited, and the field to start in.
+  target?: { entry: Entry; field: 'action' | OptionalField };
+  update: (id: string, content: EntryContent) => Promise<boolean>;
+  restoreFocus: (event: Event) => void;
+}>();
+const emit = defineEmits<{ close: [] }>();
+
+const toast = useToast();
+const draft = reactive(draftOf({ action: '' }));
+const form = useTemplateRef('form');
+const formId = useId();
+const isBusy = ref(false);
+const content = computed(() => contentOf(draft));
+const length = computed(() => contentLength(content.value));
+const isTooLong = computed(() => length.value > MAX_ENTRY_LENGTH);
+const canSave = computed(() => content.value.action && !isTooLong.value);
+// Saved as typed all the same: the hint only says that no date is read from it.
+const occurredHelp = computed(() =>
+  content.value.occurred && !readPeriod(content.value.occurred)
+    ? 'No date can be read from this. Try 2026-06-14, June 2026 or 2026-Q2.'
+    : 'A day, week, month, quarter or year.'
+);
+
+watch(
+  () => props.target,
+  (target) => {
+    if (target) Object.assign(draft, draftOf(target.entry));
+  }
+);
+
+async function save() {
+  const id = props.target?.entry.id;
+  if (!id || !canSave.value || isBusy.value) return;
+
+  isBusy.value = true;
+  const isSaved = await props.update(id, content.value);
+  isBusy.value = false;
+  if (!isSaved) return;
+
+  toast.add({ title: 'Saved ✓' });
+  emit('close');
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && !isBusy.value) emit('close');
+  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    void save();
+  }
+}
+
+function onOpenAutoFocus(event: Event) {
+  event.preventDefault();
+  form.value
+    ?.querySelector<HTMLElement>(`[name="${props.target?.field}"]`)
+    ?.focus();
+}
+
+// A variable, since the modal's content type leaves out DOM listeners such as onKeydown.
+const listeners = {
+  onKeydown,
+  onOpenAutoFocus,
+  onCloseAutoFocus: (event: Event) => props.restoreFocus(event),
+};
+</script>
+
+<template>
+  <UModal
+    :open="Boolean(target)"
+    title="Edit entry"
+    :description="target ? `Added ${addedOn(target.entry)}.` : ''"
+    :dismissible="false"
+    :close="!isBusy"
+    :content="listeners"
+    @update:open="(isOpen: boolean) => isOpen || emit('close')"
+  >
+    <template #body>
+      <form :id="formId" ref="form" class="space-y-4" @submit.prevent="save">
+        <UFormField label="Action" required>
+          <UTextarea
+            v-model="draft.action"
+            name="action"
+            autoresize
+            class="w-full"
+            :disabled="isBusy"
+          />
+        </UFormField>
+        <UFormField label="Problem" help="What was wrong or needed doing.">
+          <UTextarea
+            v-model="draft.problem"
+            name="problem"
+            autoresize
+            class="w-full"
+            :disabled="isBusy"
+          />
+        </UFormField>
+        <UFormField
+          label="Result"
+          help="What changed, with numbers if you have them."
+        >
+          <UTextarea
+            v-model="draft.result"
+            name="result"
+            autoresize
+            class="w-full"
+            :disabled="isBusy"
+          />
+        </UFormField>
+        <UFormField label="Occurred" :help="occurredHelp">
+          <UInput
+            v-model="draft.occurred"
+            name="occurred"
+            class="w-full"
+            :disabled="isBusy"
+          />
+        </UFormField>
+
+        <p class="text-sm text-muted">Ctrl+Enter saves, Esc cancels.</p>
+      </form>
+    </template>
+    <template #footer>
+      <UButton
+        type="submit"
+        label="Save"
+        :form="formId"
+        :disabled="!canSave"
+        :loading="isBusy"
+      />
+      <UButton
+        label="Cancel"
+        color="neutral"
+        variant="outline"
+        :disabled="isBusy"
+        @click="emit('close')"
+      />
+      <p
+        class="ml-auto self-center text-sm"
+        :class="isTooLong ? 'text-error' : 'text-muted'"
+      >
+        {{ length }} / {{ MAX_ENTRY_LENGTH }}
+        <span class="sr-only">characters</span>
+      </p>
+    </template>
+  </UModal>
+</template>

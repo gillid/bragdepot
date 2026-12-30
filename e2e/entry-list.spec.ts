@@ -1,0 +1,66 @@
+import { expect } from '@playwright/test';
+import { expectNoViolations } from './accessibility';
+import { callTool, setUp } from './connect-page';
+import { test } from './signed-in';
+
+test.describe('entries page', { tag: '@auth' }, () => {
+  test('entries are shown for the key, then edited and deleted', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const secrets = await setUp(page);
+    // With nothing to unlock, no key is asked for.
+    await page.goto('/entries', { waitUntil: 'networkidle' });
+    await expect(page.getByText('No entries yet.')).toBeVisible();
+    await expect(page.getByLabel('Current key')).toHaveCount(0);
+    await callTool(page, secrets, 'push', { notes: 'Fixed a timeout' });
+    await callTool(page, secrets, 'push', { notes: 'Shipped billing' });
+    await page.goto('/entries', { waitUntil: 'networkidle' });
+
+    const cards = page.getByRole('article');
+    await expect(cards).toHaveCount(0);
+    await page.getByLabel('Current key').fill(secrets.key);
+    await page.getByRole('button', { name: 'Show entries' }).click();
+    await expect(cards).toHaveCount(2);
+    await expect(cards.first()).toContainText('Shipped billing');
+    await expect(cards.first()).toContainText('Lacks: result');
+    await expectNoViolations(page);
+
+    await cards.first().getByRole('button', { name: 'Lacks: result' }).click();
+    const form = page.getByRole('dialog', { name: 'Edit entry' });
+    await expect(form.getByLabel('Result')).toBeFocused();
+    await form.getByLabel('Result').fill('Revenue up');
+    await expectNoViolations(page);
+    await page.keyboard.press('Control+Enter');
+    await expect(form).toBeHidden();
+    await expect(cards.first()).toContainText('Revenue up');
+    await expect(cards.first()).not.toContainText('Lacks: result');
+    expect((await callTool(page, secrets, 'pull')).text).toContain(
+      'Revenue up'
+    );
+
+    const edit = cards.first().getByRole('button', { name: 'Edit' });
+    await edit.click();
+    await form.getByLabel('Action').fill('Discarded');
+    await page.keyboard.press('Escape');
+    await expect(form).toBeHidden();
+    await expect(edit).toBeFocused();
+    await expect(cards.first()).toContainText('Shipped billing');
+
+    // The key is remembered for the tab, so a reload asks for nothing.
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(cards).toHaveCount(2);
+    await page.getByRole('combobox', { name: 'Filter entries' }).click();
+    await page.getByRole('option', { name: 'Lacks: result' }).click();
+    await expect(cards).toHaveCount(1);
+
+    await cards.first().getByRole('button', { name: 'Delete' }).click();
+    await expectNoViolations(page);
+    await page.getByRole('button', { name: 'Delete for good' }).click();
+    await expect(page.getByText('1 of 1 entries')).toBeHidden();
+    await expect(page.getByText('0 of 1 entries')).toBeVisible();
+    const pulled = (await callTool(page, secrets, 'pull')).text;
+    expect(pulled).toContain('Shipped billing');
+    expect(pulled).not.toContain('Fixed a timeout');
+  });
+});

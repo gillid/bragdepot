@@ -13,6 +13,9 @@ Nothing derived from entry content is stored next to the entries: no embeddings,
 | Push             | LLM, encrypt, write                    | yes             |
 | Framed pull      | fetch, decrypt, select, LLM, return    | yes             |
 | Raw pull         | fetch, decrypt, return                 | no              |
+| View (web UI)    | as a raw pull, shown in the browser    | no              |
+| Edit (web UI)    | validate, encrypt, replace one entry   | no              |
+| Delete (web UI)  | delete one entry                       | no              |
 | Export (web UI)  | fetch, decrypt, return as a file       | no              |
 | Restore (web UI) | validate, encrypt, replace all entries | no              |
 
