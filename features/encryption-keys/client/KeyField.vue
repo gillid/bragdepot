@@ -13,11 +13,19 @@ onMounted(() => {
 </script>
 
 <template>
+  <!-- What a password manager files the key under, in place of a guess such as an email. -->
+  <input
+    type="text"
+    autocomplete="username"
+    :value="`Encryption key (${currentUser?.name})`"
+    readonly
+    class="hidden"
+  />
   <UFormField label="Current key">
     <UInput
       v-model="key"
       type="password"
-      autocomplete="off"
+      autocomplete="current-password"
       class="w-full"
       :disabled="isDisabled"
     />
