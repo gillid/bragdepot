@@ -2,47 +2,14 @@ import { expect, type Page } from '@playwright/test';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { expectNoViolations } from './accessibility';
 import { test } from './signed-in';
-
-// From the page, whose cookies get past deployment protection; /mcp reads no session.
-function callTool(
-  page: Page,
-  secrets: { token: string; key?: string },
-  name: string,
-  args: object = {}
-) {
-  return page.evaluate(
-    async ({ secrets, name, args }) => {
-      const response = await fetch('/mcp', {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${secrets.token}`,
-          ...(secrets.key && { 'bragdepot-key': secrets.key }),
-          accept: 'application/json, text/event-stream',
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          id: 1,
-          method: 'tools/call',
-          params: { name, arguments: args },
-        }),
-      });
-
-      return { status: response.status, text: await response.text() };
-    },
-    { secrets, name, args }
-  );
-}
-
-function figure(page: Page, label: 'New token' | 'New key') {
-  return page
-    .getByRole('figure')
-    .filter({ hasText: new RegExp(`^\\s*${label}`) });
-}
-
-function shown(page: Page, label: 'New token' | 'New key') {
-  return figure(page, label).getByRole('code').innerText();
-}
+import {
+  callTool,
+  figure,
+  openPage,
+  setUp,
+  setUpButton,
+  shown,
+} from './connect-page';
 
 // Past the page, as a request that arrives a second time would be.
 function sendKey(page: Page, body: unknown) {
@@ -55,26 +22,6 @@ function sendKey(page: Page, body: unknown) {
 
     return response.status;
   }, body);
-}
-
-const setUpButton = (page: Page) =>
-  page.getByRole('button', { name: 'Set up', exact: true });
-
-async function openPage(page: Page) {
-  await page.goto('/connect');
-  // The server render shows "Loading…" until the page is live and has asked.
-  await expect(page.getByRole('figure').first()).toBeVisible();
-}
-
-async function setUp(page: Page) {
-  await openPage(page);
-  await setUpButton(page).click();
-  await expect(figure(page, 'New token')).toBeVisible();
-
-  return {
-    token: await shown(page, 'New token'),
-    key: await shown(page, 'New key'),
-  };
 }
 
 async function replaceToken(page: Page) {
