@@ -2,8 +2,8 @@
 import { useSessionApi } from '#features/accounts/client/useSessionApi';
 import { statusCodeOf } from '#libs/http/client/status-code';
 import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
-import { readBackupFile } from './read-backup-file';
-import { useKeyedRequest } from './useKeyedRequest';
+import { readBackupFile } from '#features/entries/client/read-backup-file';
+import { useKeyedRequest } from '#features/entries/client/useKeyedRequest';
 
 const props = defineProps<{ encryptionKey: string }>();
 

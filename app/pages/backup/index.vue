@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import KeyField from '#features/encryption-keys/client/KeyField.vue';
-import BackupDownload from '#features/entries/client/BackupDownload.vue';
-import BackupRestore from '#features/entries/client/BackupRestore.vue';
+import BackupDownload from './components/BackupDownload.vue';
+import BackupRestore from './components/BackupRestore.vue';
 
 definePageMeta({ middleware: 'auth', sidebar: true });
 useHead({ title: 'Backup' });

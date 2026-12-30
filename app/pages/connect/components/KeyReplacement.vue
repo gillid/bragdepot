@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { KeyReplacement } from '../shared/replacement';
-import KeyField from './KeyField.vue';
+import type { KeyReplacement } from '#features/encryption-keys/shared/replacement';
+import KeyField from '#features/encryption-keys/client/KeyField.vue';
 
 const props = defineProps<{
   isBusy: boolean;

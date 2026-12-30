@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useSessionApi } from '#features/accounts/client/useSessionApi';
 import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
-import { BACKUP_FILENAME } from '../shared/backup';
-import { useKeyedRequest } from './useKeyedRequest';
+import { BACKUP_FILENAME } from '#features/entries/shared/backup';
+import { useKeyedRequest } from '#features/entries/client/useKeyedRequest';
 
 const props = defineProps<{ encryptionKey: string }>();
 
