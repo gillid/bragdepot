@@ -88,6 +88,20 @@ test.describe('backup', { tag: '@auth' }, () => {
     expect((await callTool(page, secrets, 'pull')).text).toContain('Kept');
   });
 
+  test('a key with an invisible character is named as wrong', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const secrets = await setUp(page);
+    await openBackupPage(page, `${secrets.key}\u200B`);
+
+    await page.getByRole('button', { name: 'Download backup' }).click();
+
+    await expect(
+      page.getByText('That is not your current key.').first()
+    ).toBeVisible();
+  });
+
   test('an invalid file is refused as one', async ({ page, signedIn: _ }) => {
     const secrets = await setUp(page);
     await openBackupPage(page, secrets.key);

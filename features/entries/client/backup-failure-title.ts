@@ -1,8 +1,10 @@
 import { isRefusal } from '#libs/http/client/is-refusal';
 
+export const WRONG_KEY_TITLE = 'That is not your current key. Nothing changed.';
+
 export function backupFailureTitle(error: unknown, fallback: string) {
   if (isRefusal(error, 'wrong_key', 'malformed_key')) {
-    return 'That is not your current key. Nothing changed.';
+    return WRONG_KEY_TITLE;
   }
   if (isRefusal(error, 'no_key_set')) {
     return 'No key is set up. Set one up on the Connect page.';

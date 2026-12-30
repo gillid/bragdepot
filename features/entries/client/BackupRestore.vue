@@ -46,6 +46,9 @@ async function choose(event: Event) {
   if (!file) return;
 
   const read = await readBackupFile(file);
+  // Another file was picked while this one was being read.
+  if (target.files?.[0] !== file) return;
+
   if (!read) {
     problem.value = 'Not a BragDepot backup.';
     return;
