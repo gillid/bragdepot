@@ -26,8 +26,8 @@ async function unlock(key: string) {
   isUnlocked.value = true;
   await open(key);
   await nextTick();
-  // A pressed button was disabled meanwhile, which drops focus.
-  if (!entries.value && document.activeElement === document.body) {
+  // A pressed button was disabled meanwhile, which drops focus, at times only a frame later.
+  if (!entries.value) {
     form.value?.querySelector<HTMLElement>('input[type="password"]')?.focus();
   }
 }

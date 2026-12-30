@@ -62,8 +62,8 @@ async function save() {
   isBusy.value = false;
   if (!isSaved) {
     await nextTick();
-    // A pressed Save button was disabled meanwhile, and the shortcuts only hear keys from inside.
-    if (document.activeElement === document.body) focusField();
+    // A pressed Save button was disabled meanwhile, which drops focus, at times only a frame later.
+    if (!document.activeElement?.matches('input, textarea')) focusField();
     return;
   }
 
