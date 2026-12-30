@@ -66,7 +66,12 @@ function onCloseAutoFocus(event: Event) {
       <p class="text-sm font-medium">
         <template v-if="!isLost">
           Create a backup before replacing the key, on the
-          <ULink to="/backup" class="underline" :disabled="isBusy"
+          <!-- A new tab: a token or key shown only once stays on this page. -->
+          <ULink
+            to="/backup"
+            target="_blank"
+            class="underline"
+            :disabled="isBusy"
             >Backup page</ULink
           >.
         </template>
