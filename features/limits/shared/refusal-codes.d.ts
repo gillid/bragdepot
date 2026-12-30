@@ -3,6 +3,7 @@ declare module '#libs/http/shared/refusal' {
     burst_limit: true;
     weekly_limit: true;
     notes_too_long: true;
+    storage_full: true;
   }
 }
 

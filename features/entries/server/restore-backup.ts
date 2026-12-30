@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { H3Event } from 'h3';
 import { requireShownAccount } from '#features/accounts/server/require-shown-account';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
-import { takeCall } from '#features/limits/server/limits';
+import { requireStorageFits, takeCall } from '#features/limits/server/limits';
 import { insertUsage } from '#features/limits/server/queries';
 import { track } from '#libs/analytics/server/track';
 import { hashEncryptionKey } from '#libs/encryption/server/encryption-key';
@@ -30,6 +30,9 @@ export function restoreBackup(
 
       return { id, payload, createdAt: new Date(createdAt) };
     });
+    requireStorageFits(
+      restored.reduce((sum, { payload }) => sum + payload.length, 0)
+    );
     if (!(await replaceEntries(userId, hashEncryptionKey(key), restored))) {
       throw new Refusal(
         'wrong_key',

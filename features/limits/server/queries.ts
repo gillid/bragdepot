@@ -1,6 +1,7 @@
 import { and, eq, gte, lte, sql } from 'drizzle-orm';
 import { inTransaction, useDatabase } from '#libs/db/server/client';
-import { usage, users } from '#libs/db/server/schema';
+import { entries, usage, users } from '#libs/db/server/schema';
+import type { Transaction } from '#libs/db/server/transaction';
 
 type Operation = (typeof usage.$inferInsert)['operation'];
 
@@ -45,6 +46,22 @@ export function insertUsageWithinWeek(
 
     return true;
   });
+}
+
+export async function storedBytes(
+  userId: string,
+  database: Pick<Transaction, 'select'> = useDatabase()
+) {
+  const [total] = await database
+    .select({
+      bytes: sql`coalesce(sum(octet_length(${entries.payload})), 0)`.mapWith(
+        Number
+      ),
+    })
+    .from(entries)
+    .where(eq(entries.userId, userId));
+
+  return total?.bytes ?? 0;
 }
 
 const seconds = (count: number) => sql`make_interval(secs => ${count})`;

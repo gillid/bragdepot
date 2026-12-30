@@ -1,10 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { insertUsageWithinWeek, takeBurstSlot } from './queries';
-import { requireShortNotes, takeCall, takeWeeklyPush } from './limits';
+import { insertUsageWithinWeek, storedBytes, takeBurstSlot } from './queries';
+import {
+  requireShortNotes,
+  requireStorageFits,
+  requireStorageLeft,
+  takeCall,
+  takeWeeklyPush,
+} from './limits';
 
 vi.mock('./queries', () => ({
   takeBurstSlot: vi.fn(),
   insertUsageWithinWeek: vi.fn(),
+  storedBytes: vi.fn(),
 }));
 
 const userId = '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11';
@@ -57,5 +64,25 @@ describe('takeWeeklyPush', () => {
       code: 'weekly_limit',
       message: expect.stringContaining('Weekly limit of 200 pushes reached.'),
     });
+  });
+});
+
+describe('storage', () => {
+  it('refuses a push once 3 MB are stored', async () => {
+    vi.mocked(storedBytes).mockResolvedValue(2_999_999);
+    await expect(requireStorageLeft(userId)).resolves.toBeUndefined();
+
+    vi.mocked(storedBytes).mockResolvedValue(3_000_000);
+    await expect(requireStorageLeft(userId)).rejects.toMatchObject({
+      code: 'storage_full',
+      message: expect.stringContaining('Storage limit of 3 MB reached.'),
+    });
+  });
+
+  it('takes a restore of 3 MB and no more', () => {
+    expect(() => requireStorageFits(3_000_000)).not.toThrow();
+    expect(() => requireStorageFits(3_000_001)).toThrow(
+      'over the storage limit of 3 MB'
+    );
   });
 });

@@ -1,11 +1,14 @@
+import type { Transaction } from '#libs/db/server/transaction';
 import { Refusal } from '#libs/http/server/refusal';
 import {
   BURST_CALLS,
   BURST_REFILL_SECONDS,
   MAX_NOTES_LENGTH,
+  MAX_STORAGE_BYTES,
+  STORAGE_LIMIT_LABEL,
   WEEKLY_PUSHES,
 } from '../shared/limits';
-import { insertUsageWithinWeek, takeBurstSlot } from './queries';
+import { insertUsageWithinWeek, storedBytes, takeBurstSlot } from './queries';
 
 export async function takeCall(userId: string) {
   if (!(await takeBurstSlot(userId, BURST_CALLS, BURST_REFILL_SECONDS))) {
@@ -34,6 +37,39 @@ export async function takeWeeklyPush(userId: string) {
       'weekly_limit',
       `Weekly limit of ${WEEKLY_PUSHES} pushes reached. It resets on Monday at 00:00 UTC.`,
       429
+    );
+  }
+}
+
+export function storageFull() {
+  return new Refusal(
+    'storage_full',
+    `Storage limit of ${STORAGE_LIMIT_LABEL} reached. Nothing was saved. To free space, download a backup on the Backup page, remove entries from the file and restore it.`,
+    413
+  );
+}
+
+// An early answer for a full account; `hasStorageRoom` is what holds the limit.
+export async function requireStorageLeft(userId: string) {
+  if ((await storedBytes(userId)) >= MAX_STORAGE_BYTES) throw storageFull();
+}
+
+// Exact only in a transaction that holds the user's row.
+export async function hasStorageRoom(
+  tx: Transaction,
+  userId: string,
+  addedBytes: number
+) {
+  return (await storedBytes(userId, tx)) + addedBytes <= MAX_STORAGE_BYTES;
+}
+
+// For a restore, which replaces everything stored.
+export function requireStorageFits(bytes: number) {
+  if (bytes > MAX_STORAGE_BYTES) {
+    throw new Refusal(
+      'storage_full',
+      `These entries are over the storage limit of ${STORAGE_LIMIT_LABEL}. Nothing changed.`,
+      413
     );
   }
 }

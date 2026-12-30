@@ -3,6 +3,8 @@ import { openEncryptionKey } from '#features/encryption-keys/server/encryption-k
 import { Refusal } from '#libs/http/server/refusal';
 import {
   requireShortNotes,
+  requireStorageLeft,
+  storageFull,
   takeCall,
   takeWeeklyPush,
 } from '#features/limits/server/limits';
@@ -20,13 +22,16 @@ export async function pushNotes(
   await takeCall(userId);
   requireShortNotes(notes);
   const key = await openEncryptionKey(userId, keyText);
+  await requireStorageLeft(userId);
   await takeWeeklyPush(userId);
   const added = (await planPush(notes)).map((content) => {
     const id = randomUUID();
 
     return { id, payload: sealEntry(key, { userId, entryId: id }, content) };
   });
-  if (!(await insertEntries(userId, hashEncryptionKey(key), added))) {
+  const saved = await insertEntries(userId, hashEncryptionKey(key), added);
+  if (saved === 'storage_full') throw storageFull();
+  if (saved === 'wrong_key') {
     throw new Refusal(
       'wrong_key',
       'The key was replaced during the push. Nothing was saved.',

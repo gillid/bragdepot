@@ -4,7 +4,12 @@ import { insertUsage } from '#features/limits/server/queries';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { pullEntries } from './pull';
 import { pushNotes } from './push';
-import { takeCall, takeWeeklyPush } from '#features/limits/server/limits';
+import {
+  requireStorageLeft,
+  takeCall,
+  takeWeeklyPush,
+} from '#features/limits/server/limits';
+import { Refusal } from '#libs/http/server/refusal';
 
 vi.mock('#features/encryption-keys/server/encryption-key', () => ({
   openEncryptionKey: vi.fn(),
@@ -13,6 +18,8 @@ vi.mock('#features/limits/server/limits', () => ({
   takeCall: vi.fn(),
   takeWeeklyPush: vi.fn(),
   requireShortNotes: vi.fn(),
+  requireStorageLeft: vi.fn(),
+  storageFull: () => new Refusal('storage_full', 'Full.', 413),
 }));
 vi.mock('#features/limits/server/queries', () => ({ insertUsage: vi.fn() }));
 vi.mock('./queries', () => ({
@@ -33,7 +40,7 @@ async function push(notes: string) {
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(openEncryptionKey).mockResolvedValue(Buffer.alloc(32, 7));
-  vi.mocked(insertEntries).mockResolvedValue(true);
+  vi.mocked(insertEntries).mockResolvedValue('saved');
 });
 
 describe('entries', () => {
@@ -78,10 +85,25 @@ describe('entries', () => {
   });
 
   it('says so when the key was replaced during the push', async () => {
-    vi.mocked(insertEntries).mockResolvedValue(false);
+    vi.mocked(insertEntries).mockResolvedValue('wrong_key');
 
     await expect(pushNotes(userId, 'key', 'No')).rejects.toMatchObject({
       code: 'wrong_key',
+    });
+  });
+
+  it('takes no weekly push from a full account', async () => {
+    vi.mocked(requireStorageLeft).mockRejectedValue(new Error('full'));
+
+    await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow('full');
+    expect(takeWeeklyPush).not.toHaveBeenCalled();
+  });
+
+  it('says so when the entries do not fit', async () => {
+    vi.mocked(insertEntries).mockResolvedValue('storage_full');
+
+    await expect(pushNotes(userId, 'key', 'No')).rejects.toMatchObject({
+      code: 'storage_full',
     });
   });
 
