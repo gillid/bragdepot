@@ -37,6 +37,7 @@ Signed-in tests get a temporary account from `/api/e2e/users`. The test picks a 
 - Test accounts carry a mark in `app_metadata`, which users cannot edit. Only marked accounts are ever deleted, whatever tag is sent.
 - `POST` also removes marked accounts older than an hour, which a run that died left behind.
 - Creating an account is an event (see `observability.md`), which is not expected on production.
+- Supabase limits sign-ins, and one suite run on a preview is close to the limit. Add a check to a test that already signs in and does the action, rather than a new signed-in test.
 
 Secrets and session cookies never go through Playwright's `request` API, whose headers end up in the reports and logs that CI publishes. Browser tests send them from the page, and everything else with Node's `fetch`.
 

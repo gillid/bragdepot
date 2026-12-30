@@ -1,6 +1,7 @@
 import { useSessionApi } from '#features/accounts/client/useSessionApi';
 import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
 import { isRefusal } from '#libs/http/client/is-refusal';
+import { syncOtherTabs } from '#libs/tabs/client/sync-tabs';
 import { statusCodeOf } from '#libs/http/client/status-code';
 import { createEncryptionKey } from '#libs/encryption/shared/create-key';
 import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
@@ -102,6 +103,7 @@ export function useEncryptionKey() {
     }
     // Before leaving is checked, so that the old key is dropped either way.
     if (isConfirmed) forgetReplacedKey(userId, key);
+    if (isConfirmed && replaces) syncOtherTabs();
     if (isGone || !currentUser.value) return false;
 
     newKey.value = key;
@@ -114,6 +116,8 @@ export function useEncryptionKey() {
     if (isUnconfirmed.value) {
       toast.add({ title: 'Could not confirm the new key.', color: 'error' });
     } else if (replaces) {
+      // Already asked above when the POST answered.
+      if (!isConfirmed) syncOtherTabs();
       // A first key is part of setting up, which the token's toast confirms.
       toast.add({ title: 'Key replaced ✓' });
     }

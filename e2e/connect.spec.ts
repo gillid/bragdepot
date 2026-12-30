@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { expectNoViolations } from './accessibility';
 import { test } from './signed-in';
+import { openOtherTab } from './other-tab';
 import {
   callTool,
   figure,
@@ -98,6 +99,7 @@ test.describe('connect page', { tag: '@auth' }, () => {
     await callTool(page, old, 'push', { notes: 'Kept through the change' });
     await openPage(page);
 
+    const otherTab = await openOtherTab(page);
     await replaceKey(page, old.key);
 
     await expect(
@@ -113,6 +115,7 @@ test.describe('connect page', { tag: '@auth' }, () => {
     );
     await expect(page.getByText(`BragDepot-Key: ${next.key}`)).toBeVisible();
     await expect(page.getByText('Bearer <your-token>')).toBeVisible();
+    await otherTab.reloaded;
   });
 
   test('a wrong current key changes nothing', async ({ page, signedIn: _ }) => {
@@ -340,6 +343,7 @@ test.describe('connect page', { tag: '@auth' }, () => {
       await route.abort();
     });
 
+    const otherTab = await openOtherTab(page);
     await replaceKey(page, old.key);
 
     await expect(page.getByText('Key replaced ✓').first()).toBeVisible();
@@ -349,6 +353,7 @@ test.describe('connect page', { tag: '@auth' }, () => {
     // The same request again, whose current key is no longer the one in use.
     await page.unroute('**/api/encryption-key');
     expect(await sendKey(page, body)).toBe(204);
+    await otherTab.reloaded;
   });
 
   test('an unconfirmed key survives a reload and can be sent again', async ({

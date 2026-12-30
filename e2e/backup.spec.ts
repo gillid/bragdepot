@@ -1,9 +1,16 @@
 import { expect, type Page } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { expectNoViolations } from './accessibility';
+import {
+  askToRestore,
+  confirmRestore,
+  download,
+  openBackupPage,
+  restore,
+} from './backup-page';
 import { callTool, setUp } from './connect-page';
 import { test } from './signed-in';
+import { openOtherTab } from './other-tab';
 
 const backupSchema = z.object({
   format: z.literal('bragdepot-backup'),
@@ -13,37 +20,6 @@ const backupSchema = z.object({
 
 const actions = (text: string) =>
   backupSchema.parse(JSON.parse(text)).entries.map(({ action }) => action);
-
-async function openBackupPage(page: Page, key: string) {
-  await page.goto('/backup');
-  // Typed before the page is live, the key would be lost.
-  await page.waitForLoadState('networkidle');
-  await page.getByLabel('Current key').fill(key);
-}
-
-async function download(page: Page) {
-  const saved = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download backup' }).click();
-
-  return readFile(await (await saved).path(), 'utf8');
-}
-
-async function askToRestore(page: Page, content: string) {
-  await page.getByLabel('Backup file').setInputFiles({
-    name: 'bragdepot-backup.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(content),
-  });
-  await page.getByRole('button', { name: 'Restore' }).click();
-}
-
-const confirmRestore = (page: Page) =>
-  page.getByRole('button', { name: 'Replace entries' }).click();
-
-async function restore(page: Page, content: string) {
-  await askToRestore(page, content);
-  await confirmRestore(page);
-}
 
 test.describe('backup', { tag: '@auth' }, () => {
   test('a restore brings back exactly what was downloaded', async ({
@@ -63,6 +39,7 @@ test.describe('backup', { tag: '@auth' }, () => {
     await expect(page.getByRole('dialog')).toContainText(
       "All stored entries (3) will be deleted and replaced by the file's entries (2)."
     );
+    const otherTab = await openOtherTab(page);
     await confirmRestore(page);
 
     await expect(page.getByText('Backup restored ✓').first()).toBeVisible();
@@ -70,6 +47,7 @@ test.describe('backup', { tag: '@auth' }, () => {
     expect(pulled).toContain('First');
     expect(pulled).toContain('Second');
     expect(pulled).not.toContain('Added later');
+    await otherTab.reloaded;
   });
 
   test('a wrong key restores nothing', async ({ page, signedIn: _ }) => {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { syncOtherTabs } from '#libs/tabs/client/sync-tabs';
 import { accountPages } from './account-pages';
 import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
 import type { DropdownMenuItem } from '@nuxt/ui';
@@ -16,6 +17,7 @@ async function logOut() {
     toast.add({ title: 'Log out failed. Try again.', color: 'error' });
     return;
   }
+  syncOtherTabs();
   currentUser.value = null;
   await navigateTo('/');
 }

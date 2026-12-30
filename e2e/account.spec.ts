@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { expectNoViolations } from './accessibility';
 import { test } from './signed-in';
+import { openOtherTab } from './other-tab';
 
 async function openDeletionDialog(page: Page) {
   // The button does nothing until the page has hydrated.
@@ -50,11 +51,13 @@ test.describe('signed in', { tag: '@auth' }, () => {
     signedIn: _,
   }) => {
     const dialog = await openDeletionDialog(page);
+    const otherTab = await openOtherTab(page);
     await dialog.getByRole('button', { name: 'Delete for good' }).click();
 
     await expect(page.getByText('Account deleted ✓').first()).toBeVisible();
     await page.goto('/account');
     await expect(page).toHaveURL(/\/auth$/);
+    await otherTab.reloaded;
   });
 
   test('a page of another account is told to reload', async ({

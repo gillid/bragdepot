@@ -84,6 +84,8 @@ Replacing the encryption key is one transaction that holds the user's row, so it
 
 Only the header carries the token, so clients that accept just a URL, or that expect OAuth, cannot connect. That is accepted for now.
 
+Several tabs across account changes are not a supported flow: the server's account checks are what protect the data. Logout, account deletion, key replacement and backup restore call `syncOtherTabs`, and every other tab of the same browser reloads, with no checks. Which actions are worth that is decided where they are written. An ended session does not, as nobody chose it and the reload could cost an uncopied key. Nor does signing in, which ends in a server redirect: a tab whose session ended can keep showing that account after another signs in, until it reloads. The server refuses its writes meanwhile. A reload discards whatever it was doing, including a new token or key not yet copied. It is accepted: it takes doing one of those in one tab while leaving that unfinished in another.
+
 ## Account deletion
 
 Users delete their own account on the account page, and it takes effect at once: the server removes the Supabase Auth account with the secret key, and the database cascades to everything the user owns. Only the record that limits are kept under stays (see `security-and-privacy.md`). There is no grace period or request queue, so there is nothing for the operator to process. The page also sends the id of the account it shows, and the server refuses if the session belongs to another one, as happens after switching accounts in a second tab. An access token already issued elsewhere stays valid until it expires, so code that writes for a user relies on the foreign keys to refuse a deleted account.
