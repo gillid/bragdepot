@@ -53,7 +53,7 @@ An entry's payload is a version byte, a random 96-bit nonce, the ciphertext and 
 - PostHog (EU cloud), when configured, receives a visitor id (the account id once logged in), usage events, page paths, device and browser details, approximate location derived from the IP address, and error types with stack traces, never error messages. See `observability.md`.
 - MCP access tokens are stored as SHA-256 hashes, never in plaintext, so a token is shown only when it is generated. The time it was last used is kept in plaintext. A token is 256 random bits with a `bd_` prefix, which makes a leaked one recognizable. It does not expire and has no scopes; the user replaces it, which takes effect at once.
 - MCP clients send the token in the `Authorization: Bearer` header, never in the URL, since URLs end up in logs.
-- The token and key also download a backup from `/api/backup`, which is how an agent saves one without the entries entering its context. The command needs both, so an agent that fills it in itself reads them from its client's configuration into that context. The `backup` tool only recommends the command: how the secrets are handled follows the user's own rules for their agent.
+- The token and key also download a backup from `/api/backup`, which is how an agent saves one without the entries entering its context. The command needs both, so an agent that fills it in itself reads them from its client's configuration into that context. The `backup` tool only describes the request: how the secrets are handled follows the user's own rules for their agent.
 
 ## Open details
 
