@@ -381,6 +381,31 @@ test.describe('connect page', { tag: '@auth' }, () => {
     expect((await callTool(page, next, 'ping')).text).toContain('Key ✓');
   });
 
+  test('a retry settles a key the server took after all', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const old = await setUp(page);
+    await openPage(page);
+    let body: unknown;
+    await page.route('**/api/encryption-key', async (route) => {
+      if (route.request().method() !== 'POST') return route.continue();
+      body = route.request().postDataJSON();
+      await route.abort();
+    });
+    await replaceKey(page, old.key);
+    await expect(page.getByText('Not confirmed:')).toBeVisible();
+    await page.unroute('**/api/encryption-key');
+    // It arrives only now, after the page asked and was told no.
+    expect(await sendKey(page, body)).toBe(204);
+    const dialog = page.getByRole('dialog', { name: /key/ });
+    if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+    await replaceKey(page, old.key);
+
+    await expect(page.getByText('Key replaced ✓').first()).toBeVisible();
+  });
+
   test('going offline does not pass for a first setup', async ({
     page,
     signedIn: _,

@@ -26,6 +26,9 @@ const {
   save,
 } = useEncryptionKey();
 const downloadBackup = useBackupDownload();
+// A retry of an unconfirmed key was backed up the first time, and the old key may be gone.
+const backUp = async (currentKey: string) =>
+  isUnconfirmed.value || downloadBackup(currentKey);
 
 const isLoaded = computed(() => Boolean(token.value && key.value));
 const isSetUp = computed(() =>
@@ -148,7 +151,7 @@ const tokenStatus = computed(() => {
           v-if="isLoaded && key?.exists"
           :is-busy="isKeyBusy"
           :is-blocked="isTokenBusy"
-          :backup="downloadBackup"
+          :backup="backUp"
           :replace="save"
           @replaced="focusPrompt"
         />
