@@ -29,6 +29,21 @@ test.describe('entries over MCP', { tag: '@auth' }, () => {
     ]);
   });
 
+  test('an agent downloads a backup with its token and key', async ({
+    createMcpClient,
+  }) => {
+    const client = await createMcpClient();
+    await client.callTool('push', { notes: 'Saved by the agent' });
+
+    expect((await client.callTool('backup')).text).toContain('/api/backup');
+    const { text } = await client.download();
+    expect(JSON.parse(text)).toMatchObject({
+      format: 'bragdepot-backup',
+      entries: [{ action: 'Saved by the agent' }],
+    });
+    expect((await client.download('bd_wrong')).status).toBe(401);
+  });
+
   test('each account has its own entries', async ({ createMcpClient }) => {
     const [first, second] = await Promise.all([
       createMcpClient(),

@@ -15,8 +15,8 @@ export function e2eKeyHeader() {
 export function send(
   site: string,
   path: string,
-  method: 'POST' | 'DELETE',
-  body: object,
+  method: 'GET' | 'POST' | 'DELETE',
+  body: object | undefined,
   headers: Record<string, string>
 ) {
   const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
@@ -30,6 +30,6 @@ export function send(
       ...(bypass && { 'x-vercel-protection-bypass': bypass }),
       ...headers,
     },
-    body: JSON.stringify(body),
+    body: body && JSON.stringify(body),
   });
 }

@@ -80,7 +80,17 @@ async function createClient(site: string, tag: string, account: Account) {
     };
   }
 
-  return { callTool };
+  // As the command of the `backup` tool does, with the account's token and key.
+  async function download(bearer = token) {
+    const response = await send(site, '/api/backup', 'GET', undefined, {
+      authorization: `Bearer ${bearer}`,
+      'bragdepot-key': encryptionKey,
+    });
+
+    return { status: response.status, text: await response.text() };
+  }
+
+  return { callTool, download };
 }
 
 type McpClient = Awaited<ReturnType<typeof createClient>>;

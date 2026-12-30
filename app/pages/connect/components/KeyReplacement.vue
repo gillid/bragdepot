@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { KeyReplacement } from '../shared/replacement';
+import type { KeyReplacement } from '#features/encryption-keys/shared/replacement';
+import KeyField from '#features/encryption-keys/client/KeyField.vue';
 
 const props = defineProps<{
   isBusy: boolean;
@@ -63,23 +64,21 @@ function onCloseAutoFocus(event: Event) {
     />
     <template #body>
       <p class="text-sm font-medium">
-        {{
-          isLost
-            ? 'Stay on this page until it finishes.'
-            : 'Back up first: ask your agent to pull all your entries and save them to a file. Then stay on this page until it finishes.'
-        }}
+        <template v-if="!isLost">
+          Create a backup before replacing the key, on the
+          <ULink to="/backup" class="underline" :disabled="isBusy"
+            >Backup page</ULink
+          >.
+        </template>
+        Stay on this page until it finishes.
       </p>
       <template v-if="!isLost">
-        <UFormField label="Current key" class="mt-4">
-          <UInput
-            v-model="currentKey"
-            type="password"
-            autocomplete="off"
-            class="w-full"
-            :disabled="isBusy"
-            @keydown.enter="submit"
-          />
-        </UFormField>
+        <KeyField
+          v-model="currentKey"
+          class="mt-4"
+          :is-disabled="isBusy"
+          @keydown.enter="submit"
+        />
         <UButton
           label="I lost my key"
           color="neutral"

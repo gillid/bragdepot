@@ -2,47 +2,14 @@ import { expect, type Page } from '@playwright/test';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { expectNoViolations } from './accessibility';
 import { test } from './signed-in';
-
-// From the page, whose cookies get past deployment protection; /mcp reads no session.
-function callTool(
-  page: Page,
-  secrets: { token: string; key?: string },
-  name: string,
-  args: object = {}
-) {
-  return page.evaluate(
-    async ({ secrets, name, args }) => {
-      const response = await fetch('/mcp', {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${secrets.token}`,
-          ...(secrets.key && { 'bragdepot-key': secrets.key }),
-          accept: 'application/json, text/event-stream',
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          id: 1,
-          method: 'tools/call',
-          params: { name, arguments: args },
-        }),
-      });
-
-      return { status: response.status, text: await response.text() };
-    },
-    { secrets, name, args }
-  );
-}
-
-function figure(page: Page, label: 'New token' | 'New key') {
-  return page
-    .getByRole('figure')
-    .filter({ hasText: new RegExp(`^\\s*${label}`) });
-}
-
-function shown(page: Page, label: 'New token' | 'New key') {
-  return figure(page, label).getByRole('code').innerText();
-}
+import {
+  callTool,
+  figure,
+  openPage,
+  setUp,
+  setUpButton,
+  shown,
+} from './connect-page';
 
 // Past the page, as a request that arrives a second time would be.
 function sendKey(page: Page, body: unknown) {
@@ -55,26 +22,6 @@ function sendKey(page: Page, body: unknown) {
 
     return response.status;
   }, body);
-}
-
-const setUpButton = (page: Page) =>
-  page.getByRole('button', { name: 'Set up', exact: true });
-
-async function openPage(page: Page) {
-  await page.goto('/connect');
-  // The server render shows "Loading…" until the page is live and has asked.
-  await expect(page.getByRole('figure').first()).toBeVisible();
-}
-
-async function setUp(page: Page) {
-  await openPage(page);
-  await setUpButton(page).click();
-  await expect(figure(page, 'New token')).toBeVisible();
-
-  return {
-    token: await shown(page, 'New token'),
-    key: await shown(page, 'New key'),
-  };
 }
 
 async function replaceToken(page: Page) {
@@ -428,8 +375,8 @@ test.describe('connect page', { tag: '@auth' }, () => {
     await expect(page.getByText('Key replaced ✓').first()).toBeVisible();
     expect(await shown(page, 'New key')).toBe(key);
     expect(
-      await page.evaluate(() => JSON.stringify({ ...sessionStorage }))
-    ).not.toContain(key);
+      await page.evaluate(() => Object.keys(sessionStorage).join())
+    ).not.toContain('new-key');
     const next = { token: old.token, key };
     expect((await callTool(page, next, 'ping')).text).toContain('Key ✓');
   });
@@ -468,22 +415,55 @@ test.describe('connect page', { tag: '@auth' }, () => {
     expect(await shown(page, 'New key')).toBe(key);
   });
 
-  test('no new key stays in the browser after success', async ({
+  test('only a typed key is kept, until replaced or logged out', async ({
     page,
     signedIn: _,
   }) => {
-    const stored = () =>
-      page.evaluate(() =>
-        JSON.stringify([{ ...localStorage }, { ...sessionStorage }])
+    const stored = (storage: 'localStorage' | 'sessionStorage') =>
+      page.evaluate(
+        (storage) => JSON.stringify({ ...window[storage] }),
+        storage
       );
+    const field = page.getByLabel('Current key');
+    const openDialog = () =>
+      page.getByRole('button', { name: 'Replace key' }).click();
+    // Typed on the Backup page, and accepted by a download.
+    const typeAndUse = async (key: string) => {
+      await page.goto('/backup');
+      await page.waitForLoadState('networkidle');
+      await field.fill(key);
+      const saved = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Download backup' }).click();
+      await saved;
+    };
     const first = await setUp(page);
-    expect(await stored()).not.toContain(first.key);
+    expect(await stored('sessionStorage')).not.toContain(first.key);
     await openPage(page);
+    await openDialog();
+    await expect(field).toHaveValue('');
 
-    await replaceKey(page, first.key);
+    await typeAndUse(first.key);
+    await openPage(page);
+    await openDialog();
+    await expect(field).toHaveValue(first.key);
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Replace key' })
+      .click();
 
     await expect(figure(page, 'New key')).toBeVisible();
-    expect(await stored()).not.toContain(await shown(page, 'New key'));
+    const key = await shown(page, 'New key');
+    for (const storage of ['localStorage', 'sessionStorage'] as const) {
+      expect(await stored(storage)).not.toContain(key);
+      expect(await stored(storage)).not.toContain(first.key);
+    }
+
+    await typeAndUse(key);
+    expect(await stored('sessionStorage')).toContain(key);
+    await page.getByRole('button', { name: 'e2e-tester' }).click();
+    await page.getByRole('menuitem', { name: 'Log out' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    expect(await stored('sessionStorage')).not.toContain(key);
   });
 
   test('a repeated deletion keeps what was pushed in between', async ({

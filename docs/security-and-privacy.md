@@ -11,9 +11,10 @@ description: How brag content is protected (encryption at rest with a user-held 
 ## How the key works
 
 - The key is generated in the browser on the Connect page, which shows it when it is made and never again. By default the server does not keep it and MCP clients keep it in their own configuration. The browser holds a new key in session storage, unencrypted, from before it is sent until the page shows it as confirmed, so that a lost answer or a reload cannot take the only copy of a key that entries already need. Closing the tab drops it; logging out does not, and a browser that restores a closed tab may bring it back.
+- So that it is typed once, the browser also keeps a key the user typed, once the server accepts it for an export or a restore, in session storage, unencrypted, and fills it into the key fields. A generated key is not kept this way, and replacing the key drops the old one. Closing the tab or logging out drops it, with the same restored-tab exception for closing. Another open tab keeps its copy until it notices the logout, on a reload or its next refused request.
 - A key is 256 random bits with a `bdk_` prefix, which makes a leaked one recognizable.
 - The server stores a SHA-256 hash of the key, which says whether one is set up and whether a request carries the right one, also while there are no entries. A random key of that size cannot be guessed from its hash. Registering a key never replaces one.
-- Every request that reads or writes content carries the key: the web UI sends it, and MCP clients send it in the `BragDepot-Key` header. A header from the client configuration keeps the key out of the agent's model context on every call, which a tool argument would not. Setting up with the suggested prompt still puts the key into that context once, which the Connect page says; setting the header by hand avoids it.
+- Every request that reads or writes content carries the key in the `BragDepot-Key` header: the web UI, where the user types it for an export or a restore, and MCP clients. A header from the client configuration keeps the key out of the agent's model context on every call, which a tool argument would not. Setting up with the suggested prompt still puts the key into that context once, which the Connect page says; setting the header by hand avoids it.
 - Two optional capabilities, both off by default and each shown with a warning:
   - **Save on this device**, so the web UI can show content without asking for the key again.
   - **Save on the server**, so a lost key can be recovered. This is for users who trust the service. The stored key is itself encrypted with a master key kept as a deployment secret, never in the database.
@@ -34,7 +35,7 @@ An entry's payload is a version byte, a random 96-bit nonce, the ciphertext and 
 
 - A compromised server or a malicious operator: both see the key and plaintext while a request is processed.
 - The operator, or anyone who obtains both the database and the master key, for users who chose to save the key on the server.
-- Anyone with access to the device or browser, for users who chose to save the key on that device, or while the tab of an unconfirmed new key is open.
+- Anyone with access to the device or browser, for users who chose to save the key on that device, or while a tab that holds the key in session storage is open. Scripts on the app's own pages can read it there.
 - Anyone with access to an MCP client's configuration or the machine that runs the agent, where the key is kept for MCP use.
 - The LLM provider: every push and framed pull is processed by an LLM (see `entry-processing.md`), so a push's notes, and for a framed pull the selected entries, possibly all of them, reach the provider in plaintext, by design. The provider's own data-handling terms apply.
 - The user's own agent: whatever a raw pull returns enters that agent's context and transcripts. So do the access token and the key when the user sets up the connection with the suggested prompt.
@@ -52,11 +53,11 @@ An entry's payload is a version byte, a random 96-bit nonce, the ciphertext and 
 - PostHog (EU cloud), when configured, receives a visitor id (the account id once logged in), usage events, page paths, device and browser details, approximate location derived from the IP address, and error types with stack traces, never error messages. See `observability.md`.
 - MCP access tokens are stored as SHA-256 hashes, never in plaintext, so a token is shown only when it is generated. The time it was last used is kept in plaintext. A token is 256 random bits with a `bd_` prefix, which makes a leaked one recognizable. It does not expire and has no scopes; the user replaces it, which takes effect at once.
 - MCP clients send the token in the `Authorization: Bearer` header, never in the URL, since URLs end up in logs.
+- The token and key also download a backup from `/api/backup`, which is how an agent saves one without the entries entering its context. The command needs both, so an agent that fills it in itself reads them from its client's configuration into that context. The `backup` tool only describes the request: how the secrets are handled follows the user's own rules for their agent.
 
 ## Open details
 
 Not decided yet; do not treat the lines below as design:
 
-- How the web UI transmits the key when it reads content.
 - Master key specifics (where the secret lives, rotation), and where a device-saved key lives.
 - LLM provider wiring (direct provider package versus a gateway), and the provider plan and terms (for example, no training on submitted data).

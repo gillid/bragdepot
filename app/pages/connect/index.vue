@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useAccessToken } from '#features/access-tokens/client/useAccessToken';
-import TokenReplacement from '#features/access-tokens/client/TokenReplacement.vue';
-import KeyReplacement from '#features/encryption-keys/client/KeyReplacement.vue';
+import TokenReplacement from './components/TokenReplacement.vue';
+import KeyReplacement from './components/KeyReplacement.vue';
 import { useEncryptionKey } from '#features/encryption-keys/client/useEncryptionKey';
 import Credential from './components/Credential.vue';
 import Setup from './components/Setup.vue';

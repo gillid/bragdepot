@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useSessionApi } from './useSessionApi';
-import { useCurrentUser } from './useCurrentUser';
+import { useSessionApi } from '#features/accounts/client/useSessionApi';
+import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
 import { isRefusal } from '#libs/http/client/is-refusal';
 
 const currentUser = useCurrentUser();

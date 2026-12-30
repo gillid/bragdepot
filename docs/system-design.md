@@ -47,7 +47,7 @@ The goal is that code is found next to what it serves, and that a rule lives in 
 - **Entry points are thin:** authenticate, validate with Zod, call a feature, shape the response. No business logic, no direct database access.
 - **A lib knows formats and tables, not rules.** `db` knows the schema and `encryption` the key and payload format. Limits, ownership and what happens when are features.
 - **A feature owns its queries** and takes the authenticated user explicitly.
-- **One consumer: keep it next to that consumer,** and move it up when a second one appears. A feature's own behavior and controls belong to the feature even with one page using them; page layout and wording belong to the page.
+- **One consumer: keep it next to that consumer,** and move it up when a second one appears. A component one page uses is part of that page, in its `components/`, with its layout and wording; the logic behind it stays in the feature.
 - **Imports:** `#features/...` and `#libs/...` across units, relative inside one. Vue and Nuxt functions are auto-imported, while our own code in `features/` and `libs/` is imported explicitly, so that every dependency is visible to lint.
 - **No cycles.** A feature may use other features and a lib other libs, as long as nothing depends back on what uses it. What fits no feature without closing a cycle becomes a new, narrower feature that uses both.
 - Lint enforces these directions and `scripts/unit-graph.test.ts` the absence of cycles between features or libs. Neither can see auto-imports, so nothing with a boundary goes into an auto-imported folder.
@@ -76,7 +76,7 @@ A route that needs a user answers 401 when there is no session and 503 when the 
 
 ## MCP access
 
-The endpoint is `/mcp`, the same for everyone, and the access token alone says who is calling (see `security-and-privacy.md`). Session cookies are not read there. It is stateless: each request is authenticated and served by its own server instance, so nothing of one user stays on a reused function instance, and no stream is held open. A request from a web page of another host is refused, as the MCP specification asks; the token, which such a page does not have, is what protects the data.
+The endpoint is `/mcp`, the same for everyone, and the access token alone says who is calling (see `security-and-privacy.md`). Session cookies are not read there. The one route outside it that takes the token is the backup download, `GET /api/backup`, so that a file can be saved straight to disk; restoring needs the web session. It is stateless: each request is authenticated and served by its own server instance, so nothing of one user stays on a reused function instance, and no stream is held open. A request from a web page of another host is refused, as the MCP specification asks; the token, which such a page does not have, is what protects the data.
 
 Replacing a token is an ordinary request. A page that showed no token cannot replace one made since, and a page loaded for one account cannot act on another. If the response is lost after the new token is saved, the old one is already dead and the new one was never shown: the user rotates again. That is accepted, since the case is rare and handling it would cost far more code than it saves clicks.
 

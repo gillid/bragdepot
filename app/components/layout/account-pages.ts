@@ -1,7 +1,7 @@
 export const accountPages = [
   { label: 'Dashboard', icon: 'i-carbon-list', to: '/dashboard' },
   { label: 'Connect', icon: 'i-carbon-password', to: '/connect' },
-  { label: 'Backup (export)', icon: 'i-carbon-download', to: '/backup' },
+  { label: 'Backup', icon: 'i-carbon-download', to: '/backup' },
   { label: 'Usage', icon: 'i-carbon-meter', to: '/usage' },
   { label: 'Account', icon: 'i-carbon-user', to: '/account' },
 ];

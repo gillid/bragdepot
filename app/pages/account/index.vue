@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AccountDeletion from '#features/accounts/client/AccountDeletion.vue';
+import AccountDeletion from './components/AccountDeletion.vue';
 import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
 
 definePageMeta({ middleware: 'auth', sidebar: true });
