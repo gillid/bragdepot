@@ -19,6 +19,9 @@ test.describe('entries page', { tag: '@auth' }, () => {
 
     const cards = page.getByRole('article');
     await expect(cards).toHaveCount(0);
+    // The browser points at the empty field instead of doing nothing.
+    await page.getByRole('button', { name: 'Show entries' }).click();
+    await expect(page.getByLabel('Current key')).toBeFocused();
     await page.getByLabel('Current key').fill(secrets.key);
     await page.getByRole('button', { name: 'Show entries' }).click();
     await expect(cards).toHaveCount(2);

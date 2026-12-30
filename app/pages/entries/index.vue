@@ -60,7 +60,7 @@ onMounted(async () => {
       @submit.prevent="open(typedKey.trim())"
     >
       <p class="text-muted">Your entries are encrypted. Enter your key.</p>
-      <KeyField v-model="typedKey" :is-disabled="isBusy" />
+      <KeyField v-model="typedKey" :is-disabled="isBusy" is-required />
       <UButton type="submit" label="Show entries" :loading="isBusy" />
     </form>
 

@@ -2,7 +2,7 @@
 import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
 import { readRememberedKey } from './remembered-key';
 
-defineProps<{ isDisabled?: boolean }>();
+defineProps<{ isDisabled?: boolean; isRequired?: boolean }>();
 const key = defineModel<string>({ required: true });
 const currentUser = useCurrentUser();
 
@@ -30,6 +30,7 @@ onMounted(() => {
         autocomplete="current-password"
         class="w-full"
         :disabled="isDisabled"
+        :required="isRequired"
       />
     </UFormField>
   </div>
