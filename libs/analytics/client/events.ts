@@ -10,7 +10,8 @@ export interface BrowserEvents {
   entries_filter_cleared: Record<string, never>;
   entries_paged: { page: number };
   entry_editor_opened: { from: 'button' | 'badge'; field: EntryField };
-  entry_edit_cancelled: Record<string, never>;
+  // Saving without a change counts as cancelling.
+  entry_edit_cancelled: { from: 'save' | 'dismissal' };
   entry_deletion_asked: Record<string, never>;
   entry_deletion_cancelled: Record<string, never>;
 }

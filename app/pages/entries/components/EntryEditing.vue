@@ -20,8 +20,8 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ close: [] }>();
 
-function cancel() {
-  trackInBrowser('entry_edit_cancelled', {});
+function cancel(from: 'save' | 'dismissal') {
+  trackInBrowser('entry_edit_cancelled', { from });
   emit('close');
 }
 
@@ -53,7 +53,7 @@ async function save() {
   if (!entry || !canSave.value || isBusy.value) return;
 
   if (isUnchanged(draft, entry)) {
-    cancel();
+    cancel('save');
     return;
   }
 
@@ -80,7 +80,7 @@ function focusField() {
 function onKeydown(event: KeyboardEvent) {
   // While an input method composes, these keys are its own.
   if (event.isComposing) return;
-  if (event.key === 'Escape' && !isBusy.value) cancel();
+  if (event.key === 'Escape' && !isBusy.value) cancel('dismissal');
   if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
     event.preventDefault();
     void save();
@@ -108,7 +108,7 @@ const listeners = {
     :dismissible="false"
     :close="!isBusy"
     :content="listeners"
-    @update:open="(isOpen: boolean) => isOpen || cancel()"
+    @update:open="(isOpen: boolean) => isOpen || cancel('dismissal')"
   >
     <template #body>
       <form :id="formId" ref="form" class="space-y-4" @submit.prevent="save">
@@ -167,7 +167,7 @@ const listeners = {
         color="neutral"
         variant="outline"
         :disabled="isBusy"
-        @click="cancel"
+        @click="cancel('dismissal')"
       />
       <p
         class="ml-auto self-center text-sm"
