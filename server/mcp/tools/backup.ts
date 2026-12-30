@@ -1,16 +1,18 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { getRequestURL, type H3Event } from 'h3';
-import { BACKUP_FILENAME } from '#features/entries/shared/backup';
 import { track } from '#libs/analytics/server/track';
 import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
 import { textResult } from '../tool-result';
 
 // A command rather than the entries, so that they stay out of the model's context.
 function instructions(origin: string) {
+  // Dated, so that a later backup does not overwrite a good one.
+  const time = new Date().toISOString().slice(0, 19).replaceAll(':', '-');
+
   return [
     'Save all entries, decrypted, to one JSON file with this command. Take the token and key from your BragDepot MCP configuration, and print neither them nor the file.',
     '',
-    `curl -fsS -H "Authorization: Bearer <your-token>" -H "${ENCRYPTION_KEY_HEADER}: <your-key>" -o "$HOME/${BACKUP_FILENAME}" ${origin}/api/backup`,
+    `curl -fsS -H "Authorization: Bearer <your-token>" -H "${ENCRYPTION_KEY_HEADER}: <your-key>" -o "$HOME/bragdepot-backup-${time}.json" ${origin}/api/backup`,
     'In Windows PowerShell, write curl.exe, as curl is something else there.',
     '',
     'A failed command prints the status: 401 the token is wrong, 400 or 403 the key is, 409 no key is set up, 429 wait a few seconds.',
