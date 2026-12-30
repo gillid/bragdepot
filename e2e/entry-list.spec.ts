@@ -111,7 +111,7 @@ test.describe('entries page', { tag: '@auth' }, () => {
     await expect(page.getByText('1 of 1 entries')).toBeFocused();
     await cards.first().getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('button', { name: 'Delete for good' }).click();
-    await expect(page.getByText('No entries yet.')).toBeFocused();
+    await expect(page.locator(':focus')).toContainText('No entries yet.');
   });
 
   test('paging by keyboard keeps focus on the last page', async ({

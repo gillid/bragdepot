@@ -4,6 +4,7 @@ import { readRememberedKey } from '#features/encryption-keys/client/remembered-k
 import KeyField from '#features/encryption-keys/client/KeyField.vue';
 import { useEntries } from '#features/entries/client/useEntries';
 import EntryList from './components/EntryList.vue';
+import NoEntries from './components/NoEntries.vue';
 
 definePageMeta({ middleware: 'auth', sidebar: true });
 useHead({ title: 'Entries' });
@@ -63,11 +64,7 @@ onMounted(async () => {
       <ULink to="/connect" class="underline">Set one up</ULink> and connect your
       agent.
     </p>
-    <p v-else-if="obstacle === 'no-entries'" class="text-muted">
-      No entries yet.
-      <ULink to="/connect" class="underline">Connect your agent</ULink> and push
-      one.
-    </p>
+    <NoEntries v-else-if="obstacle === 'no-entries'" />
 
     <form
       v-else-if="isChecked"

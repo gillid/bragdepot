@@ -14,6 +14,7 @@ import { trackInBrowser } from '#libs/analytics/client/track';
 import EntryCard from './EntryCard.vue';
 import EntryDeletion from './EntryDeletion.vue';
 import EntryEditing from './EntryEditing.vue';
+import NoEntries from './NoEntries.vue';
 
 const props = defineProps<{
   entries: Entry[];
@@ -128,11 +129,9 @@ function restoreFocus(event: Event) {
 
 <template>
   <div>
-    <p v-if="!entries.length" ref="status" tabindex="-1" class="text-muted">
-      No entries yet.
-      <ULink to="/connect" class="underline">Connect your agent</ULink> and push
-      one.
-    </p>
+    <div v-if="!entries.length" ref="status" tabindex="-1">
+      <NoEntries />
+    </div>
 
     <div v-else ref="top" class="scroll-mt-(--ui-header-height) space-y-4">
       <div class="flex flex-col gap-2 sm:flex-row">
