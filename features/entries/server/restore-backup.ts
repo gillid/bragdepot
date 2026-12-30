@@ -2,7 +2,11 @@ import { randomUUID } from 'node:crypto';
 import type { H3Event } from 'h3';
 import { requireShownAccount } from '#features/accounts/server/require-shown-account';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
-import { requireStorageFits, takeCall } from '#features/limits/server/limits';
+import {
+  requireShortEntry,
+  requireStorageFits,
+  takeCall,
+} from '#features/limits/server/limits';
 import { insertUsage } from '#features/limits/server/queries';
 import { track } from '#libs/analytics/server/track';
 import { hashEncryptionKey } from '#libs/encryption/server/encryption-key';
@@ -24,6 +28,7 @@ export function restoreBackup(
     requireShownAccount(userId, shownUserId);
     await takeCall(userId);
     const key = await openEncryptionKey(userId, keyText);
+    backup.entries.forEach(requireShortEntry);
     const restored = backup.entries.map(({ createdAt, ...content }) => {
       const id = randomUUID();
       const payload = sealEntry(key, { userId, entryId: id }, content);

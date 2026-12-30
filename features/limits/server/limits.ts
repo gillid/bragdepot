@@ -3,7 +3,7 @@ import { Refusal } from '#libs/http/server/refusal';
 import {
   BURST_CALLS,
   BURST_REFILL_SECONDS,
-  MAX_NOTES_LENGTH,
+  MAX_ENTRY_LENGTH,
   MAX_STORAGE_BYTES,
   STORAGE_LIMIT_LABEL,
   WEEKLY_PUSHES,
@@ -27,11 +27,23 @@ export async function takeCall(userId: string) {
   }
 }
 
-export function requireShortNotes(notes: string) {
-  if (notes.length > MAX_NOTES_LENGTH) {
+// Checked when an entry is written, never when it is read, so that stored ones stay readable.
+export function requireShortEntry({
+  action,
+  problem = '',
+  result = '',
+  occurred = '',
+}: {
+  action: string;
+  problem?: string;
+  result?: string;
+  occurred?: string;
+}) {
+  const { length } = action + problem + result + occurred;
+  if (length > MAX_ENTRY_LENGTH) {
     throw new Refusal(
-      'notes_too_long',
-      `Notes are over ${MAX_NOTES_LENGTH} characters.`,
+      'entry_too_long',
+      `Entry is over ${MAX_ENTRY_LENGTH} characters.`,
       400
     );
   }

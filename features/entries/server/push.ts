@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { Refusal } from '#libs/http/server/refusal';
 import {
-  requireShortNotes,
+  requireShortEntry,
   requireStorageLeft,
   storageFull,
   takeCall,
@@ -20,7 +20,7 @@ export async function pushNotes(
   notes: string
 ) {
   await takeCall(userId);
-  requireShortNotes(notes);
+  requireShortEntry({ action: notes });
   const key = await openEncryptionKey(userId, keyText);
   await requireStorageLeft(userId);
   await takeWeeklyPush(userId);

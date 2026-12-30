@@ -14,6 +14,7 @@ vi.mock('#features/encryption-keys/server/encryption-key', () => ({
 vi.mock('#features/limits/server/limits', () => ({
   takeCall: vi.fn(),
   requireStorageFits: vi.fn(),
+  requireShortEntry: vi.fn(),
 }));
 vi.mock('#features/limits/server/queries', () => ({ insertUsage: vi.fn() }));
 vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));

@@ -4,7 +4,8 @@ export const BURST_REFILL_SECONDS = 6;
 
 export const WEEKLY_PUSHES = 200;
 
-export const MAX_NOTES_LENGTH = 4_000;
+// Of an entry's text fields together.
+export const MAX_ENTRY_LENGTH = 1_000;
 
 // Of encrypted entries as stored, low enough that every export can be restored.
 export const MAX_STORAGE_BYTES = 3_000_000;

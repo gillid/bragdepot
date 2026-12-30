@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { accountHash } from './account-hash';
 import { insertPushWithinWeek, storedBytes, takeBurstSlot } from './queries';
 import {
-  requireShortNotes,
+  requireShortEntry,
   requireStorageFits,
   requireStorageLeft,
   takeCall,
@@ -43,11 +43,13 @@ describe('takeCall', () => {
   });
 });
 
-describe('requireShortNotes', () => {
-  it('takes notes of 4000 characters and no more', () => {
-    expect(() => requireShortNotes('a'.repeat(4000))).not.toThrow();
-    expect(() => requireShortNotes('a'.repeat(4001))).toThrow(
-      'Notes are over 4000 characters.'
+describe('requireShortEntry', () => {
+  it('takes 1000 characters across the fields and no more', () => {
+    const entry = { action: 'a'.repeat(600), result: 'b'.repeat(400) };
+
+    expect(() => requireShortEntry(entry)).not.toThrow();
+    expect(() => requireShortEntry({ ...entry, occurred: 'c' })).toThrow(
+      'Entry is over 1000 characters.'
     );
   });
 });

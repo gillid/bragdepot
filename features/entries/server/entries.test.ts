@@ -17,7 +17,7 @@ vi.mock('#features/encryption-keys/server/encryption-key', () => ({
 vi.mock('#features/limits/server/limits', () => ({
   takeCall: vi.fn(),
   takeWeeklyPush: vi.fn(),
-  requireShortNotes: vi.fn(),
+  requireShortEntry: vi.fn(),
   requireStorageLeft: vi.fn(),
   storageFull: () => new Refusal('storage_full', 'Full.', 413),
 }));
