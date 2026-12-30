@@ -1,12 +1,14 @@
 import { expect } from '@playwright/test';
 import { expectNoViolations } from './accessibility';
 import { test } from './signed-in';
+import { openOtherTab } from './other-tab';
 
 test(
   'logging out ends the session',
   { tag: '@auth' },
   async ({ page, signedIn: _ }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
+    const otherTab = await openOtherTab(page);
     await page.getByRole('button', { name: 'e2e-tester' }).click();
     await page.getByRole('menuitem', { name: 'Log out' }).click();
 
@@ -15,6 +17,7 @@ test(
     ).toBeVisible();
     await page.goto('/account');
     await expect(page).toHaveURL(/\/auth$/);
+    await otherTab.reloaded;
   }
 );
 

@@ -10,6 +10,7 @@ import {
 } from './backup-page';
 import { callTool, setUp } from './connect-page';
 import { test } from './signed-in';
+import { openOtherTab } from './other-tab';
 
 const backupSchema = z.object({
   format: z.literal('bragdepot-backup'),
@@ -38,6 +39,7 @@ test.describe('backup', { tag: '@auth' }, () => {
     await expect(page.getByRole('dialog')).toContainText(
       "All stored entries (3) will be deleted and replaced by the file's entries (2)."
     );
+    const otherTab = await openOtherTab(page);
     await confirmRestore(page);
 
     await expect(page.getByText('Backup restored ✓').first()).toBeVisible();
@@ -45,6 +47,7 @@ test.describe('backup', { tag: '@auth' }, () => {
     expect(pulled).toContain('First');
     expect(pulled).toContain('Second');
     expect(pulled).not.toContain('Added later');
+    await otherTab.reloaded;
   });
 
   test('a wrong key restores nothing', async ({ page, signedIn: _ }) => {
