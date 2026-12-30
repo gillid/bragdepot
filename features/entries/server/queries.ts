@@ -1,6 +1,7 @@
 import { asc, eq, sql } from 'drizzle-orm';
 import { inTransaction, useDatabase } from '#libs/db/server/client';
 import { entries } from '#libs/db/server/schema';
+import { hasStorageRoom } from '#features/limits/server/limits';
 import {
   lockKeyHash,
   saveKeyHash,
@@ -24,24 +25,26 @@ export function countEntries(userId: string) {
   return useDatabase().$count(entries, eq(entries.userId, userId));
 }
 
-// False, saving nothing, when the key that encrypted them is no longer the one in use.
+// Saves nothing unless the key that encrypted them is still in use and there is room.
 export async function insertEntries(
   userId: string,
   keyHash: Buffer,
   added: { id: string; payload: Buffer }[]
 ) {
-  if (added.length === 0) return true;
+  if (added.length === 0) return 'saved';
 
   return inTransaction(async (tx) => {
-    // Shared, so that pushes do not wait for each other, only for a key replacement.
-    const stored = await lockKeyHash(tx, userId, 'share');
-    if (!stored?.equals(keyHash)) return false;
+    // Alone, so that pushes made together cannot pass the storage limit.
+    const stored = await lockKeyHash(tx, userId);
+    if (!stored?.equals(keyHash)) return 'wrong_key';
+    const bytes = added.reduce((sum, { payload }) => sum + payload.length, 0);
+    if (!(await hasStorageRoom(tx, userId, bytes))) return 'storage_full';
 
     await tx
       .insert(entries)
       .values(added.map((entry) => ({ ...entry, userId })));
 
-    return true;
+    return 'saved';
   });
 }
 
@@ -53,7 +56,7 @@ export function replaceEntries(
 ) {
   return inTransaction(async (tx) => {
     // Alone, so that no push lands between the deletion and the insert.
-    const stored = await lockKeyHash(tx, userId, 'no key update');
+    const stored = await lockKeyHash(tx, userId);
     if (!stored?.equals(keyHash)) return false;
 
     await tx.delete(entries).where(eq(entries.userId, userId));
@@ -78,7 +81,7 @@ export function reencryptEntries(
   reencrypt: (entry: { id: string; payload: Buffer }) => Buffer
 ) {
   return inTransaction(async (tx) => {
-    const stored = await lockKeyHash(tx, userId, 'no key update');
+    const stored = await lockKeyHash(tx, userId);
     if (stored?.equals(hashes.next)) return true;
     if (!stored?.equals(hashes.current)) return false;
 
@@ -104,7 +107,7 @@ export function reencryptEntries(
 // For a lost key, with its entries; false if none was set. Safe to repeat.
 export function discardEntries(userId: string, nextHash: Buffer) {
   return inTransaction(async (tx) => {
-    const stored = await lockKeyHash(tx, userId, 'no key update');
+    const stored = await lockKeyHash(tx, userId);
     if (!stored) return false;
     if (stored.equals(nextHash)) return true;
 

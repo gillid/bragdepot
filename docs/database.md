@@ -14,7 +14,9 @@ The tables are defined in `libs/db/server/schema.ts`. What the columns do not sa
 - **`occurred`** is as precise as what is known: a day, week, month, quarter or year. It is short free text, because a required format would make pushes fail over how a date is written, and pulls are framed by an LLM that reads any of them. An unknown date stays absent and is never filled in from the push date.
 - **No relations between entries.** How work is related depends on the goal of a pull and the material given with it, so it is worked out then.
 - **`usage`** has a row for every accepted push and successful pull, export and restore. A push writes its row before doing any work, so it counts even if it then fails. Model, tokens and cost are filled only where an LLM ran.
-- **No stored balance.** Limits are worked out from the `usage` rows since they last reset, so there is no counter to drift and no reset job. A cost is priced when written, so a later price change does not rewrite history.
+- **`github_accounts`** holds what must outlive an account, keyed by a hash of the GitHub id, for limits and later moderation (see `security-and-privacy.md`). It has no link to `users`: the hash is worked out from Supabase Auth's identity when needed.
+- **The weekly push count** is a counter there, since the `usage` rows go with the account. It restarts on the first push of a new week, so there is no reset job.
+- **A cost** is priced when written, so a later price change does not rewrite history.
 - **`rate_limit_at`** is the single timestamp of a limiter that allows short bursts (GCRA), because agents push unrelated achievements one after another.
 
 ## Environments
@@ -34,6 +36,8 @@ Both hosted projects are in Frankfurt, the same region the Vercel functions run 
 Signing in locally needs your own GitHub OAuth app, with `http://127.0.0.1:54331/auth/v1/callback` as its callback URL. Copy `.env.example` to `.env` and put the app's client id and secret there first: the local stack reads them only when it starts, so restart it after changing them. Then, with Docker running, `pnpm db:start` runs Postgres and Supabase Auth, and `pnpm db:migrate` applies the migrations. `pnpm db:reset` starts over from an empty database. The port differs from the Supabase default so that another project's local stack can run at the same time.
 
 Auth settings of the hosted projects are set by hand in each dashboard, since `supabase/config.toml` applies to the local stack only. Both enable GitHub, disable the email provider (which is on by default) and allow their own `/api/auth/callback` as a redirect URL. Both also enable IP address forwarding (Authentication > Rate Limits), and their secret key is set in Vercel as `SUPABASE_SECRET_KEY`. Without the key, accounts cannot be deleted and rate limits are shared by all users.
+
+Pushes also need `ACCOUNT_HASH_SECRET`, at least 32 random characters and a different value locally, on preview and on production (see `security-and-privacy.md`). A build passes without it and every push then fails, so set it before deploying. Changing it starts every weekly count over.
 
 ## Connection
 

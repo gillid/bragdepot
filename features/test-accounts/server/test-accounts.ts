@@ -4,7 +4,7 @@ import { track } from '#libs/analytics/server/track';
 import { deleteAuthUser } from '#libs/supabase-auth/server/admin';
 import { createAuthClient } from '#libs/supabase-auth/server/client';
 import { createSignInToken, createTestUser, listTestUsers } from './test-users';
-import { insertUsage } from '#features/usage/server/queries';
+import { seedPushes as seedUsage } from '#features/limits/server/limits';
 import { reportError } from '#libs/analytics/server/report-error';
 import { generateAccessToken } from '#features/access-tokens/server/access-tokens';
 import { recordAccount } from '#features/accounts/server/account';
@@ -62,7 +62,7 @@ export async function createTestCredentials(
   const encryptionKey = createEncryptionKey();
   await registerEncryptionKey(event, userId, encryptionKey);
   const createdAt = new Date(Date.now() - seedDaysAgo * DAY_MS);
-  await insertUsage(userId, 'push', { count: seedPushes, createdAt });
+  await seedUsage(userId, seedPushes, createdAt);
 
   return { token, encryptionKey };
 }

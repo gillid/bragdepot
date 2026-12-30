@@ -1,4 +1,4 @@
-import { MAX_NOTES_LENGTH } from '#features/entries/server/content';
+import { MAX_ENTRY_LENGTH } from '#features/limits/shared/limits';
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
 import { z } from 'zod';
@@ -19,7 +19,7 @@ export function registerPushTool(
         'Save a work achievement. Push unrelated achievements separately. Say what was done, what problem it solved and the result, with scale and numbers only where they are known, for example from the current PR or diff. Name the employer or project where that matters, and when it happened if not just now.',
       inputSchema: z.object({
         // Only advertised here: the service refuses, so that the refusal is counted.
-        notes: z.string().trim().min(1).meta({ maxLength: MAX_NOTES_LENGTH }),
+        notes: z.string().trim().min(1).meta({ maxLength: MAX_ENTRY_LENGTH }),
       }),
       annotations: { destructiveHint: false },
     },

@@ -1,3 +1,7 @@
+import {
+  MAX_ENTRY_LENGTH,
+  STORAGE_LIMIT_LABEL,
+} from '#features/limits/shared/limits';
 import { isRefusal } from '#libs/http/client/is-refusal';
 
 export const WRONG_KEY_TITLE = 'That is not your current key. Nothing changed.';
@@ -11,6 +15,12 @@ export function backupFailureTitle(error: unknown, fallback: string) {
   }
   if (isRefusal(error, 'burst_limit')) {
     return 'Too many calls. Try again in a few seconds.';
+  }
+  if (isRefusal(error, 'entry_too_long')) {
+    return `An entry is over ${MAX_ENTRY_LENGTH} characters. Nothing changed.`;
+  }
+  if (isRefusal(error, 'storage_full')) {
+    return `These entries are over the storage limit of ${STORAGE_LIMIT_LABEL}. Nothing changed.`;
   }
   if (isRefusal(error, 'account_changed')) {
     return 'You are now logged in to another account. Reload the page.';

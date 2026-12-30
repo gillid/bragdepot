@@ -1,6 +1,6 @@
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
-import { takeCall } from '#features/usage/server/limits';
-import { insertUsage } from '#features/usage/server/queries';
+import { takeCall } from '#features/limits/server/limits';
+import { insertUsage } from '#features/limits/server/queries';
 import { readOpenEntries } from './read-entries';
 
 export async function pullEntries(userId: string, keyText: string | undefined) {

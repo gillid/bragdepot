@@ -54,13 +54,13 @@ test.describe('entries over MCP', { tag: '@auth' }, () => {
     expect(actions(await second.callTool('pull'))).toEqual([]);
   });
 
-  test('notes over 4000 characters are refused', async ({
+  test('notes over 1000 characters are refused', async ({
     createMcpClient,
   }) => {
     const client = await createMcpClient();
 
-    const kept = await client.callTool('push', { notes: 'a'.repeat(4000) });
-    const refused = await client.callTool('push', { notes: 'a'.repeat(4001) });
+    const kept = await client.callTool('push', { notes: 'a'.repeat(1000) });
+    const refused = await client.callTool('push', { notes: 'a'.repeat(1001) });
 
     expect(kept.isError).toBe(false);
     expect(refused.isError).toBe(true);

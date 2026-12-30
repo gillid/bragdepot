@@ -1,19 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertEntries, readEntries } from './queries';
-import { insertUsage } from '#features/usage/server/queries';
+import { insertUsage } from '#features/limits/server/queries';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { pullEntries } from './pull';
 import { pushNotes } from './push';
-import { takeCall, takeWeeklyPush } from '#features/usage/server/limits';
+import {
+  requireStorageLeft,
+  takeCall,
+  takeWeeklyPush,
+} from '#features/limits/server/limits';
+import { Refusal } from '#libs/http/server/refusal';
 
 vi.mock('#features/encryption-keys/server/encryption-key', () => ({
   openEncryptionKey: vi.fn(),
 }));
-vi.mock('#features/usage/server/limits', () => ({
+vi.mock('#features/limits/server/limits', () => ({
   takeCall: vi.fn(),
   takeWeeklyPush: vi.fn(),
+  requireShortEntry: vi.fn(),
+  requireStorageLeft: vi.fn(),
+  storageFull: () => new Refusal('storage_full', 'Full.', 413),
 }));
-vi.mock('#features/usage/server/queries', () => ({ insertUsage: vi.fn() }));
+vi.mock('#features/limits/server/queries', () => ({ insertUsage: vi.fn() }));
 vi.mock('./queries', () => ({
   insertEntries: vi.fn(),
   readEntries: vi.fn(),
@@ -32,7 +40,7 @@ async function push(notes: string) {
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(openEncryptionKey).mockResolvedValue(Buffer.alloc(32, 7));
-  vi.mocked(insertEntries).mockResolvedValue(true);
+  vi.mocked(insertEntries).mockResolvedValue('saved');
 });
 
 describe('entries', () => {
@@ -77,19 +85,26 @@ describe('entries', () => {
   });
 
   it('says so when the key was replaced during the push', async () => {
-    vi.mocked(insertEntries).mockResolvedValue(false);
+    vi.mocked(insertEntries).mockResolvedValue('wrong_key');
 
     await expect(pushNotes(userId, 'key', 'No')).rejects.toMatchObject({
       code: 'wrong_key',
     });
   });
 
-  it('takes notes of 4000 characters and no more', async () => {
-    await expect(push('a'.repeat(4000))).resolves.toHaveLength(1);
-    await expect(push('a'.repeat(4001))).rejects.toMatchObject({
-      code: 'notes_too_long',
+  it('takes no weekly push from a full account', async () => {
+    vi.mocked(requireStorageLeft).mockRejectedValue(new Error('full'));
+
+    await expect(pushNotes(userId, 'key', 'No')).rejects.toThrow('full');
+    expect(takeWeeklyPush).not.toHaveBeenCalled();
+  });
+
+  it('says so when the entries do not fit', async () => {
+    vi.mocked(insertEntries).mockResolvedValue('storage_full');
+
+    await expect(pushNotes(userId, 'key', 'No')).rejects.toMatchObject({
+      code: 'storage_full',
     });
-    expect(takeWeeklyPush).toHaveBeenCalledOnce();
   });
 
   it('touches nothing in a burst', async () => {

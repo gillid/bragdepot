@@ -13,7 +13,7 @@ describe('readBackupFile', () => {
   });
 
   it('refuses one too large to send', async () => {
-    const entries = JSON.stringify([{ action: 'a'.repeat(4_500_000) }]);
+    const entries = JSON.stringify([{ action: 'a'.repeat(4_000_000) }]);
 
     const read = await readBackupFile(
       file(`{"format":"bragdepot-backup","entries":${entries}}`)

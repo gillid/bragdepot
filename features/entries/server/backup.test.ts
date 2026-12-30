@@ -1,7 +1,11 @@
 import type { H3Event } from 'h3';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
-import { insertUsage } from '#features/usage/server/queries';
+import {
+  requireShortEntry,
+  requireStorageFits,
+} from '#features/limits/server/limits';
+import { insertUsage } from '#features/limits/server/queries';
 import { track } from '#libs/analytics/server/track';
 import { exportBackup } from './export-backup';
 import { readEntries, replaceEntries } from './queries';
@@ -10,8 +14,12 @@ import { restoreBackup } from './restore-backup';
 vi.mock('#features/encryption-keys/server/encryption-key', () => ({
   openEncryptionKey: vi.fn(),
 }));
-vi.mock('#features/usage/server/limits', () => ({ takeCall: vi.fn() }));
-vi.mock('#features/usage/server/queries', () => ({ insertUsage: vi.fn() }));
+vi.mock('#features/limits/server/limits', () => ({
+  takeCall: vi.fn(),
+  requireStorageFits: vi.fn(),
+  requireShortEntry: vi.fn(),
+}));
+vi.mock('#features/limits/server/queries', () => ({ insertUsage: vi.fn() }));
 vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 vi.mock('./queries', () => ({ readEntries: vi.fn(), replaceEntries: vi.fn() }));
 
@@ -52,6 +60,24 @@ describe('backup', () => {
     await expect(
       restore('1c7f6a3e-9f0e-4a55-8d55-3f6f0a1c2b22')
     ).rejects.toMatchObject({ code: 'account_changed' });
+    expect(replaceEntries).not.toHaveBeenCalled();
+  });
+
+  it('changes nothing when an entry is too long', async () => {
+    vi.mocked(requireShortEntry).mockImplementation(() => {
+      throw new Error('long');
+    });
+
+    await expect(restore()).rejects.toThrow('long');
+    expect(replaceEntries).not.toHaveBeenCalled();
+  });
+
+  it('changes nothing when the entries do not fit', async () => {
+    vi.mocked(requireStorageFits).mockImplementation(() => {
+      throw new Error('full');
+    });
+
+    await expect(restore()).rejects.toThrow('full');
     expect(replaceEntries).not.toHaveBeenCalled();
   });
 
