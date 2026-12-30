@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { syncOtherTabs } from '#libs/tabs/client/sync-tabs';
 import { useSessionApi } from '#features/accounts/client/useSessionApi';
 import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
 import { isRefusal } from '#libs/http/client/is-refusal';
@@ -28,6 +29,7 @@ async function deleteAccount() {
   } finally {
     isDeleting.value = false;
   }
+  syncOtherTabs();
   isOpen.value = false;
   currentUser.value = null;
   await navigateTo('/');
