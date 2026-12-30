@@ -12,6 +12,7 @@ const toast = useToast();
 const send = useKeyedRequest();
 const chosen = shallowRef<{ backup: object; count: number }>();
 const problem = ref('');
+const fileId = useId();
 const isOpen = ref(false);
 const isBusy = ref(false);
 const storedCount = ref<number>();
@@ -85,15 +86,28 @@ async function restore() {
       <p class="text-muted">
         Replaces all your entries with the ones in a backup file.
       </p>
-      <UFormField label="Backup file" :error="problem || undefined">
-        <UInput
+      <!-- Not UInput, which binds a value and so empties a file field on re-render. -->
+      <div class="space-y-1 text-sm">
+        <label :for="fileId" class="block">Backup file</label>
+        <input
+          :id="fileId"
           type="file"
           accept="application/json,.json"
-          class="w-full"
+          class="w-full bg-default px-2.5 py-1.5 ring ring-accented ring-inset file:mr-2 file:cursor-pointer file:text-muted focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
           :disabled="isBusy"
+          :aria-invalid="Boolean(problem)"
+          :aria-describedby="problem ? `${fileId}-problem` : undefined"
           @change="choose"
         />
-      </UFormField>
+        <p
+          v-if="problem"
+          :id="`${fileId}-problem`"
+          role="alert"
+          class="text-error"
+        >
+          {{ problem }}
+        </p>
+      </div>
       <UModal
         v-model:open="isOpen"
         title="Replace all entries?"

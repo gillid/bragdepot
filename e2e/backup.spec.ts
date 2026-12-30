@@ -102,6 +102,29 @@ test.describe('backup', { tag: '@auth' }, () => {
     ).toBeVisible();
   });
 
+  test('a good file can be picked after a bad one', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const secrets = await setUp(page);
+    await openBackupPage(page, secrets.key);
+    await page.getByLabel('Backup file').setInputFiles({
+      name: 'notes.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{}'),
+    });
+    await expect(page.getByText('Not a BragDepot backup.')).toBeVisible();
+
+    await askToRestore(
+      page,
+      '{"format":"bragdepot-backup","version":1,"exportedAt":"2026-01-01T00:00:00Z","entries":[]}'
+    );
+    await confirmRestore(page);
+
+    await expect(page.getByText('Backup restored ✓').first()).toBeVisible();
+    await expect(page.getByLabel('Backup file')).toHaveValue(/backup/);
+  });
+
   test('an invalid file is refused as one', async ({ page, signedIn: _ }) => {
     const secrets = await setUp(page);
     await openBackupPage(page, secrets.key);
