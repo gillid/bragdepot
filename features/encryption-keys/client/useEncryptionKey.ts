@@ -10,6 +10,7 @@ import {
   removePendingKey,
   writePendingKey,
 } from './pending-key';
+import { forgetKey, forgetReplacedKey } from './remembered-key';
 
 export function useEncryptionKey() {
   const api = useSessionApi();
@@ -28,8 +29,11 @@ export function useEncryptionKey() {
   function settle(key: string, isCurrent: boolean) {
     newKey.value = key;
     isUnconfirmed.value = !isCurrent;
+    if (!isCurrent) return;
+
+    forgetReplacedKey(userId, key);
     // After leaving nobody sees it, so it waits for the next visit.
-    if (isCurrent && !isGone) removePendingKey(userId);
+    if (!isGone) removePendingKey(userId);
   }
 
   const { data, error, refresh } = useAsyncData(
@@ -77,6 +81,13 @@ export function useEncryptionKey() {
       // Only a refusal says for sure that this request changed nothing.
       if (typeof status === 'number' && status < 500) {
         if (!previous) removePendingKey(userId);
+        if (
+          isRefusal(failure, 'wrong_key') &&
+          replaces &&
+          'currentKey' in replaces
+        ) {
+          forgetKey(userId, replaces.currentKey);
+        }
         if (!isGone && currentUser.value) {
           toast.add({
             title: isRefusal(failure, 'wrong_key')
@@ -100,9 +111,10 @@ export function useEncryptionKey() {
     isBusy.value = false;
     if (isUnconfirmed.value) {
       toast.add({ title: 'Could not confirm the new key.', color: 'error' });
-    } else if (replaces) {
+    } else {
+      forgetReplacedKey(userId, key);
       // A first key is part of setting up, which the token's toast confirms.
-      toast.add({ title: 'Key replaced ✓' });
+      if (replaces) toast.add({ title: 'Key replaced ✓' });
     }
 
     // False after leaving, so that nothing more is made where nobody sees it.
