@@ -11,6 +11,7 @@ function instructions(origin: string) {
     'Save all entries, decrypted, to one JSON file with this command. Take the token and key from your BragDepot MCP configuration, and print neither them nor the file.',
     '',
     `curl -fsS -H "Authorization: Bearer <your-token>" -H "${ENCRYPTION_KEY_HEADER}: <your-key>" -o ${BACKUP_FILENAME} ${origin}/api/backup`,
+    'In Windows PowerShell, write curl.exe, as curl is something else there.',
     '',
     'A failed command prints the status: 401 the token is wrong, 400 or 403 the key is, 409 no key is set up, 429 wait a few seconds.',
     'Keep the file out of repositories. Restore it on the Backup page of the web app.',
