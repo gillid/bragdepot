@@ -5,36 +5,40 @@ import KeyField from './KeyField.vue';
 const props = defineProps<{
   isBusy: boolean;
   isBlocked: boolean;
+  // Given by the page, as entries build on keys and not the other way round.
+  backup: (currentKey: string) => Promise<boolean>;
   replace: (replaces: KeyReplacement) => Promise<boolean>;
 }>();
 const emit = defineEmits<{ replaced: [] }>();
-// Given by the page, as entries build on keys and not the other way round.
-defineSlots<{
-  backup(props: {
-    currentKey: string;
-    isBusy: boolean;
-    onBusy: (isBusy: boolean) => void;
-  }): unknown;
-}>();
 
 let isReplaced = false;
+let isGone = false;
+onBeforeUnmount(() => (isGone = true));
 const isOpen = ref(false);
 const isLost = ref(false);
 const currentKey = ref('');
-// Replacing under a running backup would fail it, leaving none of the old state.
 const isBackingUp = ref(false);
-const onBackupBusy = (value: boolean) => (isBackingUp.value = value);
+const isWorking = computed(() => isBackingUp.value || props.isBusy);
 
 watch(isOpen, () => {
   isLost.value = false;
   currentKey.value = '';
-  isBackingUp.value = false;
 });
+
+// False when there is no backup, so that the key stays as it is.
+async function backUpFirst(current: string) {
+  isBackingUp.value = true;
+  const isSaved = await props.backup(current);
+  isBackingUp.value = false;
+
+  // Leaving the page calls the replacement off.
+  return isSaved && !isGone;
+}
 
 async function submit() {
   const current = currentKey.value.trim();
-  if (props.isBusy || isBackingUp.value) return;
-  if (!isLost.value && !current) return;
+  if (isWorking.value || (!isLost.value && !current)) return;
+  if (!isLost.value && !(await backUpFirst(current))) return;
 
   const replaces: KeyReplacement = isLost.value
     ? { discardEntries: true }
@@ -63,10 +67,10 @@ function onCloseAutoFocus(event: Event) {
     :description="
       isLost
         ? 'Without the current key your entries cannot be read. All of them will be deleted, and you get a new key. This cannot be undone.'
-        : 'Your entries are re-encrypted with a new key, and every client using the current one needs it.'
+        : 'A decrypted backup is downloaded first. Then your entries are re-encrypted with a new key, and every client using the current one needs it.'
     "
-    :dismissible="!isBusy"
-    :close="!isBusy"
+    :dismissible="!isWorking"
+    :close="!isWorking"
     :ui="{ content: 'before:h-1 before:shrink-0 before:hazard-stripe' }"
   >
     <UButton
@@ -76,34 +80,20 @@ function onCloseAutoFocus(event: Event) {
       :disabled="isBlocked"
     />
     <template #body>
-      <p class="text-sm font-medium">
-        {{
-          isLost
-            ? 'Stay on this page until it finishes.'
-            : 'Download a backup first. Then stay on this page until it finishes.'
-        }}
-      </p>
+      <p class="text-sm font-medium">Stay on this page until it finishes.</p>
       <template v-if="!isLost">
         <KeyField
           v-model="currentKey"
           class="mt-4"
-          :is-disabled="isBusy"
+          :is-disabled="isWorking"
           @keydown.enter="submit"
         />
-        <div class="mt-4">
-          <slot
-            name="backup"
-            :current-key="currentKey.trim()"
-            :is-busy="isBusy"
-            :on-busy="onBackupBusy"
-          />
-        </div>
         <UButton
           label="I lost my key"
           color="neutral"
           variant="link"
           class="mt-2 px-0 underline"
-          :disabled="isBusy || isBackingUp"
+          :disabled="isWorking"
           @click="isLost = true"
         />
       </template>
@@ -113,15 +103,15 @@ function onCloseAutoFocus(event: Event) {
         label="Cancel"
         color="neutral"
         variant="outline"
-        :disabled="isBusy"
+        :disabled="isWorking"
         @click="close"
       />
       <UButton
         :label="isLost ? 'Delete entries and replace' : 'Replace key'"
         color="error"
         variant="outline"
-        :disabled="isBackingUp || (!isLost && !currentKey.trim())"
-        :loading="isBusy"
+        :disabled="!isLost && !currentKey.trim()"
+        :loading="isWorking"
         @click="submit"
       />
     </template>

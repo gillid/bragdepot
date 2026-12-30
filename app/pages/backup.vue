@@ -22,7 +22,7 @@ const encryptionKey = computed(() => currentKey.value.trim());
 
     <KeyField v-model="currentKey" />
 
-    <BackupDownload :encryption-key="encryptionKey" is-primary />
+    <BackupDownload :encryption-key="encryptionKey" />
 
     <BackupRestore :encryption-key="encryptionKey" />
   </div>

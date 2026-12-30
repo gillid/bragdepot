@@ -1,22 +1,16 @@
 <script setup lang="ts">
 import { useSessionApi } from '#features/accounts/client/useSessionApi';
-import { useCurrentUser } from '#features/accounts/client/useCurrentUser';
-import {
-  forgetKey,
-  rememberKey,
-} from '#features/encryption-keys/client/remembered-key';
-import { isRefusal } from '#libs/http/client/is-refusal';
 import { statusCodeOf } from '#libs/http/client/status-code';
 import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
 import { MAX_RESTORE_BYTES } from '../shared/backup';
-import { backupFailureTitle } from './backup-failure-title';
 import { readBackupFile } from './read-backup-file';
+import { useKeyedRequest } from './useKeyedRequest';
 
 const props = defineProps<{ encryptionKey: string }>();
 
 const api = useSessionApi();
-const currentUser = useCurrentUser();
 const toast = useToast();
+const send = useKeyedRequest();
 const chosen = shallowRef<Awaited<ReturnType<typeof readBackupFile>>>();
 const problem = ref('');
 const isOpen = ref(false);
@@ -64,37 +58,28 @@ async function choose(event: Event) {
   chosen.value = read;
 }
 
+// Without a refusal code, a 400 is the file failing validation.
+const failureTitle = (error: unknown) =>
+  statusCodeOf(error) === 400
+    ? 'That file is not a valid backup. Nothing changed.'
+    : 'Restore failed. Try again.';
+
 async function restore() {
-  const userId = currentUser.value?.id ?? '';
   const key = props.encryptionKey;
-  if (!chosen.value) return;
+  const backup = chosen.value?.backup;
+  if (!backup) return;
 
   isBusy.value = true;
-  try {
+  const isRestored = await send(key, failureTitle, async (userId) => {
     await api('/api/backup', {
       method: 'POST',
       headers: { [ENCRYPTION_KEY_HEADER]: key },
-      body: { userId, backup: chosen.value.backup },
+      body: { userId, backup },
     });
-    // Not after a logout during the request, which has already cleared the keys.
-    if (currentUser.value?.id === userId) rememberKey(userId, key);
-    toast.add({ title: 'Backup restored ✓' });
-  } catch (error) {
-    if (isRefusal(error, 'wrong_key')) forgetKey(userId, key);
-    // Cleared by useSessionApi when the session has ended, and it has already moved on.
-    if (currentUser.value) {
-      // Without a refusal code, a 400 is the file failing validation.
-      const fallback =
-        statusCodeOf(error) === 400
-          ? 'That file is not a valid backup. Nothing changed.'
-          : 'Restore failed. Try again.';
-      const title = backupFailureTitle(error, fallback);
-      toast.add({ title, color: 'error' });
-    }
-  } finally {
-    isBusy.value = false;
-    isOpen.value = false;
-  }
+  });
+  if (isRestored) toast.add({ title: 'Backup restored ✓' });
+  isBusy.value = false;
+  isOpen.value = false;
 }
 </script>
 

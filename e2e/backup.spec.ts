@@ -102,30 +102,6 @@ test.describe('backup', { tag: '@auth' }, () => {
     ).toBeVisible();
   });
 
-  test('the key is not replaced while a backup is downloading', async ({
-    page,
-    signedIn: _,
-  }) => {
-    const secrets = await setUp(page);
-    await openPage(page);
-    let release = () => {};
-    const released = new Promise<void>((resolve) => (release = resolve));
-    await page.route('**/api/backup', async (route) => {
-      await released;
-      await route.continue();
-    });
-    await page.getByRole('button', { name: 'Replace key' }).click();
-    const dialog = page.getByRole('dialog');
-    await dialog.getByLabel('Current key').fill(secrets.key);
-    const replace = dialog.getByRole('button', { name: 'Replace key' });
-
-    await dialog.getByRole('button', { name: 'Download backup' }).click();
-
-    await expect(replace).toBeDisabled();
-    release();
-    await expect(replace).toBeEnabled();
-  });
-
   // Lets the server answer one kind of request, and keeps the answer from the page.
   async function hold(page: Page, url: string, method: string) {
     let release = () => {};
@@ -196,14 +172,71 @@ test.describe('backup', { tag: '@auth' }, () => {
     await expect.poll(() => storedKeys(page)).not.toContain(secrets.key);
   });
 
-  test('the key dialog offers the download', async ({ page, signedIn: _ }) => {
+  test('replacing the key downloads a backup first', async ({
+    page,
+    signedIn: _,
+  }) => {
     const secrets = await setUp(page);
     await callTool(page, secrets, 'push', { notes: 'Before the new key' });
     await openPage(page);
     await page.getByRole('button', { name: 'Replace key' }).click();
-    await page.getByLabel('Current key').fill(secrets.key);
+    const dialog = page.getByRole('dialog', { name: /key/ });
+    await dialog.getByLabel('Current key').fill(secrets.key);
 
-    expect(actions(await download(page))).toEqual(['Before the new key']);
+    const saved = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Replace key' }).click();
+
+    const file = await readFile(await (await saved).path(), 'utf8');
+    expect(actions(file)).toEqual(['Before the new key']);
+    await expect(page.getByText('Key replaced ✓').first()).toBeVisible();
+  });
+
+  test('nothing in the dialog can be used while the backup downloads', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const secrets = await setUp(page);
+    await openPage(page);
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/api/backup', async (route) => {
+      await released;
+      await route.continue();
+    });
+    await page.getByRole('button', { name: 'Replace key' }).click();
+    const dialog = page.getByRole('dialog', { name: /key/ });
+    await dialog.getByLabel('Current key').fill(secrets.key);
+
+    await dialog.getByRole('button', { name: 'Replace key' }).click();
+
+    for (const name of ['Cancel', 'I lost my key', 'Replace key']) {
+      await expect(dialog.getByRole('button', { name })).toBeDisabled();
+    }
+    await expect(dialog.getByLabel('Current key')).toBeDisabled();
+    await expect(dialog.getByRole('button', { name: 'Close' })).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeVisible();
+    release();
+    await expect(dialog).toBeHidden();
+  });
+
+  test('a failed backup leaves the key as it is', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const secrets = await setUp(page);
+    await openPage(page);
+    await page.route('**/api/backup', (route) => route.abort());
+    await page.getByRole('button', { name: 'Replace key' }).click();
+    const dialog = page.getByRole('dialog', { name: /key/ });
+    await dialog.getByLabel('Current key').fill(secrets.key);
+
+    await dialog.getByRole('button', { name: 'Replace key' }).click();
+
+    await expect(
+      page.getByText('Backup download failed.').first()
+    ).toBeVisible();
+    expect((await callTool(page, secrets, 'ping')).text).toContain('Key ✓');
   });
 
   test('an agent downloads with its token and key', async ({

@@ -39,7 +39,7 @@ An entry's payload is a version byte, a random 96-bit nonce, the ciphertext and 
 - Anyone with access to an MCP client's configuration or the machine that runs the agent, where the key is kept for MCP use.
 - The LLM provider: every push and framed pull is processed by an LLM (see `entry-processing.md`), so a push's notes, and for a framed pull the selected entries, possibly all of them, reach the provider in plaintext, by design. The provider's own data-handling terms apply.
 - The user's own agent: whatever a raw pull returns enters that agent's context and transcripts. So do the access token and the key when the user sets up the connection with the suggested prompt.
-- An exported backup: it is decrypted plaintext (see `product.md`), so protecting the file is up to the user.
+- An exported backup: it is decrypted plaintext (see `product.md`), so protecting the file is up to the user. Replacing the key leaves one in the downloads folder.
 
 ## Data-flow rules
 
