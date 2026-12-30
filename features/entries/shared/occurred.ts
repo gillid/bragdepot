@@ -81,7 +81,7 @@ const readers: Reader[] = [
     ([year, , month, date]) => day(Number(year), Number(month), Number(date)),
   ],
   [
-    form(`${YEAR}[- ]w(\\d\\d)`),
+    form(`${YEAR}[- ]?w(\\d\\d)`),
     ([year, number]) => week(Number(year), Number(number)),
   ],
   [
@@ -89,7 +89,7 @@ const readers: Reader[] = [
     ([number, year]) => week(Number(year), Number(number)),
   ],
   [
-    form(`${YEAR}[- ]q([1-4])`),
+    form(`${YEAR}[- ]?q([1-4])`),
     ([year, quarter]) => months(Number(year), Number(quarter) * 3 - 2, 3),
   ],
   [
