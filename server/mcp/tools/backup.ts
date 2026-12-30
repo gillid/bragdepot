@@ -12,6 +12,7 @@ function instructions(origin: string) {
     '',
     `curl -fsS -H "Authorization: Bearer <your-token>" -H "${ENCRYPTION_KEY_HEADER}: <your-key>" -o ${BACKUP_FILENAME} ${origin}/api/backup`,
     '',
+    'A failed command prints the status: 401 the token is wrong, 400 or 403 the key is, 409 no key is set up, 429 wait a few seconds.',
     'Keep the file out of repositories. Restore it on the Backup page of the web app.',
   ].join('\n');
 }
