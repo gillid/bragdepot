@@ -100,7 +100,11 @@ test.describe('connect page', { tag: '@auth' }, () => {
     await openPage(page);
 
     const otherTab = await openOtherTab(page);
-    await replaceKey(page, old.key);
+    await page.getByRole('button', { name: 'Replace key' }).click();
+    const current = page.getByRole('dialog').getByLabel('Current key');
+    await current.fill(old.key);
+    // Enter in the field submits, as the button does.
+    await current.press('Enter');
 
     await expect(
       page.getByRole('dialog', { name: /entries|key/ })

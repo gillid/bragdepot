@@ -13,21 +13,24 @@ onMounted(() => {
 </script>
 
 <template>
-  <!-- What a password manager files the key under, in place of a guess such as an email. -->
-  <input
-    type="text"
-    autocomplete="username"
-    :value="`Encryption key (${currentUser?.name})`"
-    readonly
-    class="hidden"
-  />
-  <UFormField label="Current key">
-    <UInput
-      v-model="key"
-      type="password"
-      autocomplete="current-password"
-      class="w-full"
-      :disabled="isDisabled"
+  <!-- One root, so that what a caller sets, such as a key listener, reaches it. -->
+  <div>
+    <!-- What a password manager files the key under, in place of a guess such as an email. -->
+    <input
+      type="text"
+      autocomplete="username"
+      :value="`Encryption key (${currentUser?.name})`"
+      readonly
+      class="hidden"
     />
-  </UFormField>
+    <UFormField label="Current key">
+      <UInput
+        v-model="key"
+        type="password"
+        autocomplete="current-password"
+        class="w-full"
+        :disabled="isDisabled"
+      />
+    </UFormField>
+  </div>
 </template>
