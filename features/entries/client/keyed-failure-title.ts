@@ -20,7 +20,10 @@ export function keyedFailureTitle(error: unknown, fallback: string) {
     return `An entry is over ${MAX_ENTRY_LENGTH} characters. Nothing changed.`;
   }
   if (isRefusal(error, 'storage_full')) {
-    return `These entries are over the storage limit of ${STORAGE_LIMIT_LABEL}. Nothing changed.`;
+    return `That is over the storage limit of ${STORAGE_LIMIT_LABEL}. Nothing changed.`;
+  }
+  if (isRefusal(error, 'entry_not_found')) {
+    return 'That entry is no longer there. Reload the page.';
   }
   if (isRefusal(error, 'account_changed')) {
     return 'You are now logged in to another account. Reload the page.';

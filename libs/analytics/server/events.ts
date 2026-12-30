@@ -37,6 +37,10 @@ export interface AnalyticsEvents {
   backup_exported: { via: 'web' | 'agent'; entries: number };
   backup_restored: { entries: number };
   backup_refused: { action: 'export' | 'restore'; reason: RefusalCode };
+  entries_viewed: { entries: number };
+  entry_updated: Record<string, never>;
+  entry_deleted: Record<string, never>;
+  entry_refused: { action: 'view' | 'update' | 'delete'; reason: RefusalCode };
   // Never expected on production.
   test_account_created: Record<string, never>;
   account_deleted: { $set: { account_deleted: true } };

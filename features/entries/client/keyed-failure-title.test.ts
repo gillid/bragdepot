@@ -13,8 +13,9 @@ describe('keyedFailureTitle', () => {
     ['entry_too_long', 'An entry is over 1000 characters. Nothing changed.'],
     [
       'storage_full',
-      'These entries are over the storage limit of 3 MB. Nothing changed.',
+      'That is over the storage limit of 3 MB. Nothing changed.',
     ],
+    ['entry_not_found', 'That entry is no longer there. Reload the page.'],
     [
       'account_changed',
       'You are now logged in to another account. Reload the page.',
