@@ -39,7 +39,8 @@ async function download() {
     const backup = await api('/api/backup', {
       headers: { [ENCRYPTION_KEY_HEADER]: key },
     });
-    rememberKey(userId, key);
+    // Not after a logout during the request, which has already cleared the keys.
+    if (currentUser.value?.id === userId) rememberKey(userId, key);
     saveFile(backup);
   } catch (error) {
     if (isRefusal(error, 'wrong_key')) forgetKey(userId, key);

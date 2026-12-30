@@ -1,5 +1,4 @@
-// A key the user typed and the server accepted, so that it is typed once per tab.
-// A generated key is never put here: using it stays a conscious act.
+// Only typed keys the server accepted, never generated ones: using those stays a conscious act.
 const PREFIX = 'bragdepot:key:';
 
 export function readRememberedKey(userId: string) {

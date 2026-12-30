@@ -100,6 +100,8 @@ export function useEncryptionKey() {
         return false;
       }
     }
+    // Before leaving is checked, so that the old key is dropped either way.
+    if (isConfirmed) forgetReplacedKey(userId, key);
     if (isGone || !currentUser.value) return false;
 
     newKey.value = key;
@@ -111,10 +113,9 @@ export function useEncryptionKey() {
     isBusy.value = false;
     if (isUnconfirmed.value) {
       toast.add({ title: 'Could not confirm the new key.', color: 'error' });
-    } else {
-      forgetReplacedKey(userId, key);
+    } else if (replaces) {
       // A first key is part of setting up, which the token's toast confirms.
-      if (replaces) toast.add({ title: 'Key replaced ✓' });
+      toast.add({ title: 'Key replaced ✓' });
     }
 
     // False after leaving, so that nothing more is made where nobody sees it.

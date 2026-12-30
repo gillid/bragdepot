@@ -75,7 +75,8 @@ async function restore() {
       headers: { [ENCRYPTION_KEY_HEADER]: key },
       body: { userId, backup: chosen.value.backup },
     });
-    rememberKey(userId, key);
+    // Not after a logout during the request, which has already cleared the keys.
+    if (currentUser.value?.id === userId) rememberKey(userId, key);
     toast.add({ title: 'Backup restored ✓' });
   } catch (error) {
     if (isRefusal(error, 'wrong_key')) forgetKey(userId, key);
