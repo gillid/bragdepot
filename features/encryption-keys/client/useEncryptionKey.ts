@@ -116,6 +116,8 @@ export function useEncryptionKey() {
     if (isUnconfirmed.value) {
       toast.add({ title: 'Could not confirm the new key.', color: 'error' });
     } else if (replaces) {
+      // Already asked above when the POST answered.
+      if (!isConfirmed) syncOtherTabs();
       // A first key is part of setting up, which the token's toast confirms.
       toast.add({ title: 'Key replaced ✓' });
     }
