@@ -58,6 +58,15 @@ export const operation = pgEnum('operation', [
   'restore',
 ]);
 
+// Kept when an account is deleted, so that signing up again does not reset its limits.
+export const githubAccounts = pgTable('github_accounts', {
+  // HMAC of the GitHub user id, never the id itself.
+  idHash: bytea('id_hash').primaryKey(),
+  weekStart: instant('week_start').notNull(),
+  weeklyPushes: integer('weekly_pushes').notNull(),
+  createdAt: instant('created_at').notNull().defaultNow(),
+});
+
 // One row per operation. The LLM columns are filled only where a model ran.
 export const usage = pgTable(
   'usage',

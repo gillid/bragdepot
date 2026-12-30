@@ -47,7 +47,7 @@ Users can download a complete backup of their entries as a single JSON file and 
 
 Storing entries, the MCP interface and encryption are free. Server-side LLM usage is limited to keep hosting sustainable, per week, resetting on Monday at 00:00 UTC. There is no bring-your-own LLM API key in v1.
 
-To keep the service sustainable, a push takes at most 4,000 characters of notes, an account can push 200 times a week, and pushes and pulls are limited to bursts of 10 calls, one more every 6 seconds. An account stores at most 3 MB, counted as the bytes of its encrypted entries, which keeps every export small enough to restore (see [Data ownership](#data-ownership)). A push or restore that would go past it saves nothing and says so.
+To keep the service sustainable, a push takes at most 4,000 characters of notes, an account can push 200 times a week, and pushes and pulls are limited to bursts of 10 calls, one more every 6 seconds. An account stores at most 3 MB, counted as the bytes of its encrypted entries, which keeps every export small enough to restore (see [Data ownership](#data-ownership)). A push or restore that would go past it saves nothing and says so. Deleting the account and signing up again does not reset the weekly count.
 
 ## Open details
 

@@ -1,9 +1,12 @@
-import { and, eq, gte, lte, sql } from 'drizzle-orm';
+import { and, eq, lt, lte, or, sql, type SQL } from 'drizzle-orm';
+import { z } from 'zod';
 import { inTransaction, useDatabase } from '#libs/db/server/client';
-import { entries, usage, users } from '#libs/db/server/schema';
+import { entries, githubAccounts, usage, users } from '#libs/db/server/schema';
 import type { Transaction } from '#libs/db/server/transaction';
 
 type Operation = (typeof usage.$inferInsert)['operation'];
+
+const githubIdentitiesSchema = z.array(z.object({ provider_id: z.string() }));
 
 export async function insertUsage(
   userId: string,
@@ -19,33 +22,60 @@ export async function insertUsage(
     );
 }
 
-// False when the week, which starts on Monday at 00:00 UTC, is already full.
-export function insertUsageWithinWeek(
+// From Supabase Auth's own table: `user_metadata` also has the id, but the user can edit it.
+export async function findGithubId(userId: string) {
+  const { rows } = await useDatabase().execute(
+    sql`select provider_id from auth.identities where user_id = ${userId} and provider = 'github' limit 1`
+  );
+
+  return githubIdentitiesSchema.parse(rows)[0]?.provider_id;
+}
+
+const weekOf = (time: SQL) => sql`date_trunc('week', ${time}, 'UTC')`;
+
+// One statement counts, so calls made together cannot share a slot. False when the week is full.
+export function insertPushWithinWeek(
   userId: string,
-  operation: Operation,
+  hash: Buffer,
   weeklyLimit: number
 ) {
-  return inTransaction(async (tx) => {
-    // Locked, so that calls made together are counted one after another.
-    await tx
-      .select({ id: users.id })
-      .from(users)
-      .where(eq(users.id, userId))
-      .for('no key update');
-    const thisWeek = await tx.$count(
-      usage,
-      and(
-        eq(usage.userId, userId),
-        eq(usage.operation, operation),
-        gte(usage.createdAt, sql`date_trunc('week', now(), 'UTC')`)
-      )
-    );
-    if (thisWeek >= weeklyLimit) return false;
+  const { weekStart, weeklyPushes } = githubAccounts;
 
-    await tx.insert(usage).values({ userId, operation });
+  return inTransaction(async (tx) => {
+    const counted = await tx
+      .insert(githubAccounts)
+      .values({ idHash: hash, weekStart: weekOf(sql`now()`), weeklyPushes: 1 })
+      .onConflictDoUpdate({
+        target: githubAccounts.idHash,
+        set: {
+          // Never back, for a call that began just before the week turned.
+          weekStart: sql`greatest(${weekStart}, excluded.week_start)`,
+          weeklyPushes: sql`case when ${weekStart} < excluded.week_start then 1 else ${weeklyPushes} + 1 end`,
+        },
+        setWhere: or(
+          lt(weekStart, sql`excluded.week_start`),
+          lt(weeklyPushes, weeklyLimit)
+        ),
+      })
+      .returning({ idHash: githubAccounts.idHash });
+    if (counted.length === 0) return false;
+
+    await tx.insert(usage).values({ userId, operation: 'push' });
 
     return true;
   });
+}
+
+export async function savePushCount(hash: Buffer, count: number, at: Date) {
+  const week = {
+    weekStart: weekOf(sql`${at.toISOString()}::timestamptz`),
+    weeklyPushes: count,
+  };
+
+  await useDatabase()
+    .insert(githubAccounts)
+    .values({ idHash: hash, ...week })
+    .onConflictDoUpdate({ target: githubAccounts.idHash, set: week });
 }
 
 export async function storedBytes(

@@ -41,13 +41,14 @@ async function deleteAccount() {
     <div class="border border-t-0 border-default p-4">
       <h2 id="delete-account">Delete account</h2>
       <p class="mt-2 text-muted">
-        Removes your account and everything stored with it, at once. This cannot
-        be undone.
+        Removes your account and your entries, at once. This cannot be undone. A
+        hash of your GitHub id and this week's push count are kept, to enforce
+        limits.
       </p>
       <UModal
         v-model:open="isOpen"
         title="Delete account?"
-        description="Your account and everything stored with it will be removed. This cannot be undone."
+        description="Your account and your entries will be removed. This cannot be undone."
         :dismissible="!isDeleting"
         :close="!isDeleting"
         :ui="{ content: 'before:h-1 before:shrink-0 before:hazard-stripe' }"

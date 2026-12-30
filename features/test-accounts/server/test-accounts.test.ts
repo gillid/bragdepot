@@ -27,7 +27,7 @@ vi.mock('#features/accounts/server/account', () => ({
 vi.mock('#features/encryption-keys/server/encryption-key', () => ({
   registerEncryptionKey: vi.fn(),
 }));
-vi.mock('#features/limits/server/queries', () => ({ insertUsage: vi.fn() }));
+vi.mock('#features/limits/server/limits', () => ({ seedPushes: vi.fn() }));
 
 const userId = '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11';
 const tag = '7d9d1b52-57a4-4a43-9a53-0e4f4a0c9b77';

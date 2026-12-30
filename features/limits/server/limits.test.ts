@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { insertUsageWithinWeek, storedBytes, takeBurstSlot } from './queries';
+import { accountHash } from './account-hash';
+import { insertPushWithinWeek, storedBytes, takeBurstSlot } from './queries';
 import {
   requireShortNotes,
   requireStorageFits,
@@ -10,14 +11,17 @@ import {
 
 vi.mock('./queries', () => ({
   takeBurstSlot: vi.fn(),
-  insertUsageWithinWeek: vi.fn(),
+  insertPushWithinWeek: vi.fn(),
   storedBytes: vi.fn(),
 }));
+vi.mock('./account-hash', () => ({ accountHash: vi.fn() }));
 
 const userId = '0b6f6a3e-9f0e-4a55-8d55-3f6f0a1c2b11';
+const hash = Buffer.alloc(32, 1);
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(accountHash).mockResolvedValue(hash);
 });
 
 describe('takeCall', () => {
@@ -49,16 +53,16 @@ describe('requireShortNotes', () => {
 });
 
 describe('takeWeeklyPush', () => {
-  it('takes one of 200 pushes a week', async () => {
-    vi.mocked(insertUsageWithinWeek).mockResolvedValue(true);
+  it('takes one of 200 pushes a week, counted per account hash', async () => {
+    vi.mocked(insertPushWithinWeek).mockResolvedValue(true);
 
     await takeWeeklyPush(userId);
 
-    expect(insertUsageWithinWeek).toHaveBeenCalledWith(userId, 'push', 200);
+    expect(insertPushWithinWeek).toHaveBeenCalledWith(userId, hash, 200);
   });
 
   it('refuses a push when the week is full', async () => {
-    vi.mocked(insertUsageWithinWeek).mockResolvedValue(false);
+    vi.mocked(insertPushWithinWeek).mockResolvedValue(false);
 
     await expect(takeWeeklyPush(userId)).rejects.toMatchObject({
       code: 'weekly_limit',

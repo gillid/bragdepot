@@ -8,7 +8,14 @@ import {
   STORAGE_LIMIT_LABEL,
   WEEKLY_PUSHES,
 } from '../shared/limits';
-import { insertUsageWithinWeek, storedBytes, takeBurstSlot } from './queries';
+import { accountHash } from './account-hash';
+import {
+  insertPushWithinWeek,
+  insertUsage,
+  savePushCount,
+  storedBytes,
+  takeBurstSlot,
+} from './queries';
 
 export async function takeCall(userId: string) {
   if (!(await takeBurstSlot(userId, BURST_CALLS, BURST_REFILL_SECONDS))) {
@@ -32,7 +39,8 @@ export function requireShortNotes(notes: string) {
 
 // Taken before the push does any work, so that a full week costs nothing.
 export async function takeWeeklyPush(userId: string) {
-  if (!(await insertUsageWithinWeek(userId, 'push', WEEKLY_PUSHES))) {
+  const hash = await accountHash(userId);
+  if (!(await insertPushWithinWeek(userId, hash, WEEKLY_PUSHES))) {
     throw new Refusal(
       'weekly_limit',
       `Weekly limit of ${WEEKLY_PUSHES} pushes reached. It resets on Monday at 00:00 UTC.`,
@@ -72,4 +80,12 @@ export function requireStorageFits(bytes: number) {
       413
     );
   }
+}
+
+// For test accounts, to reach the weekly limit without hundreds of calls.
+export async function seedPushes(userId: string, count: number, at: Date) {
+  if (count === 0) return;
+
+  await insertUsage(userId, 'push', { count, createdAt: at });
+  await savePushCount(await accountHash(userId), count, at);
 }
