@@ -35,7 +35,7 @@ export async function insertEntries(
 
   return inTransaction(async (tx) => {
     // Alone, so that pushes made together cannot pass the storage limit.
-    const stored = await lockKeyHash(tx, userId, 'no key update');
+    const stored = await lockKeyHash(tx, userId);
     if (!stored?.equals(keyHash)) return 'wrong_key';
     const bytes = added.reduce((sum, { payload }) => sum + payload.length, 0);
     if (!(await hasStorageRoom(tx, userId, bytes))) return 'storage_full';
@@ -56,7 +56,7 @@ export function replaceEntries(
 ) {
   return inTransaction(async (tx) => {
     // Alone, so that no push lands between the deletion and the insert.
-    const stored = await lockKeyHash(tx, userId, 'no key update');
+    const stored = await lockKeyHash(tx, userId);
     if (!stored?.equals(keyHash)) return false;
 
     await tx.delete(entries).where(eq(entries.userId, userId));
@@ -81,7 +81,7 @@ export function reencryptEntries(
   reencrypt: (entry: { id: string; payload: Buffer }) => Buffer
 ) {
   return inTransaction(async (tx) => {
-    const stored = await lockKeyHash(tx, userId, 'no key update');
+    const stored = await lockKeyHash(tx, userId);
     if (stored?.equals(hashes.next)) return true;
     if (!stored?.equals(hashes.current)) return false;
 
@@ -107,7 +107,7 @@ export function reencryptEntries(
 // For a lost key, with its entries; false if none was set. Safe to repeat.
 export function discardEntries(userId: string, nextHash: Buffer) {
   return inTransaction(async (tx) => {
-    const stored = await lockKeyHash(tx, userId, 'no key update');
+    const stored = await lockKeyHash(tx, userId);
     if (!stored) return false;
     if (stored.equals(nextHash)) return true;
 
