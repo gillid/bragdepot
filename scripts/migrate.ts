@@ -3,7 +3,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
 import { connectionOptions } from '../libs/db/server/connection-options';
-import { useDatabaseEnv } from '../libs/env/server/env';
+import { useDatabaseEnv } from '../libs/env/server/database';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 

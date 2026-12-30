@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseDatabaseEnv } from './env';
+import { parseDatabaseEnv } from './database';
 
 describe('parseDatabaseEnv', () => {
   it.each(['postgres', 'postgresql'])('accepts a %s URL', (protocol) => {

@@ -1,5 +1,5 @@
 import { createClient, isAuthApiError } from '@supabase/supabase-js';
-import { useAuthAdminEnv } from '#libs/env/server/env';
+import { useAuthAdminEnv } from '#libs/env/server/auth';
 import { fetchWithTimeout } from './fetch-with-timeout';
 
 export function adminAuth() {
