@@ -1,4 +1,3 @@
-import { syncOtherTabs } from '#libs/tabs/client/sync-tabs';
 import { useCurrentUser } from './useCurrentUser';
 
 // The server refreshes the session itself, so a 401 means logging in again.
@@ -14,7 +13,6 @@ export function useSessionApi() {
       if (response.status !== 401) return;
 
       currentUser.value = null;
-      syncOtherTabs();
       await navigateTo('/auth?error=session');
     },
   });

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { syncOtherTabs } from '#libs/tabs/client/sync-tabs';
 import { useSessionApi } from '#features/accounts/client/useSessionApi';
 import { statusCodeOf } from '#libs/http/client/status-code';
 import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
@@ -72,7 +73,10 @@ async function restore() {
       body: { userId, backup },
     });
   });
-  if (isRestored) toast.add({ title: 'Backup restored ✓' });
+  if (isRestored) {
+    syncOtherTabs();
+    toast.add({ title: 'Backup restored ✓' });
+  }
   isBusy.value = false;
   isOpen.value = false;
 }
