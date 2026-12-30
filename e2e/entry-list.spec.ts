@@ -23,7 +23,19 @@ test.describe('entries page', { tag: '@auth' }, () => {
     // The browser points at the empty field instead of doing nothing.
     await page.getByRole('button', { name: 'Show entries' }).click();
     await expect(page.getByLabel('Current key')).toBeFocused();
+    // Spaces are refused as a key, not silently ignored.
+    await page.getByLabel('Current key').fill('   ');
+    await page.getByRole('button', { name: 'Show entries' }).click();
+    await expect(
+      page.getByText('That is not your current key.').first()
+    ).toBeVisible();
+    // A failed load hands focus back to the field, to try again.
+    await page.route('**/api/entries', (route) => route.abort());
     await page.getByLabel('Current key').fill(secrets.key);
+    await page.getByRole('button', { name: 'Show entries' }).press('Enter');
+    await expect(page.getByText('Loading failed.').first()).toBeVisible();
+    await expect(page.getByLabel('Current key')).toBeFocused();
+    await page.unroute('**/api/entries');
     await page.getByRole('button', { name: 'Show entries' }).click();
     await expect(cards).toHaveCount(2);
     await expect(page.getByText('2 of 2 entries')).toBeFocused();

@@ -19,15 +19,20 @@ const isChecked = ref(false);
 // Set when the form opened the list, taking the focused control with it.
 const isUnlocked = ref(false);
 
-function unlock(key: string) {
+const form = useTemplateRef('form');
+
+async function unlock(key: string) {
   // Before loading, since the list mounts as soon as the entries arrive.
   isUnlocked.value = true;
-  return open(key);
+  await open(key);
+  await nextTick();
+  // A pressed button was disabled meanwhile, which drops focus.
+  if (!entries.value && document.activeElement === document.body) {
+    form.value?.querySelector<HTMLElement>('input[type="password"]')?.focus();
+  }
 }
 
 async function open(key: string) {
-  if (!key) return;
-
   isBusy.value = true;
   await load(key);
   isBusy.value = false;
@@ -66,11 +71,12 @@ onMounted(async () => {
 
     <form
       v-else-if="isChecked"
+      ref="form"
       class="space-y-4"
       @submit.prevent="unlock(typedKey.trim())"
     >
       <p class="text-muted">Your entries are encrypted. Enter your key.</p>
-      <KeyField v-model="typedKey" :is-disabled="isBusy" is-required />
+      <KeyField v-model="typedKey" is-required />
       <UButton type="submit" label="Show entries" :loading="isBusy" />
     </form>
 
