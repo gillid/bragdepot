@@ -147,7 +147,10 @@ test.describe('backup', { tag: '@auth' }, () => {
     const answered = new Promise<void>((resolve) => (answer = resolve));
     await page.route(url, async (route) => {
       if (route.request().method() !== method) return route.continue();
-      const response = await route.fetch();
+      // Playwright's error lists the request's headers, and CI publishes it.
+      const response = await route.fetch().catch(() => {
+        throw new Error('The held request failed.');
+      });
       answer();
       await released;
       await route.fulfill({ response });
@@ -189,6 +192,7 @@ test.describe('backup', { tag: '@auth' }, () => {
     // Moved within the app, so that going back keeps the request alive.
     const nav = page.getByRole('navigation', { name: 'Your account' });
     await nav.getByRole('link', { name: 'Dashboard' }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
     await nav.getByRole('link', { name: 'Connect' }).click();
     await expect(page.getByText('Last used:')).toBeVisible();
     const held = await hold(page, '**/api/encryption-key', 'POST');
