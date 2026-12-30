@@ -25,3 +25,4 @@ Every "Non-negotiable rule" in `AGENTS.md` is a blocking review rule, together w
 
 - Formatting and lint issues that the auto-fix commands resolve.
 - Documentation nitpicks unless a doc contradicts a rule above.
+- Multiple tabs are not supported beyond the server refusing writes for another account and other tabs reloading after an account change. Don't report other stale-tab states, or what such a reload discards.
