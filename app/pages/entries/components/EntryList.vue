@@ -8,6 +8,7 @@ import {
   OPTIONAL_FIELDS,
   PAGE_SIZE,
   pageOf,
+  type EntryField,
   type OptionalField,
 } from '#features/entries/client/entry-list';
 import { trackInBrowser } from '#libs/analytics/client/track';
@@ -90,7 +91,7 @@ function clear() {
   status.value?.focus();
 }
 
-const editing = shallowRef<{ entry: Entry; field: 'action' | OptionalField }>();
+const editing = shallowRef<{ entry: Entry; field: EntryField }>();
 const deleting = shallowRef<Entry>();
 const status = useTemplateRef('status');
 let opener: HTMLElement | undefined;
@@ -104,7 +105,7 @@ function rememberOpener() {
   opener = activeElement instanceof HTMLElement ? activeElement : undefined;
 }
 
-function edit(entry: Entry, field: 'action' | OptionalField) {
+function edit(entry: Entry, field: EntryField) {
   rememberOpener();
   // Only a badge asks for a field other than the first.
   const from = field === 'action' ? 'button' : 'badge';

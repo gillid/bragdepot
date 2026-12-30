@@ -3,6 +3,7 @@ import { readPeriod } from '../shared/occurred';
 
 export const OPTIONAL_FIELDS = ['problem', 'result', 'occurred'] as const;
 export type OptionalField = (typeof OPTIONAL_FIELDS)[number];
+export type EntryField = 'action' | OptionalField;
 
 export const PAGE_SIZE = 20;
 

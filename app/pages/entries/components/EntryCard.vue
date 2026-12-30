@@ -5,11 +5,11 @@ import {
   lackLabel,
   OPTIONAL_FIELDS,
 } from '#features/entries/client/entry-list';
-import type { OptionalField } from '#features/entries/client/entry-list';
+import type { EntryField } from '#features/entries/client/entry-list';
 import { addedOn } from './added-on';
 
 const props = defineProps<{ entry: Entry }>();
-defineEmits<{ edit: [field: 'action' | OptionalField]; delete: [] }>();
+defineEmits<{ edit: [field: EntryField]; delete: [] }>();
 
 const details = computed(() =>
   OPTIONAL_FIELDS.filter((field) => props.entry[field])
