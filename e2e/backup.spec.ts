@@ -126,6 +126,76 @@ test.describe('backup', { tag: '@auth' }, () => {
     await expect(replace).toBeEnabled();
   });
 
+  // Lets the server answer one kind of request, and keeps the answer from the page.
+  async function hold(page: Page, url: string, method: string) {
+    let release = () => {};
+    let answer = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    const answered = new Promise<void>((resolve) => (answer = resolve));
+    await page.route(url, async (route) => {
+      if (route.request().method() !== method) return route.continue();
+      const response = await route.fetch();
+      answer();
+      await released;
+      await route.fulfill({ response });
+    });
+
+    return { answered, release: () => release() };
+  }
+
+  const storedKeys = (page: Page) =>
+    page.evaluate(() => JSON.stringify({ ...sessionStorage }));
+
+  test('logging out during a download keeps no key', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const secrets = await setUp(page);
+    await openBackupPage(page, secrets.key);
+    const held = await hold(page, '**/api/backup', 'GET');
+    await page.getByRole('button', { name: 'Download backup' }).click();
+    await held.answered;
+    await page.getByRole('button', { name: 'e2e-tester' }).click();
+    await page.getByRole('menuitem', { name: 'Log out' }).click();
+    await expect(page).toHaveURL(/\/$/);
+
+    const saved = page.waitForEvent('download');
+    held.release();
+    await saved;
+
+    expect(await storedKeys(page)).not.toContain(secrets.key);
+  });
+
+  test('leaving during a replacement still drops the old key', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const secrets = await setUp(page);
+    await openBackupPage(page, secrets.key);
+    await download(page);
+    // Moved within the app, so that going back keeps the request alive.
+    const nav = page.getByRole('navigation', { name: 'Your account' });
+    await nav.getByRole('link', { name: 'Dashboard' }).click();
+    await nav.getByRole('link', { name: 'Connect' }).click();
+    await expect(page.getByText('Last used:')).toBeVisible();
+    const held = await hold(page, '**/api/encryption-key', 'POST');
+    await page.getByRole('button', { name: 'Replace key' }).click();
+    const asked = page.waitForRequest('**/api/encryption-key');
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Replace key' })
+      .click();
+    await asked;
+    await held.answered;
+    await page.goBack();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    expect(await storedKeys(page)).toContain(secrets.key);
+
+    held.release();
+
+    await expect.poll(() => storedKeys(page)).not.toContain(secrets.key);
+  });
+
   test('the key dialog offers the download', async ({ page, signedIn: _ }) => {
     const secrets = await setUp(page);
     await callTool(page, secrets, 'push', { notes: 'Before the new key' });
