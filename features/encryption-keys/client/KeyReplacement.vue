@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { KeyReplacement } from '../shared/replacement';
+import KeyField from './KeyField.vue';
 
 const props = defineProps<{
   isBusy: boolean;
@@ -7,6 +8,10 @@ const props = defineProps<{
   replace: (replaces: KeyReplacement) => Promise<boolean>;
 }>();
 const emit = defineEmits<{ replaced: [] }>();
+// Given by the page, as entries build on keys and not the other way round.
+defineSlots<{
+  backup(props: { currentKey: string; isBusy: boolean }): unknown;
+}>();
 
 let isReplaced = false;
 const isOpen = ref(false);
@@ -66,20 +71,23 @@ function onCloseAutoFocus(event: Event) {
         {{
           isLost
             ? 'Stay on this page until it finishes.'
-            : 'Back up first: ask your agent to pull all your entries and save them to a file. Then stay on this page until it finishes.'
+            : 'Download a backup first. Then stay on this page until it finishes.'
         }}
       </p>
       <template v-if="!isLost">
-        <UFormField label="Current key" class="mt-4">
-          <UInput
-            v-model="currentKey"
-            type="password"
-            autocomplete="off"
-            class="w-full"
-            :disabled="isBusy"
-            @keydown.enter="submit"
+        <KeyField
+          v-model="currentKey"
+          class="mt-4"
+          :is-disabled="isBusy"
+          @keydown.enter="submit"
+        />
+        <div class="mt-4">
+          <slot
+            name="backup"
+            :current-key="currentKey.trim()"
+            :is-busy="isBusy"
           />
-        </UFormField>
+        </div>
         <UButton
           label="I lost my key"
           color="neutral"

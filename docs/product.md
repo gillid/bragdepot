@@ -36,7 +36,12 @@ The web UI covers what MCP does not: onboarding, creating and replacing the key 
 
 ## Data ownership
 
-Users can download a complete backup of their data as a single JSON file and restore it at any time, so there is no lock-in. Exporting needs the key, like any other read, and the file is decrypted, so it needs no decryption tool. Restoring replaces all of the user's entries, like a classic backup.
+Users can download a complete backup of their entries as a single JSON file and restore it at any time, so there is no lock-in. Exporting needs the key, like any other read, and the file is decrypted, so it needs no decryption tool. Restoring replaces all of the user's entries, like a classic backup.
+
+- **Where:** the Backup page does both, and the dialog that replaces the key offers the download. An agent can only export: its `backup` tool gives a command that saves the file without the entries passing through the model.
+- **Key:** a restore encrypts with the current key, which the user sends and the server checks, so a mistyped key cannot replace readable entries. Whoever lost the key sets a new one first, then restores.
+- **File:** `format` (`bragdepot-backup`), `version` (1), `exportedAt`, and `entries`, each with `action`, optionally `problem`, `result` and `occurred`, and `createdAt`. A restored entry keeps its `createdAt`, so newer still wins, and gets a new id.
+- **Size:** a restore takes the file in one request, and Vercel stops request and unstreamed response bodies at 4.5 MB (about 10,000 typical entries): a larger file is refused, and a larger account cannot be exported either.
 
 ## Pricing (v1)
 
@@ -47,6 +52,6 @@ To keep the service sustainable, a push takes at most 4,000 characters of notes,
 ## Open details
 
 - The LLM usage limit. Until there is an LLM, only the number and size of pushes are limited.
-- The JSON export schema, which key encrypts restored entries, and how a mistyped one is caught before it replaces readable entries.
-- The MCP tool set beyond `push` (free-text notes) and the raw `pull`: how framed pulls are asked for.
+- A storage limit per account, shown to users and low enough that every export can be restored.
+- The MCP tool set beyond `push` (free-text notes), the raw `pull` and `backup`: how framed pulls are asked for.
 - Whether erasing analytics events on request is needed beyond marking the person as deleted.

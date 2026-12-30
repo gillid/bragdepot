@@ -51,7 +51,12 @@ export const entries = pgTable(
   (table) => [index('entries_user_id_index').on(table.userId)]
 );
 
-export const operation = pgEnum('operation', ['push', 'pull']);
+export const operation = pgEnum('operation', [
+  'push',
+  'pull',
+  'export',
+  'restore',
+]);
 
 // One row per operation. The LLM columns are filled only where a model ran.
 export const usage = pgTable(

@@ -3,6 +3,7 @@ import { useAccessToken } from '#features/access-tokens/client/useAccessToken';
 import TokenReplacement from '#features/access-tokens/client/TokenReplacement.vue';
 import KeyReplacement from '#features/encryption-keys/client/KeyReplacement.vue';
 import { useEncryptionKey } from '#features/encryption-keys/client/useEncryptionKey';
+import BackupDownload from '#features/entries/client/BackupDownload.vue';
 import Credential from './components/Credential.vue';
 import Setup from './components/Setup.vue';
 
@@ -148,7 +149,14 @@ const tokenStatus = computed(() => {
           :is-blocked="isTokenBusy"
           :replace="save"
           @replaced="focusPrompt"
-        />
+        >
+          <template #backup="{ currentKey, isBusy }">
+            <BackupDownload
+              :encryption-key="currentKey"
+              :is-disabled="isBusy"
+            />
+          </template>
+        </KeyReplacement>
       </Credential>
     </template>
   </div>

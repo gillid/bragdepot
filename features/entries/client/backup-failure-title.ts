@@ -1,0 +1,18 @@
+import { isRefusal } from '#libs/http/client/is-refusal';
+
+export function backupFailureTitle(error: unknown, fallback: string) {
+  if (isRefusal(error, 'wrong_key', 'malformed_key')) {
+    return 'That is not your current key. Nothing changed.';
+  }
+  if (isRefusal(error, 'no_key_set')) {
+    return 'No key is set up. Set one up on the Connect page.';
+  }
+  if (isRefusal(error, 'burst_limit')) {
+    return 'Too many calls. Try again in a few seconds.';
+  }
+  if (isRefusal(error, 'account_changed')) {
+    return 'You are now logged in to another account. Reload the page.';
+  }
+
+  return fallback;
+}

@@ -32,8 +32,11 @@ export interface AnalyticsEvents {
   encryption_key_replaced: { entries: 'kept' | 'discarded' };
   encryption_key_replacement_refused: Record<string, never>;
   access_token_generated: { replaced: boolean };
-  mcp_tool_called: { tool: 'ping' | 'push' | 'pull' };
+  mcp_tool_called: { tool: 'ping' | 'push' | 'pull' | 'backup' };
   mcp_call_refused: { tool: 'push' | 'pull'; reason: RefusalCode };
+  backup_exported: { via: 'web' | 'agent'; entries: number };
+  backup_restored: { entries: number };
+  backup_refused: { action: 'export' | 'restore'; reason: RefusalCode };
   // Never expected on production.
   test_account_created: Record<string, never>;
   account_deleted: { $set: { account_deleted: true } };

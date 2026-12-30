@@ -20,6 +20,10 @@ export function readEntries(userId: string) {
     .orderBy(asc(entries.createdAt));
 }
 
+export function countEntries(userId: string) {
+  return useDatabase().$count(entries, eq(entries.userId, userId));
+}
+
 // False, saving nothing, when the key that encrypted them is no longer the one in use.
 export async function insertEntries(
   userId: string,
@@ -36,6 +40,32 @@ export async function insertEntries(
     await tx
       .insert(entries)
       .values(added.map((entry) => ({ ...entry, userId })));
+
+    return true;
+  });
+}
+
+// All or nothing. False, changing nothing, when their key is no longer the one in use.
+export function replaceEntries(
+  userId: string,
+  keyHash: Buffer,
+  restored: { id: string; payload: Buffer; createdAt: Date }[]
+) {
+  return inTransaction(async (tx) => {
+    // Alone, so that no push lands between the deletion and the insert.
+    const stored = await lockKeyHash(tx, userId, 'no key update');
+    if (!stored?.equals(keyHash)) return false;
+
+    await tx.delete(entries).where(eq(entries.userId, userId));
+    for (let start = 0; start < restored.length; start += BATCH) {
+      await tx.insert(entries).values(
+        restored.slice(start, start + BATCH).map((entry) => ({
+          ...entry,
+          userId,
+          updatedAt: entry.createdAt,
+        }))
+      );
+    }
 
     return true;
   });

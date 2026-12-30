@@ -36,7 +36,11 @@ Related work is not linked at rest (see `database.md`). A smart, multi-step pull
 
 ## Raw pull
 
-Returns the entries as JSON, oldest first, without an LLM. The caller's own agent can frame them as it sees fit. Export is the same operation over all entries, delivered as a downloadable file (see `product.md`).
+Returns the entries as JSON, oldest first, without an LLM. The caller's own agent can frame them as it sees fit. Export is the same operation over all entries, delivered as a backup file (see `product.md`).
+
+## Restore
+
+The server validates the whole file, encrypts each entry and replaces the stored ones in one transaction that holds the user's row, as a key replacement does. It happens whole or not at all, and repeating it after a lost answer changes nothing.
 
 ## Framed pull
 

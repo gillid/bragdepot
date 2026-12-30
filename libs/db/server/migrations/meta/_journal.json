@@ -50,6 +50,13 @@
       "when": 1798463652642,
       "tag": "0006_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798614009458,
+      "tag": "0007_backup-operations",
+      "breakpoints": true
     }
   ]
 }
