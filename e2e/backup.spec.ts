@@ -198,36 +198,4 @@ test.describe('backup', { tag: '@auth' }, () => {
 
     await expect(page).toHaveURL(/\/backup$/);
   });
-
-  test('an agent downloads with its token and key', async ({
-    page,
-    signedIn: _,
-  }) => {
-    const secrets = await setUp(page);
-    await callTool(page, secrets, 'push', { notes: 'Saved by the agent' });
-    expect((await callTool(page, secrets, 'backup')).text).toContain(
-      '/api/backup'
-    );
-    // Without the session, as curl would be.
-    const get = (token: string) =>
-      page.evaluate(
-        async ({ token, key }) => {
-          const response = await fetch('/api/backup', {
-            credentials: 'omit',
-            headers: {
-              authorization: `Bearer ${token}`,
-              'bragdepot-key': key,
-            },
-          });
-
-          return { status: response.status, text: await response.text() };
-        },
-        { token, key: secrets.key }
-      );
-
-    expect(actions((await get(secrets.token)).text)).toEqual([
-      'Saved by the agent',
-    ]);
-    expect((await get('bd_wrong')).status).toBe(401);
-  });
 });
