@@ -25,10 +25,3 @@ export function contentOf(draft: EntryDraft): EntryContent {
     occurred: draft.occurred.trim() || undefined,
   };
 }
-
-// Code points, as the server counts them.
-export function contentLength(content: EntryContent) {
-  const { action, problem = '', result = '', occurred = '' } = content;
-
-  return [...(action + problem + result + occurred)].length;
-}

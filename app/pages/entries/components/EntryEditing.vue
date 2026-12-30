@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import type { EntryContent } from '#features/entries/shared/content';
 import type { Entry } from '#features/entries/shared/entry';
-import {
-  contentLength,
-  contentOf,
-  draftOf,
-} from '#features/entries/client/entry-draft';
+import { contentOf, draftOf } from '#features/entries/client/entry-draft';
 import type { OptionalField } from '#features/entries/client/entry-list';
 import { readPeriod } from '#features/entries/shared/occurred';
+import { entryLength } from '#features/limits/shared/entry-length';
 import { MAX_ENTRY_LENGTH } from '#features/limits/shared/limits';
 import { addedOn } from './added-on';
 
@@ -25,7 +22,7 @@ const form = useTemplateRef('form');
 const formId = useId();
 const isBusy = ref(false);
 const content = computed(() => contentOf(draft));
-const length = computed(() => contentLength(content.value));
+const length = computed(() => entryLength(content.value));
 const isTooLong = computed(() => length.value > MAX_ENTRY_LENGTH);
 const canSave = computed(() => content.value.action && !isTooLong.value);
 // Saved as typed all the same: the hint only says that no date is read from it.

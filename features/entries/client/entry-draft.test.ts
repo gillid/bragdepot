@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contentLength, contentOf, draftOf } from './entry-draft';
+import { contentOf, draftOf } from './entry-draft';
 
 describe('entry draft', () => {
   it('leaves out the fields left blank, and trims the rest', () => {
@@ -9,9 +9,5 @@ describe('entry draft', () => {
       action: 'New',
       result: 'Faster',
     });
-  });
-
-  it('counts an emoji as one character', () => {
-    expect(contentLength({ action: 'ab🚀', occurred: '2026' })).toBe(7);
   });
 });
