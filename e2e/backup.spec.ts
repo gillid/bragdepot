@@ -35,7 +35,10 @@ test.describe('backup', { tag: '@auth' }, () => {
     const file = await download(page);
     expect(actions(file)).toEqual(['First', 'Second']);
     await callTool(page, secrets, 'push', { notes: 'Added later' });
-    await askToRestore(page, file);
+    // As if one had been edited before the download.
+    const editedAt = '2099-01-01T00:00:00.000Z';
+    const edited = file.replace('"createdAt":', `"editedAt":"${editedAt}",$&`);
+    await askToRestore(page, edited);
     await expect(page.getByRole('dialog')).toContainText(
       "All stored entries (3) will be deleted and replaced by the file's entries (2)."
     );
@@ -43,7 +46,10 @@ test.describe('backup', { tag: '@auth' }, () => {
     await confirmRestore(page);
 
     await expect(page.getByText('Backup restored ✓').first()).toBeVisible();
-    const pulled = (await callTool(page, secrets, 'pull')).text;
+    const { text: pulled } = await callTool(page, secrets, 'pull', {
+      metadata: true,
+    });
+    expect(pulled).toContain(editedAt);
     expect(pulled).toContain('First');
     expect(pulled).toContain('Second');
     expect(pulled).not.toContain('Added later');
@@ -93,14 +99,30 @@ test.describe('backup', { tag: '@auth' }, () => {
     });
     await expect(page.getByText('Not a BragDepot backup.')).toBeVisible();
 
-    await askToRestore(
+    // Enough entries for a second page of the entries list.
+    const createdAt = '2026-01-01T00:00:00Z';
+    const entries = Array.from({ length: 21 }, (_, index) => ({
+      action: `Entry ${index}`,
+      createdAt,
+    }));
+    await restore(
       page,
-      '{"format":"bragdepot-backup","version":1,"exportedAt":"2026-01-01T00:00:00Z","entries":[]}'
+      JSON.stringify({
+        format: 'bragdepot-backup',
+        version: 1,
+        exportedAt: createdAt,
+        entries,
+      })
     );
-    await confirmRestore(page);
 
     await expect(page.getByText('Backup restored ✓').first()).toBeVisible();
     await expect(page.getByLabel('Backup file')).toHaveValue(/backup/);
+
+    await page.goto('/entries', { waitUntil: 'networkidle' });
+    // Its button is disabled once the last page is reached.
+    await page.getByRole('button', { name: 'Next Page' }).press('Enter');
+    await expect(page.getByRole('article')).toHaveCount(1);
+    await expect(page.getByText('21 of 21 entries')).toBeFocused();
   });
 
   test('an invalid file is refused as one', async ({ page, signedIn: _ }) => {
