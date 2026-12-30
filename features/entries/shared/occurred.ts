@@ -23,9 +23,8 @@ const MONTHS = [
 function monthNumber(name = '') {
   if (name.length < 3) return undefined;
   const index = MONTHS.findIndex((month) => month.startsWith(name));
-  if (index >= 0) return index + 1;
 
-  return name === 'sept' ? 9 : undefined;
+  return index >= 0 ? index + 1 : undefined;
 }
 
 // Months and days past their end roll over, so day 0 is the last day of the month before.
@@ -75,12 +74,13 @@ const form = (pattern: string) => new RegExp(`^${pattern}$`);
 const readers: Reader[] = [
   [form(YEAR), ([year]) => months(Number(year), 1, 12)],
   [
-    form(`${YEAR}-(0[1-9]|1[0-2])`),
+    form(`${YEAR}[-/ ](0?[1-9]|1[0-2])`),
     ([year, month]) => months(Number(year), Number(month)),
   ],
   [
-    form(`${YEAR}-(\\d\\d)-(\\d\\d)`),
-    ([year, month, date]) => day(Number(year), Number(month), Number(date)),
+    // The separator must be the same twice. A time of day after the date is ignored.
+    form(`${YEAR}([-/ ])(\\d{1,2})\\2(\\d{1,2})(?:t\\d\\d:.*)?`),
+    ([year, , month, date]) => day(Number(year), Number(month), Number(date)),
   ],
   [
     form(`${YEAR}-w(\\d\\d)`),
