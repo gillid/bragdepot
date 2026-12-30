@@ -84,6 +84,8 @@ Replacing the encryption key is one transaction that holds the user's row, so it
 
 Only the header carries the token, so clients that accept just a URL, or that expect OAuth, cannot connect. That is accepted for now.
 
+Several tabs across account changes are not a supported flow: the server's account checks are what protect the data. Each tab tells the others in the same browser which account it shows, over `BroadcastChannel`, and one showing a different account reloads itself. That discards whatever it was doing, including a new token or key not yet copied. It is accepted: it takes changing accounts in one tab while leaving that unfinished in another.
+
 ## Account deletion
 
 Users delete their own account on the account page, and it takes effect at once: the server removes the Supabase Auth account with the secret key, and the database cascades to everything the user owns. Only the record that limits are kept under stays (see `security-and-privacy.md`). There is no grace period or request queue, so there is nothing for the operator to process. The page also sends the id of the account it shows, and the server refuses if the session belongs to another one, as happens after switching accounts in a second tab. An access token already issued elsewhere stays valid until it expires, so code that writes for a user relies on the foreign keys to refuse a deleted account.
