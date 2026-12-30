@@ -69,7 +69,6 @@ const found = computed(() =>
 );
 const shown = computed(() => pageOf(found.value, page.value));
 
-// Each option says how many it would show for the current search.
 const filters = computed(() => {
   const searched = findEntries(props.entries, { search: search.value });
 

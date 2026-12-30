@@ -14,7 +14,6 @@ import { addedOn } from './added-on';
 import { trackInBrowser } from '#libs/analytics/client/track';
 
 const props = defineProps<{
-  // The entry being edited, and the field to start in.
   target?: { entry: Entry; field: 'action' | OptionalField };
   update: (id: string, content: EntryContent) => Promise<boolean>;
   restoreFocus: (event: Event) => void;

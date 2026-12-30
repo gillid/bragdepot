@@ -4,7 +4,6 @@ import { addedOn } from './added-on';
 import { trackInBrowser } from '#libs/analytics/client/track';
 
 const props = defineProps<{
-  // The entry to delete, while asking.
   target?: Entry;
   remove: (id: string) => Promise<boolean>;
   restoreFocus: (event: Event) => void;
