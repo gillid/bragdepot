@@ -11,6 +11,7 @@ import { readPeriod } from '#features/entries/shared/occurred';
 import { entryLength } from '#features/limits/shared/entry-length';
 import { MAX_ENTRY_LENGTH } from '#features/limits/shared/limits';
 import { addedOn } from './added-on';
+import { trackInBrowser } from '#libs/analytics/client/track';
 
 const props = defineProps<{
   // The entry being edited, and the field to start in.
@@ -19,6 +20,11 @@ const props = defineProps<{
   restoreFocus: (event: Event) => void;
 }>();
 const emit = defineEmits<{ close: [] }>();
+
+function cancel() {
+  trackInBrowser('entry_edit_cancelled', {});
+  emit('close');
+}
 
 const toast = useToast();
 const draft = reactive(draftOf({ action: '' }));
@@ -75,7 +81,7 @@ function focusField() {
 function onKeydown(event: KeyboardEvent) {
   // While an input method composes, these keys are its own.
   if (event.isComposing) return;
-  if (event.key === 'Escape' && !isBusy.value) emit('close');
+  if (event.key === 'Escape' && !isBusy.value) cancel();
   if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
     event.preventDefault();
     void save();
@@ -103,7 +109,7 @@ const listeners = {
     :dismissible="false"
     :close="!isBusy"
     :content="listeners"
-    @update:open="(isOpen: boolean) => isOpen || emit('close')"
+    @update:open="(isOpen: boolean) => isOpen || cancel()"
   >
     <template #body>
       <form :id="formId" ref="form" class="space-y-4" @submit.prevent="save">
@@ -162,7 +168,7 @@ const listeners = {
         color="neutral"
         variant="outline"
         :disabled="isBusy"
-        @click="emit('close')"
+        @click="cancel"
       />
       <p
         class="ml-auto self-center text-sm"

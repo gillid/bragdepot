@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Entry } from '#features/entries/shared/entry';
 import { addedOn } from './added-on';
+import { trackInBrowser } from '#libs/analytics/client/track';
 
 const props = defineProps<{
   // The entry to delete, while asking.
@@ -9,6 +10,11 @@ const props = defineProps<{
   restoreFocus: (event: Event) => void;
 }>();
 const emit = defineEmits<{ close: [] }>();
+
+function cancel() {
+  trackInBrowser('entry_deletion_cancelled', {});
+  emit('close');
+}
 
 const toast = useToast();
 const isBusy = ref(false);
@@ -37,7 +43,7 @@ async function deleteEntry() {
     :close="!isBusy"
     :content="{ onCloseAutoFocus: restoreFocus }"
     :ui="{ content: 'before:h-1 before:shrink-0 before:hazard-stripe' }"
-    @update:open="(isOpen: boolean) => isOpen || emit('close')"
+    @update:open="(isOpen: boolean) => isOpen || cancel()"
   >
     <template #body>
       <p class="line-clamp-4 break-words whitespace-pre-wrap">
@@ -50,7 +56,7 @@ async function deleteEntry() {
         color="neutral"
         variant="outline"
         :disabled="isBusy"
-        @click="emit('close')"
+        @click="cancel"
       />
       <UButton
         label="Delete for good"

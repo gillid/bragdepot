@@ -10,6 +10,7 @@ import {
   pageOf,
   type OptionalField,
 } from '#features/entries/client/entry-list';
+import { trackInBrowser } from '#libs/analytics/client/track';
 import EntryCard from './EntryCard.vue';
 import EntryDeletion from './EntryDeletion.vue';
 import EntryEditing from './EntryEditing.vue';
@@ -26,11 +27,29 @@ const page = ref(1);
 
 watch([search, filter], () => (page.value = 1));
 
+// Sent once typing pauses, not for each letter.
+watch(search, (text, _, onCleanup) => {
+  if (!text.trim()) return;
+
+  const send = () =>
+    trackInBrowser('entries_searched', { found: found.value.length });
+  const timer = setTimeout(send, 1000);
+  onCleanup(() => clearTimeout(timer));
+});
+
+function trackFilter() {
+  trackInBrowser('entries_filtered', {
+    filter: filter.value,
+    found: found.value.length,
+  });
+}
+
 const top = useTemplateRef('top');
 
 // The pagination sits below the list, so a new page would otherwise open at its end.
 async function turnTo(next: number) {
   page.value = next;
+  trackInBrowser('entries_paged', { page: next });
   top.value?.scrollIntoView();
   await nextTick();
   // The arrow that was pressed is disabled on the first and last page, which drops focus.
@@ -62,6 +81,7 @@ const filters = computed(() => {
 });
 
 function clear() {
+  trackInBrowser('entries_filter_cleared', {});
   search.value = '';
   filter.value = 'all';
   // The button that was pressed goes away with the empty result.
@@ -80,11 +100,15 @@ function rememberOpener() {
 
 function edit(entry: Entry, field: 'action' | OptionalField) {
   rememberOpener();
+  // Only a badge asks for a field other than the first.
+  const from = field === 'action' ? 'button' : 'badge';
+  trackInBrowser('entry_editor_opened', { from, field });
   editing.value = { entry, field };
 }
 
 function askToDelete(entry: Entry) {
   rememberOpener();
+  trackInBrowser('entry_deletion_asked', {});
   deleting.value = entry;
 }
 
@@ -120,6 +144,7 @@ function restoreFocus(event: Event) {
           :items="filters"
           aria-label="Filter entries"
           class="sm:w-60"
+          @update:model-value="trackFilter"
         />
       </div>
 
