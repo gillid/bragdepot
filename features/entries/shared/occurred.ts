@@ -79,7 +79,7 @@ const readers: Reader[] = [
   ],
   [
     // The separator must be the same twice. A time of day after the date is ignored.
-    form(`${YEAR}([-/ ])(\\d{1,2})\\2(\\d{1,2})(?:t\\d\\d:.*)?`),
+    form(`${YEAR}([-/ ])(\\d{1,2})\\2(\\d{1,2})(?:[t ]\\d\\d:.*)?`),
     ([year, , month, date]) => day(Number(year), Number(month), Number(date)),
   ],
   [
