@@ -5,40 +5,23 @@ import KeyField from './KeyField.vue';
 const props = defineProps<{
   isBusy: boolean;
   isBlocked: boolean;
-  // Given by the page, as entries build on keys and not the other way round.
-  backup: (currentKey: string) => Promise<boolean>;
   replace: (replaces: KeyReplacement) => Promise<boolean>;
 }>();
 const emit = defineEmits<{ replaced: [] }>();
 
 let isReplaced = false;
-let isGone = false;
-onBeforeUnmount(() => (isGone = true));
 const isOpen = ref(false);
 const isLost = ref(false);
 const currentKey = ref('');
-const isBackingUp = ref(false);
-const isWorking = computed(() => isBackingUp.value || props.isBusy);
 
 watch(isOpen, () => {
   isLost.value = false;
   currentKey.value = '';
 });
 
-// False when there is no backup, so that the key stays as it is.
-async function backUpFirst(current: string) {
-  isBackingUp.value = true;
-  const isSaved = await props.backup(current);
-  isBackingUp.value = false;
-
-  // Leaving the page calls the replacement off.
-  return isSaved && !isGone;
-}
-
 async function submit() {
   const current = currentKey.value.trim();
-  if (isWorking.value || (!isLost.value && !current)) return;
-  if (!isLost.value && !(await backUpFirst(current))) return;
+  if (props.isBusy || (!isLost.value && !current)) return;
 
   const replaces: KeyReplacement = isLost.value
     ? { discardEntries: true }
@@ -67,10 +50,10 @@ function onCloseAutoFocus(event: Event) {
     :description="
       isLost
         ? 'Without the current key your entries cannot be read. All of them will be deleted, and you get a new key. This cannot be undone.'
-        : 'A decrypted backup is downloaded first. Then your entries are re-encrypted with a new key, and every client using the current one needs it.'
+        : 'Your entries are re-encrypted with a new key, and every client using the current one needs it.'
     "
-    :dismissible="!isWorking"
-    :close="!isWorking"
+    :dismissible="!isBusy"
+    :close="!isBusy"
     :ui="{ content: 'before:h-1 before:shrink-0 before:hazard-stripe' }"
   >
     <UButton
@@ -80,12 +63,20 @@ function onCloseAutoFocus(event: Event) {
       :disabled="isBlocked"
     />
     <template #body>
-      <p class="text-sm font-medium">Stay on this page until it finishes.</p>
+      <p class="text-sm font-medium">
+        <template v-if="!isLost">
+          Create a backup before replacing the key, on the
+          <ULink to="/backup" class="underline" :disabled="isBusy"
+            >Backup page</ULink
+          >.
+        </template>
+        Stay on this page until it finishes.
+      </p>
       <template v-if="!isLost">
         <KeyField
           v-model="currentKey"
           class="mt-4"
-          :is-disabled="isWorking"
+          :is-disabled="isBusy"
           @keydown.enter="submit"
         />
         <UButton
@@ -93,7 +84,7 @@ function onCloseAutoFocus(event: Event) {
           color="neutral"
           variant="link"
           class="mt-2 px-0 underline"
-          :disabled="isWorking"
+          :disabled="isBusy"
           @click="isLost = true"
         />
       </template>
@@ -103,7 +94,7 @@ function onCloseAutoFocus(event: Event) {
         label="Cancel"
         color="neutral"
         variant="outline"
-        :disabled="isWorking"
+        :disabled="isBusy"
         @click="close"
       />
       <UButton
@@ -111,7 +102,7 @@ function onCloseAutoFocus(event: Event) {
         color="error"
         variant="outline"
         :disabled="!isLost && !currentKey.trim()"
-        :loading="isWorking"
+        :loading="isBusy"
         @click="submit"
       />
     </template>

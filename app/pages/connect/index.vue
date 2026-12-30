@@ -3,7 +3,6 @@ import { useAccessToken } from '#features/access-tokens/client/useAccessToken';
 import TokenReplacement from '#features/access-tokens/client/TokenReplacement.vue';
 import KeyReplacement from '#features/encryption-keys/client/KeyReplacement.vue';
 import { useEncryptionKey } from '#features/encryption-keys/client/useEncryptionKey';
-import { useBackupDownload } from '#features/entries/client/useBackupDownload';
 import Credential from './components/Credential.vue';
 import Setup from './components/Setup.vue';
 
@@ -25,10 +24,6 @@ const {
   isBusy: isKeyBusy,
   save,
 } = useEncryptionKey();
-const downloadBackup = useBackupDownload();
-// A retry of an unconfirmed key was backed up the first time, and the old key may be gone.
-const backUp = async (currentKey: string) =>
-  isUnconfirmed.value || downloadBackup(currentKey);
 
 const isLoaded = computed(() => Boolean(token.value && key.value));
 const isSetUp = computed(() =>
@@ -151,7 +146,6 @@ const tokenStatus = computed(() => {
           v-if="isLoaded && key?.exists"
           :is-busy="isKeyBusy"
           :is-blocked="isTokenBusy"
-          :backup="backUp"
           :replace="save"
           @replaced="focusPrompt"
         />

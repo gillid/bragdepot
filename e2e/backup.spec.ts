@@ -186,71 +186,17 @@ test.describe('backup', { tag: '@auth' }, () => {
     await expect.poll(() => storedKeys(page)).not.toContain(secrets.key);
   });
 
-  test('replacing the key downloads a backup first', async ({
+  test('the key dialog links to the backup page', async ({
     page,
     signedIn: _,
   }) => {
-    const secrets = await setUp(page);
-    await callTool(page, secrets, 'push', { notes: 'Before the new key' });
+    await setUp(page);
     await openPage(page);
     await page.getByRole('button', { name: 'Replace key' }).click();
-    const dialog = page.getByRole('dialog', { name: /key/ });
-    await dialog.getByLabel('Current key').fill(secrets.key);
 
-    const saved = page.waitForEvent('download');
-    await dialog.getByRole('button', { name: 'Replace key' }).click();
+    await page.getByRole('link', { name: 'Backup page' }).click();
 
-    const file = await readFile(await (await saved).path(), 'utf8');
-    expect(actions(file)).toEqual(['Before the new key']);
-    await expect(page.getByText('Key replaced ✓').first()).toBeVisible();
-  });
-
-  test('nothing in the dialog can be used while the backup downloads', async ({
-    page,
-    signedIn: _,
-  }) => {
-    const secrets = await setUp(page);
-    await openPage(page);
-    let release = () => {};
-    const released = new Promise<void>((resolve) => (release = resolve));
-    await page.route('**/api/backup', async (route) => {
-      await released;
-      await route.continue();
-    });
-    await page.getByRole('button', { name: 'Replace key' }).click();
-    const dialog = page.getByRole('dialog', { name: /key/ });
-    await dialog.getByLabel('Current key').fill(secrets.key);
-
-    await dialog.getByRole('button', { name: 'Replace key' }).click();
-
-    for (const name of ['Cancel', 'I lost my key', 'Replace key']) {
-      await expect(dialog.getByRole('button', { name })).toBeDisabled();
-    }
-    await expect(dialog.getByLabel('Current key')).toBeDisabled();
-    await expect(dialog.getByRole('button', { name: 'Close' })).toBeHidden();
-    await page.keyboard.press('Escape');
-    await expect(dialog).toBeVisible();
-    release();
-    await expect(dialog).toBeHidden();
-  });
-
-  test('a failed backup leaves the key as it is', async ({
-    page,
-    signedIn: _,
-  }) => {
-    const secrets = await setUp(page);
-    await openPage(page);
-    await page.route('**/api/backup', (route) => route.abort());
-    await page.getByRole('button', { name: 'Replace key' }).click();
-    const dialog = page.getByRole('dialog', { name: /key/ });
-    await dialog.getByLabel('Current key').fill(secrets.key);
-
-    await dialog.getByRole('button', { name: 'Replace key' }).click();
-
-    await expect(
-      page.getByText('Backup download failed.').first()
-    ).toBeVisible();
-    expect((await callTool(page, secrets, 'ping')).text).toContain('Key ✓');
+    await expect(page).toHaveURL(/\/backup$/);
   });
 
   test('an agent downloads with its token and key', async ({
