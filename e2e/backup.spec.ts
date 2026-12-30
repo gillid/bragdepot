@@ -1,0 +1,132 @@
+import { expect, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { z } from 'zod';
+import { expectNoViolations } from './accessibility';
+import { callTool, openPage, setUp } from './connect-page';
+import { test } from './signed-in';
+
+const backupSchema = z.object({
+  format: z.literal('bragdepot-backup'),
+  version: z.literal(1),
+  entries: z.array(z.object({ action: z.string() })),
+});
+
+const actions = (text: string) =>
+  backupSchema.parse(JSON.parse(text)).entries.map(({ action }) => action);
+
+async function openBackupPage(page: Page, key: string) {
+  await page.goto('/backup');
+  // Typed before the page is live, the key would be lost.
+  await page.waitForLoadState('networkidle');
+  await page.getByLabel('Current key').fill(key);
+}
+
+async function download(page: Page) {
+  const saved = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download backup' }).click();
+
+  return readFile(await (await saved).path(), 'utf8');
+}
+
+async function askToRestore(page: Page, content: string) {
+  await page.getByLabel('Backup file').setInputFiles({
+    name: 'bragdepot-backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(content),
+  });
+  await page.getByRole('button', { name: 'Restore' }).click();
+}
+
+const confirmRestore = (page: Page) =>
+  page.getByRole('button', { name: 'Replace entries' }).click();
+
+async function restore(page: Page, content: string) {
+  await askToRestore(page, content);
+  await confirmRestore(page);
+}
+
+test.describe('backup', { tag: '@auth' }, () => {
+  test('a restore brings back exactly what was downloaded', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const secrets = await setUp(page);
+    await callTool(page, secrets, 'push', { notes: 'First' });
+    await callTool(page, secrets, 'push', { notes: 'Second' });
+    await openBackupPage(page, secrets.key);
+    await expectNoViolations(page);
+
+    const file = await download(page);
+    expect(actions(file)).toEqual(['First', 'Second']);
+    await callTool(page, secrets, 'push', { notes: 'Added later' });
+    await askToRestore(page, file);
+    await expect(page.getByRole('dialog')).toContainText(
+      "All stored entries (3) will be deleted and replaced by the file's entries (2)."
+    );
+    await confirmRestore(page);
+
+    await expect(page.getByText('Backup restored ✓').first()).toBeVisible();
+    const pulled = (await callTool(page, secrets, 'pull')).text;
+    expect(pulled).toContain('First');
+    expect(pulled).toContain('Second');
+    expect(pulled).not.toContain('Added later');
+  });
+
+  test('a wrong key restores nothing', async ({ page, signedIn: _ }) => {
+    const secrets = await setUp(page);
+    await callTool(page, secrets, 'push', { notes: 'Kept' });
+    await openBackupPage(page, `bdk_${'A'.repeat(43)}`);
+
+    await restore(
+      page,
+      '{"format":"bragdepot-backup","version":1,"exportedAt":"2026-01-01T00:00:00Z","entries":[]}'
+    );
+
+    await expect(
+      page.getByText('That is not your current key.').first()
+    ).toBeVisible();
+    expect((await callTool(page, secrets, 'pull')).text).toContain('Kept');
+  });
+
+  test('the key dialog offers the download', async ({ page, signedIn: _ }) => {
+    const secrets = await setUp(page);
+    await callTool(page, secrets, 'push', { notes: 'Before the new key' });
+    await openPage(page);
+    await page.getByRole('button', { name: 'Replace key' }).click();
+    await page.getByLabel('Current key').fill(secrets.key);
+
+    expect(actions(await download(page))).toEqual(['Before the new key']);
+  });
+
+  test('an agent downloads with its token and key', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const secrets = await setUp(page);
+    await callTool(page, secrets, 'push', { notes: 'Saved by the agent' });
+    expect((await callTool(page, secrets, 'backup')).text).toContain(
+      '/api/backup'
+    );
+    // Without the session, as curl would be.
+    const get = (token: string) =>
+      page.evaluate(
+        async ({ token, key }) => {
+          const response = await fetch('/api/backup', {
+            credentials: 'omit',
+            headers: {
+              authorization: `Bearer ${token}`,
+              'bragdepot-key': key,
+            },
+          });
+
+          return { status: response.status, text: await response.text() };
+        },
+        { token, key: secrets.key }
+      );
+
+    expect(actions((await get(secrets.token)).text)).toEqual([
+      'Saved by the agent',
+    ]);
+    expect((await get('bd_wrong')).status).toBe(401);
+  });
+});
