@@ -54,6 +54,12 @@ describe('requireShortEntry', () => {
       'Entry is over 1000 characters.'
     );
   });
+
+  it('counts an emoji as one character', () => {
+    expect(() =>
+      requireShortEntry({ action: '🚀'.repeat(1000) })
+    ).not.toThrow();
+  });
 });
 
 describe('takeWeeklyPush', () => {

@@ -39,7 +39,8 @@ export function requireShortEntry({
   result?: string;
   occurred?: string;
 }) {
-  const { length } = action + problem + result + occurred;
+  // Code points, as the `maxLength` that agents are told counts them.
+  const { length } = [...(action + problem + result + occurred)];
   if (length > MAX_ENTRY_LENGTH) {
     throw new Refusal(
       'entry_too_long',
