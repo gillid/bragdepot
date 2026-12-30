@@ -37,6 +37,8 @@ Signing in locally needs your own GitHub OAuth app, with `http://127.0.0.1:54331
 
 Auth settings of the hosted projects are set by hand in each dashboard, since `supabase/config.toml` applies to the local stack only. Both enable GitHub, disable the email provider (which is on by default) and allow their own `/api/auth/callback` as a redirect URL. Both also enable IP address forwarding (Authentication > Rate Limits), and their secret key is set in Vercel as `SUPABASE_SECRET_KEY`. Without the key, accounts cannot be deleted and rate limits are shared by all users.
 
+Pushes also need `ACCOUNT_HASH_SECRET`, at least 32 random characters and a different value locally, on preview and on production (see `security-and-privacy.md`). A build passes without it and every push then fails, so set it before deploying. Changing it starts every weekly count over.
+
 ## Connection
 
 `DATABASE_URL` is the only setting. Hosted environments use Supabase's transaction pooler, which suits short-lived function instances, over TLS verified against the Supabase root certificate kept in the repository.
