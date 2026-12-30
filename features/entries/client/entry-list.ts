@@ -19,7 +19,6 @@ export const lackLabel = (field: OptionalField) =>
 export const countLacking = (entries: Entry[], field: OptionalField) =>
   entries.filter((entry) => isLacking(entry, field)).length;
 
-// Newest first.
 export function findEntries(
   entries: Entry[],
   { search, lacking }: { search: string; lacking?: OptionalField }

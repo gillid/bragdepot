@@ -19,7 +19,6 @@ const MONTHS = [
   'december',
 ];
 
-// A month by name, in full or cut short, such as "Jun" or "Sept".
 function monthNumber(name = '') {
   if (name.length < 3) return undefined;
   const index = MONTHS.findIndex((month) => month.startsWith(name));
@@ -62,7 +61,6 @@ function week(year: number, number: number) {
   return between(utc(year, 1, monday), utc(year, 1, monday + 6));
 }
 
-// A day of the month, with or without its ordinal ending.
 const DAY = '(\\d{1,2})(?:st|nd|rd|th)?';
 
 type Reader = [RegExp, (parts: string[]) => Period | undefined];
