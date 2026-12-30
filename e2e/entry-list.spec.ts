@@ -41,9 +41,11 @@ test.describe('entries page', { tag: '@auth' }, () => {
       .dispatchEvent('keydown', { key: 'Escape', isComposing: true });
     await expect(form).toBeVisible();
     await page.route('**/api/entries/*', (route) => route.abort());
+    // Saved from another field than the one the editor opened on.
+    await form.getByLabel('Problem').focus();
     await page.keyboard.press('Control+Enter');
     await expect(page.getByText('Saving failed.').first()).toBeVisible();
-    await expect(form.getByLabel('Result')).toBeFocused();
+    await expect(form.getByLabel('Problem')).toBeFocused();
     await page.unroute('**/api/entries/*');
     await page.keyboard.press('Control+Enter');
     await expect(form).toBeHidden();

@@ -62,9 +62,9 @@ async function save() {
   const isSaved = await props.update(entry.id, content.value);
   isBusy.value = false;
   if (!isSaved) {
-    // Disabling the fields dropped focus, and the shortcuts only hear keys from inside.
     await nextTick();
-    focusField();
+    // A pressed Save button was disabled meanwhile, and the shortcuts only hear keys from inside.
+    if (document.activeElement === document.body) focusField();
     return;
   }
 
@@ -119,7 +119,7 @@ const listeners = {
             name="action"
             autoresize
             class="w-full"
-            :disabled="isBusy"
+            :readonly="isBusy"
           />
         </UFormField>
         <UFormField label="Problem" help="What was wrong or needed doing.">
@@ -128,7 +128,7 @@ const listeners = {
             name="problem"
             autoresize
             class="w-full"
-            :disabled="isBusy"
+            :readonly="isBusy"
           />
         </UFormField>
         <UFormField
@@ -140,7 +140,7 @@ const listeners = {
             name="result"
             autoresize
             class="w-full"
-            :disabled="isBusy"
+            :readonly="isBusy"
           />
         </UFormField>
         <UFormField label="Occurred" :help="occurredHelp">
@@ -148,7 +148,7 @@ const listeners = {
             v-model="draft.occurred"
             name="occurred"
             class="w-full"
-            :disabled="isBusy"
+            :readonly="isBusy"
           />
         </UFormField>
 
