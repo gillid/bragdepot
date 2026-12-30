@@ -19,7 +19,6 @@ import NoEntries from './NoEntries.vue';
 
 const props = defineProps<{
   entries: Entry[];
-  // Whether to take focus on arrival.
   isFocused: boolean;
   update: (id: string, content: EntryContent) => Promise<boolean>;
   remove: (id: string) => Promise<boolean>;
@@ -31,7 +30,6 @@ const page = ref(1);
 
 watch([search, filter], () => (page.value = 1));
 
-// Sent once typing pauses, not for each letter.
 watch(search, (text, _, onCleanup) => {
   if (!text.trim()) return;
 

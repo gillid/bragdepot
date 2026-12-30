@@ -65,7 +65,6 @@ test.describe('entries page', { tag: '@auth' }, () => {
     await expect(form).toBeHidden();
     await expect(cards.first()).toContainText('Revenue up');
     await expect(cards.first()).not.toContainText('Lacks: result');
-    // When it was edited is told only on request.
     const withMetadata = await callTool(page, secrets, 'pull', {
       metadata: true,
     });
