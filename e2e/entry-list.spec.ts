@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { expectNoViolations } from './accessibility';
+import { openBackupPage, restore } from './backup-page';
 import { callTool, setUp } from './connect-page';
 import { test } from './signed-in';
 
@@ -92,5 +93,34 @@ test.describe('entries page', { tag: '@auth' }, () => {
     await cards.first().getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('button', { name: 'Delete for good' }).click();
     await expect(page.getByText('No entries yet.')).toBeFocused();
+  });
+
+  test('paging by keyboard keeps focus on the last page', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const secrets = await setUp(page);
+    const createdAt = '2026-01-01T00:00:00Z';
+    await openBackupPage(page, secrets.key);
+    await restore(
+      page,
+      JSON.stringify({
+        format: 'bragdepot-backup',
+        version: 1,
+        exportedAt: createdAt,
+        entries: Array.from({ length: 21 }, (_, index) => ({
+          action: `Entry ${index}`,
+          createdAt,
+        })),
+      })
+    );
+    await expect(page.getByText('Backup restored ✓').first()).toBeVisible();
+    await page.goto('/entries', { waitUntil: 'networkidle' });
+
+    // Its button is disabled once the last page is reached.
+    await page.getByRole('button', { name: 'Next Page' }).press('Enter');
+
+    await expect(page.getByRole('article')).toHaveCount(1);
+    await expect(page.getByText('21 of 21 entries')).toBeFocused();
   });
 });

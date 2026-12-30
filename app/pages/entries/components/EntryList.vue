@@ -29,9 +29,15 @@ watch([search, filter], () => (page.value = 1));
 const top = useTemplateRef('top');
 
 // The pagination sits below the list, so a new page would otherwise open at its end.
-function turnTo(next: number) {
+async function turnTo(next: number) {
   page.value = next;
   top.value?.scrollIntoView();
+  await nextTick();
+  // The arrow that was pressed is disabled on the first and last page, which drops focus.
+  const { activeElement } = document;
+  if (activeElement === document.body || activeElement?.matches(':disabled')) {
+    status.value?.focus({ preventScroll: true });
+  }
 }
 
 const found = computed(() =>
