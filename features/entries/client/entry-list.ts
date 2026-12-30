@@ -26,14 +26,20 @@ export function findEntries(
 ) {
   const wanted = search.trim().toLowerCase();
 
-  return entries
-    .filter((entry) => !lacking || isLacking(entry, lacking))
-    .filter((entry) =>
-      [entry.action, entry.problem, entry.result, entry.occurred].some((text) =>
-        text?.toLowerCase().includes(wanted)
+  return (
+    entries
+      .filter((entry) => !lacking || isLacking(entry, lacking))
+      .filter((entry) =>
+        [entry.action, entry.problem, entry.result, entry.occurred].some(
+          (text) => text?.toLowerCase().includes(wanted)
+        )
       )
-    )
-    .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
+      // By id among equals, so that the order does not depend on how they arrived.
+      .toSorted(
+        (a, b) =>
+          b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id)
+      )
+  );
 }
 
 // A page past the end, as after deleting its last entry, is the last one.

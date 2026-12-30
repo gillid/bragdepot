@@ -22,6 +22,13 @@ describe('findEntries', () => {
     expect(ids(findEntries(entries, { search: '' }))).toEqual(['2', '1']);
   });
 
+  it('keeps one order for entries added at the same time', () => {
+    const twin = { ...older, id: '0' };
+
+    expect(ids(findEntries([older, twin], { search: '' }))).toEqual(['0', '1']);
+    expect(ids(findEntries([twin, older], { search: '' }))).toEqual(['0', '1']);
+  });
+
   it.each([
     [' TIMEOUT ', ['1']],
     ['p95', ['1']],
