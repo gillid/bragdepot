@@ -9,7 +9,17 @@ describe('readBackupFile', () => {
       file('{"format":"bragdepot-backup","entries":[{},{}]}')
     );
 
-    expect(read?.count).toBe(2);
+    expect(read).toMatchObject({ count: 2 });
+  });
+
+  it('refuses one too large to send', async () => {
+    const entries = JSON.stringify([{ action: 'a'.repeat(4_500_000) }]);
+
+    const read = await readBackupFile(
+      file(`{"format":"bragdepot-backup","entries":${entries}}`)
+    );
+
+    expect(read).toEqual({ problem: 'Too large to restore.' });
   });
 
   it.each([
@@ -20,6 +30,8 @@ describe('readBackupFile', () => {
     '{"format":"other","entries":[]}',
     '{"format":"bragdepot-backup","entries":{}}',
   ])('refuses %s', async (text) => {
-    expect(await readBackupFile(file(text))).toBeUndefined();
+    expect(await readBackupFile(file(text))).toEqual({
+      problem: 'Not a BragDepot backup.',
+    });
   });
 });

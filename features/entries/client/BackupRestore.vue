@@ -2,7 +2,6 @@
 import { useSessionApi } from '#features/accounts/client/useSessionApi';
 import { statusCodeOf } from '#libs/http/client/status-code';
 import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
-import { MAX_RESTORE_BYTES } from '../shared/backup';
 import { readBackupFile } from './read-backup-file';
 import { useKeyedRequest } from './useKeyedRequest';
 
@@ -11,7 +10,7 @@ const props = defineProps<{ encryptionKey: string }>();
 const api = useSessionApi();
 const toast = useToast();
 const send = useKeyedRequest();
-const chosen = shallowRef<Awaited<ReturnType<typeof readBackupFile>>>();
+const chosen = shallowRef<{ backup: object; count: number }>();
 const problem = ref('');
 const isOpen = ref(false);
 const isBusy = ref(false);
@@ -49,16 +48,8 @@ async function choose(event: Event) {
   // Another file was picked while this one was being read.
   if (target.files?.[0] !== file) return;
 
-  if (!read) {
-    problem.value = 'Not a BragDepot backup.';
-    return;
-  }
-  // Compacted, as it is sent, so that indentation does not count.
-  if (new Blob([JSON.stringify(read.backup)]).size > MAX_RESTORE_BYTES) {
-    problem.value = 'Too large to restore.';
-    return;
-  }
-  chosen.value = read;
+  if ('problem' in read) problem.value = read.problem;
+  else chosen.value = read;
 }
 
 // Without a refusal code, a 400 is the file failing validation.

@@ -10,7 +10,8 @@ function saveFile(content: unknown) {
   );
   link.download = BACKUP_FILENAME;
   link.click();
-  URL.revokeObjectURL(link.href);
+  // Not at once: a browser may read the file only after the click has returned.
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
 
 export function useBackupDownload() {

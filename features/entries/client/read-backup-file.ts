@@ -1,4 +1,6 @@
-import { BACKUP_FORMAT } from '../shared/backup';
+import { BACKUP_FORMAT, MAX_RESTORE_BYTES } from '../shared/backup';
+
+const NOT_A_BACKUP = { problem: 'Not a BragDepot backup.' };
 
 // Only enough to say what would be restored: the server validates the whole file.
 export async function readBackupFile(file: File) {
@@ -12,11 +14,15 @@ export async function readBackupFile(file: File) {
       !('entries' in backup) ||
       !Array.isArray(backup.entries)
     ) {
-      return undefined;
+      return NOT_A_BACKUP;
+    }
+    // Compacted, as it is sent, so that indentation does not count.
+    if (new Blob([JSON.stringify(backup)]).size > MAX_RESTORE_BYTES) {
+      return { problem: 'Too large to restore.' };
     }
 
     return { backup, count: backup.entries.length };
   } catch {
-    return undefined;
+    return NOT_A_BACKUP;
   }
 }
