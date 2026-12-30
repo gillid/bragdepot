@@ -29,7 +29,7 @@ server/     Nitro entry points only
   routes/   mounts the MCP endpoint at /mcp, since Nitro only routes api/ and routes/
   middleware/, plugins/
 features/   business logic, one folder per feature
-  accounts/, access-tokens/, encryption-keys/, entries/, usage/, test-accounts/
+  accounts/, access-tokens/, encryption-keys/, entries/, limits/, test-accounts/
 libs/       code with no business rules
   encryption/, analytics/, http/, db/, supabase-auth/, env/
 e2e/        Playwright specs

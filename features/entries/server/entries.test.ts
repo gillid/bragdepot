@@ -1,19 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertEntries, readEntries } from './queries';
-import { insertUsage } from '#features/usage/server/queries';
+import { insertUsage } from '#features/limits/server/queries';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { pullEntries } from './pull';
 import { pushNotes } from './push';
-import { takeCall, takeWeeklyPush } from '#features/usage/server/limits';
+import { takeCall, takeWeeklyPush } from '#features/limits/server/limits';
 
 vi.mock('#features/encryption-keys/server/encryption-key', () => ({
   openEncryptionKey: vi.fn(),
 }));
-vi.mock('#features/usage/server/limits', () => ({
+vi.mock('#features/limits/server/limits', () => ({
   takeCall: vi.fn(),
   takeWeeklyPush: vi.fn(),
+  requireShortNotes: vi.fn(),
 }));
-vi.mock('#features/usage/server/queries', () => ({ insertUsage: vi.fn() }));
+vi.mock('#features/limits/server/queries', () => ({ insertUsage: vi.fn() }));
 vi.mock('./queries', () => ({
   insertEntries: vi.fn(),
   readEntries: vi.fn(),
@@ -82,14 +83,6 @@ describe('entries', () => {
     await expect(pushNotes(userId, 'key', 'No')).rejects.toMatchObject({
       code: 'wrong_key',
     });
-  });
-
-  it('takes notes of 4000 characters and no more', async () => {
-    await expect(push('a'.repeat(4000))).resolves.toHaveLength(1);
-    await expect(push('a'.repeat(4001))).rejects.toMatchObject({
-      code: 'notes_too_long',
-    });
-    expect(takeWeeklyPush).toHaveBeenCalledOnce();
   });
 
   it('touches nothing in a burst', async () => {

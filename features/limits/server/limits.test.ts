@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertUsageWithinWeek, takeBurstSlot } from './queries';
-import { takeCall, takeWeeklyPush } from './limits';
+import { requireShortNotes, takeCall, takeWeeklyPush } from './limits';
 
 vi.mock('./queries', () => ({
   takeBurstSlot: vi.fn(),
@@ -29,6 +29,15 @@ describe('takeCall', () => {
       code: 'burst_limit',
       message: 'Too many calls. Try again in a few seconds.',
     });
+  });
+});
+
+describe('requireShortNotes', () => {
+  it('takes notes of 4000 characters and no more', () => {
+    expect(() => requireShortNotes('a'.repeat(4000))).not.toThrow();
+    expect(() => requireShortNotes('a'.repeat(4001))).toThrow(
+      'Notes are over 4000 characters.'
+    );
   });
 });
 

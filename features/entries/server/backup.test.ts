@@ -1,7 +1,7 @@
 import type { H3Event } from 'h3';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
-import { insertUsage } from '#features/usage/server/queries';
+import { insertUsage } from '#features/limits/server/queries';
 import { track } from '#libs/analytics/server/track';
 import { exportBackup } from './export-backup';
 import { readEntries, replaceEntries } from './queries';
@@ -10,8 +10,8 @@ import { restoreBackup } from './restore-backup';
 vi.mock('#features/encryption-keys/server/encryption-key', () => ({
   openEncryptionKey: vi.fn(),
 }));
-vi.mock('#features/usage/server/limits', () => ({ takeCall: vi.fn() }));
-vi.mock('#features/usage/server/queries', () => ({ insertUsage: vi.fn() }));
+vi.mock('#features/limits/server/limits', () => ({ takeCall: vi.fn() }));
+vi.mock('#features/limits/server/queries', () => ({ insertUsage: vi.fn() }));
 vi.mock('#libs/analytics/server/track', () => ({ track: vi.fn() }));
 vi.mock('./queries', () => ({ readEntries: vi.fn(), replaceEntries: vi.fn() }));
 

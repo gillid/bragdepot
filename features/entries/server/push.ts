@@ -1,9 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { Refusal } from '#libs/http/server/refusal';
-import { takeCall, takeWeeklyPush } from '#features/usage/server/limits';
+import {
+  requireShortNotes,
+  takeCall,
+  takeWeeklyPush,
+} from '#features/limits/server/limits';
 import { hashEncryptionKey } from '#libs/encryption/server/encryption-key';
-import { MAX_NOTES_LENGTH } from './content';
 import { planPush } from './plan-push';
 import { insertEntries } from './queries';
 import { sealEntry } from './seal';
@@ -15,13 +18,7 @@ export async function pushNotes(
   notes: string
 ) {
   await takeCall(userId);
-  if (notes.length > MAX_NOTES_LENGTH) {
-    throw new Refusal(
-      'notes_too_long',
-      `Notes are over ${MAX_NOTES_LENGTH} characters.`,
-      400
-    );
-  }
+  requireShortNotes(notes);
   const key = await openEncryptionKey(userId, keyText);
   await takeWeeklyPush(userId);
   const added = (await planPush(notes)).map((content) => {

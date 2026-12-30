@@ -1,16 +1,28 @@
-import { insertUsageWithinWeek, takeBurstSlot } from './queries';
 import { Refusal } from '#libs/http/server/refusal';
-
-const BURST = 10;
-const REFILL_SECONDS = 6;
-const WEEKLY_PUSHES = 200;
+import {
+  BURST_CALLS,
+  BURST_REFILL_SECONDS,
+  MAX_NOTES_LENGTH,
+  WEEKLY_PUSHES,
+} from '../shared/limits';
+import { insertUsageWithinWeek, takeBurstSlot } from './queries';
 
 export async function takeCall(userId: string) {
-  if (!(await takeBurstSlot(userId, BURST, REFILL_SECONDS))) {
+  if (!(await takeBurstSlot(userId, BURST_CALLS, BURST_REFILL_SECONDS))) {
     throw new Refusal(
       'burst_limit',
       'Too many calls. Try again in a few seconds.',
       429
+    );
+  }
+}
+
+export function requireShortNotes(notes: string) {
+  if (notes.length > MAX_NOTES_LENGTH) {
+    throw new Refusal(
+      'notes_too_long',
+      `Notes are over ${MAX_NOTES_LENGTH} characters.`,
+      400
     );
   }
 }

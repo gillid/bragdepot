@@ -1,4 +1,5 @@
-import { BACKUP_FORMAT, MAX_RESTORE_BYTES } from '../shared/backup';
+import { MAX_RESTORE_BYTES } from '#features/limits/shared/limits';
+import { BACKUP_FORMAT } from '../shared/backup';
 
 const NOT_A_BACKUP = { problem: 'Not a BragDepot backup.' };
 

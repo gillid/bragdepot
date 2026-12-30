@@ -1,4 +1,4 @@
-import { MAX_NOTES_LENGTH } from '#features/entries/server/content';
+import { MAX_NOTES_LENGTH } from '#features/limits/shared/limits';
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
 import { z } from 'zod';

@@ -4,7 +4,7 @@ import { track } from '#libs/analytics/server/track';
 import { deleteAuthUser } from '#libs/supabase-auth/server/admin';
 import { createAuthClient } from '#libs/supabase-auth/server/client';
 import { createSignInToken, createTestUser, listTestUsers } from './test-users';
-import { insertUsage } from '#features/usage/server/queries';
+import { insertUsage } from '#features/limits/server/queries';
 import { reportError } from '#libs/analytics/server/report-error';
 import { generateAccessToken } from '#features/access-tokens/server/access-tokens';
 import { recordAccount } from '#features/accounts/server/account';
