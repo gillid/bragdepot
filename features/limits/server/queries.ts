@@ -25,7 +25,7 @@ export async function insertUsage(
 // From Supabase Auth's own table: `user_metadata` also has the id, but the user can edit it.
 export async function findGithubId(userId: string) {
   const { rows } = await useDatabase().execute(
-    sql`select provider_id from auth.identities where user_id = ${userId} and provider = 'github' limit 1`
+    sql`select provider_id from auth.identities where user_id = ${userId} and provider = 'github' order by created_at limit 1`
   );
 
   return githubIdentitiesSchema.parse(rows)[0]?.provider_id;
