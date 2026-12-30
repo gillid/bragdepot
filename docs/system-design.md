@@ -84,7 +84,7 @@ Replacing the encryption key is one transaction that holds the user's row, so it
 
 Only the header carries the token, so clients that accept just a URL, or that expect OAuth, cannot connect. That is accepted for now.
 
-Several tabs across account changes are not a supported flow: the server's account checks are what protect the data. Each tab tells the others in the same browser which account it shows, over `BroadcastChannel`, and one showing a different account reloads itself. That discards whatever it was doing, including a new token or key not yet copied. It is accepted: it takes changing accounts in one tab while leaving that unfinished in another.
+Several tabs across account changes are not a supported flow: the server's account checks are what protect the data. Each tab tells the others in the same browser which account it shows, over `BroadcastChannel`, and one showing a different account reloads itself. A page whose session could not be checked announces nothing, since it only looks logged out. That discards whatever it was doing, including a new token or key not yet copied. It is accepted: it takes changing accounts in one tab while leaving that unfinished in another.
 
 ## Account deletion
 
