@@ -153,7 +153,8 @@ function restoreFocus(event: Event) {
       </div>
 
       <p ref="status" role="status" tabindex="-1" class="text-sm text-muted">
-        {{ found.length }} of {{ entries.length }} entries
+        {{ found.length }} of {{ entries.length }}
+        {{ entries.length === 1 ? 'entry' : 'entries' }}
       </p>
 
       <UButton

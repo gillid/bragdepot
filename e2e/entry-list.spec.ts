@@ -98,8 +98,8 @@ test.describe('entries page', { tag: '@auth' }, () => {
     await cards.first().getByRole('button', { name: 'Delete' }).click();
     await expectNoViolations(page);
     await page.getByRole('button', { name: 'Delete for good' }).click();
-    await expect(page.getByText('1 of 1 entries')).toBeHidden();
-    await expect(page.getByText('0 of 1 entries')).toBeVisible();
+    await expect(page.getByText('1 of 1 entry')).toBeHidden();
+    await expect(page.getByText('0 of 1 entry')).toBeVisible();
     const pulled = (await callTool(page, secrets, 'pull')).text;
     expect(pulled).toContain('Shipped billing');
     expect(pulled).not.toContain('Fixed a timeout');
@@ -107,7 +107,7 @@ test.describe('entries page', { tag: '@auth' }, () => {
 
     await page.getByRole('searchbox').fill('no such words');
     await page.getByRole('button', { name: 'Clear search and filter' }).click();
-    await expect(page.getByText('1 of 1 entries')).toBeFocused();
+    await expect(page.getByText('1 of 1 entry')).toBeFocused();
     await cards.first().getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('button', { name: 'Delete for good' }).click();
     await expect(page.locator(':focus')).toContainText('No entries yet.');
