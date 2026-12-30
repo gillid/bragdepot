@@ -54,7 +54,7 @@ async function save() {
   if (!entry || !canSave.value || isBusy.value) return;
 
   if (isUnchanged(draft, entry)) {
-    emit('close');
+    cancel();
     return;
   }
 
