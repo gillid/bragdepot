@@ -88,6 +88,44 @@ test.describe('backup', { tag: '@auth' }, () => {
     expect((await callTool(page, secrets, 'pull')).text).toContain('Kept');
   });
 
+  test('an invalid file is refused as one', async ({ page, signedIn: _ }) => {
+    const secrets = await setUp(page);
+    await openBackupPage(page, secrets.key);
+
+    await restore(
+      page,
+      '{"format":"bragdepot-backup","version":2,"exportedAt":"2026-01-01T00:00:00Z","entries":[]}'
+    );
+
+    await expect(
+      page.getByText('That file is not a valid backup.').first()
+    ).toBeVisible();
+  });
+
+  test('the key is not replaced while a backup is downloading', async ({
+    page,
+    signedIn: _,
+  }) => {
+    const secrets = await setUp(page);
+    await openPage(page);
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/api/backup', async (route) => {
+      await released;
+      await route.continue();
+    });
+    await page.getByRole('button', { name: 'Replace key' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Current key').fill(secrets.key);
+    const replace = dialog.getByRole('button', { name: 'Replace key' });
+
+    await dialog.getByRole('button', { name: 'Download backup' }).click();
+
+    await expect(replace).toBeDisabled();
+    release();
+    await expect(replace).toBeEnabled();
+  });
+
   test('the key dialog offers the download', async ({ page, signedIn: _ }) => {
     const secrets = await setUp(page);
     await callTool(page, secrets, 'push', { notes: 'Before the new key' });

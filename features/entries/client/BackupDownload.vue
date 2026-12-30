@@ -16,6 +16,8 @@ const props = defineProps<{
   isPrimary?: boolean;
 }>();
 
+const emit = defineEmits<{ busy: [isBusy: boolean] }>();
+
 const api = useSessionApi();
 const currentUser = useCurrentUser();
 const toast = useToast();
@@ -35,6 +37,7 @@ async function download() {
   const userId = currentUser.value?.id ?? '';
   const key = props.encryptionKey;
   isBusy.value = true;
+  emit('busy', true);
   try {
     const backup = await api('/api/backup', {
       headers: { [ENCRYPTION_KEY_HEADER]: key },
@@ -51,6 +54,7 @@ async function download() {
     }
   } finally {
     isBusy.value = false;
+    emit('busy', false);
   }
 }
 </script>

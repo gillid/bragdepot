@@ -10,22 +10,31 @@ const props = defineProps<{
 const emit = defineEmits<{ replaced: [] }>();
 // Given by the page, as entries build on keys and not the other way round.
 defineSlots<{
-  backup(props: { currentKey: string; isBusy: boolean }): unknown;
+  backup(props: {
+    currentKey: string;
+    isBusy: boolean;
+    onBusy: (isBusy: boolean) => void;
+  }): unknown;
 }>();
 
 let isReplaced = false;
 const isOpen = ref(false);
 const isLost = ref(false);
 const currentKey = ref('');
+// Replacing under a running backup would fail it, leaving none of the old state.
+const isBackingUp = ref(false);
+const onBackupBusy = (value: boolean) => (isBackingUp.value = value);
 
 watch(isOpen, () => {
   isLost.value = false;
   currentKey.value = '';
+  isBackingUp.value = false;
 });
 
 async function submit() {
   const current = currentKey.value.trim();
-  if (props.isBusy || (!isLost.value && !current)) return;
+  if (props.isBusy || isBackingUp.value) return;
+  if (!isLost.value && !current) return;
 
   const replaces: KeyReplacement = isLost.value
     ? { discardEntries: true }
@@ -86,6 +95,7 @@ function onCloseAutoFocus(event: Event) {
             name="backup"
             :current-key="currentKey.trim()"
             :is-busy="isBusy"
+            :on-busy="onBackupBusy"
           />
         </div>
         <UButton
@@ -93,7 +103,7 @@ function onCloseAutoFocus(event: Event) {
           color="neutral"
           variant="link"
           class="mt-2 px-0 underline"
-          :disabled="isBusy"
+          :disabled="isBusy || isBackingUp"
           @click="isLost = true"
         />
       </template>
@@ -110,7 +120,7 @@ function onCloseAutoFocus(event: Event) {
         :label="isLost ? 'Delete entries and replace' : 'Replace key'"
         color="error"
         variant="outline"
-        :disabled="!isLost && !currentKey.trim()"
+        :disabled="isBackingUp || (!isLost && !currentKey.trim())"
         :loading="isBusy"
         @click="submit"
       />

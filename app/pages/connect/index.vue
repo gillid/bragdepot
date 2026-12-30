@@ -150,10 +150,11 @@ const tokenStatus = computed(() => {
           :replace="save"
           @replaced="focusPrompt"
         >
-          <template #backup="{ currentKey, isBusy }">
+          <template #backup="{ currentKey, isBusy, onBusy }">
             <BackupDownload
               :encryption-key="currentKey"
               :is-disabled="isBusy"
+              @busy="onBusy"
             />
           </template>
         </KeyReplacement>

@@ -6,6 +6,7 @@ import {
   rememberKey,
 } from '#features/encryption-keys/client/remembered-key';
 import { isRefusal } from '#libs/http/client/is-refusal';
+import { statusCodeOf } from '#libs/http/client/status-code';
 import { ENCRYPTION_KEY_HEADER } from '#libs/encryption/shared/key-header';
 import { MAX_RESTORE_BYTES } from '../shared/backup';
 import { backupFailureTitle } from './backup-failure-title';
@@ -82,7 +83,12 @@ async function restore() {
     if (isRefusal(error, 'wrong_key')) forgetKey(userId, key);
     // Cleared by useSessionApi when the session has ended, and it has already moved on.
     if (currentUser.value) {
-      const title = backupFailureTitle(error, 'Restore failed. Try again.');
+      // Without a refusal code, a 400 is the file failing validation.
+      const fallback =
+        statusCodeOf(error) === 400
+          ? 'That file is not a valid backup. Nothing changed.'
+          : 'Restore failed. Try again.';
+      const title = backupFailureTitle(error, fallback);
       toast.add({ title, color: 'error' });
     }
   } finally {
