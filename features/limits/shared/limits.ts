@@ -7,7 +7,7 @@ export const WEEKLY_PUSHES = 200;
 // Of an entry's text fields together.
 export const MAX_ENTRY_LENGTH = 1_000;
 
-// Of encrypted entries as stored, low enough that every export can be restored.
+// Of encrypted entries as stored, low enough that an export can be restored.
 export const MAX_STORAGE_BYTES = 3_000_000;
 export const STORAGE_LIMIT_LABEL = `${MAX_STORAGE_BYTES / 1_000_000} MB`;
 

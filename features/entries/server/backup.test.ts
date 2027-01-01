@@ -7,6 +7,7 @@ import {
 } from '#features/limits/server/limits';
 import { insertUsage } from '#features/limits/server/queries';
 import { track } from '#libs/analytics/server/track';
+import { Refusal } from '#libs/http/server/refusal';
 import { exportBackup } from './export-backup';
 import { readEntries, replaceEntries } from './queries';
 import { restoreBackup } from './restore-backup';
@@ -48,12 +49,68 @@ describe('backup', () => {
   it('stores a restored entry encrypted, and exports it back', async () => {
     await restore();
     const [, , stored = []] = vi.mocked(replaceEntries).mock.lastCall ?? [];
-    vi.mocked(readEntries).mockResolvedValue(stored);
+    vi.mocked(readEntries).mockResolvedValue(
+      stored.map((row) => ({ ...row, updatedAt: row.createdAt }))
+    );
 
     expect(stored[0]?.payload.includes('Fixed a timeout')).toBe(false);
     expect((await exportBackup(event, userId, 'key', 'web')).entries).toEqual([
       entry,
     ]);
+  });
+
+  it('keeps when a restored entry was edited', async () => {
+    await restoreBackup(event, userId, 'key', {
+      userId,
+      backup: {
+        ...backup,
+        entries: [{ ...entry, editedAt: '2026-04-01T10:00:00.000Z' }],
+      },
+    });
+    const [, , stored = []] = vi.mocked(replaceEntries).mock.lastCall ?? [];
+
+    expect(stored[0]?.editedAt).toEqual(new Date('2026-04-01T10:00:00.000Z'));
+  });
+
+  it('records and counts a restore', async () => {
+    await restore();
+
+    expect(insertUsage).toHaveBeenCalledExactlyOnceWith(userId, 'restore');
+    expect(track).toHaveBeenCalledExactlyOnceWith(
+      event,
+      'backup_restored',
+      { entries: 1 },
+      userId
+    );
+  });
+
+  it('records and counts an export, with how it was asked for', async () => {
+    vi.mocked(readEntries).mockResolvedValue([]);
+
+    await exportBackup(event, userId, 'key', 'agent');
+
+    expect(insertUsage).toHaveBeenCalledExactlyOnceWith(userId, 'export');
+    expect(track).toHaveBeenCalledExactlyOnceWith(
+      event,
+      'backup_exported',
+      { via: 'agent', entries: 0 },
+      userId
+    );
+  });
+
+  it('reports why an export was refused', async () => {
+    vi.mocked(openEncryptionKey).mockRejectedValue(
+      new Refusal('wrong_key', 'Wrong key.', 403)
+    );
+
+    await expect(exportBackup(event, userId, 'key', 'web')).rejects.toThrow();
+    expect(insertUsage).not.toHaveBeenCalled();
+    expect(track).toHaveBeenCalledExactlyOnceWith(
+      event,
+      'backup_refused',
+      { action: 'export', reason: 'wrong_key' },
+      userId
+    );
   });
 
   it('changes nothing for a page of another account', async () => {

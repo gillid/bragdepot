@@ -102,6 +102,15 @@ describe('storage', () => {
     expect(await hasStorageRoom(tx, userId, 1_001)).toBe(false);
   });
 
+  it('lets a full account shorten an entry', async () => {
+    const tx = {} as Transaction;
+    vi.mocked(storedBytes).mockResolvedValue(3_000_100);
+
+    expect(await hasStorageRoom(tx, userId, -50)).toBe(true);
+    expect(await hasStorageRoom(tx, userId, 0)).toBe(true);
+    expect(await hasStorageRoom(tx, userId, 1)).toBe(false);
+  });
+
   it('takes a restore of 3 MB and no more', () => {
     expect(() => requireStorageFits(3_000_000)).not.toThrow();
     expect(() => requireStorageFits(3_000_001)).toThrow(

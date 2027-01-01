@@ -47,6 +47,15 @@ export default defineAppConfig({
     },
     // Flat, like the rest; see docs/design-system.md.
     toast: { slots: { root: 'shadow-none' } },
+    select: {
+      slots: {
+        base: 'group',
+        trailingIcon:
+          'transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none',
+        content:
+          'shadow-none motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none',
+      },
+    },
     header: {
       slots: {
         root: 'bg-default backdrop-blur-none',

@@ -47,7 +47,7 @@ describe('entries', () => {
   it('stores notes encrypted, and pulls them back', async () => {
     const stored = await push('Fixed a timeout');
     vi.mocked(readEntries).mockResolvedValue(
-      stored.map((entry) => ({ ...entry, createdAt }))
+      stored.map((entry) => ({ ...entry, createdAt, updatedAt: createdAt }))
     );
 
     expect(stored[0]?.payload.includes('Fixed a timeout')).toBe(false);

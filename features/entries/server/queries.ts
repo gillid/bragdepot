@@ -1,4 +1,4 @@
-import { asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { inTransaction, useDatabase } from '#libs/db/server/client';
 import { entries } from '#libs/db/server/schema';
 import { hasStorageRoom } from '#features/limits/server/limits';
@@ -15,6 +15,7 @@ export function readEntries(userId: string) {
       id: entries.id,
       payload: entries.payload,
       createdAt: entries.createdAt,
+      updatedAt: entries.updatedAt,
     })
     .from(entries)
     .where(eq(entries.userId, userId))
@@ -48,11 +49,48 @@ export async function insertEntries(
   });
 }
 
+const ownEntry = (userId: string, entryId: string) =>
+  and(eq(entries.id, entryId), eq(entries.userId, userId));
+
+// Changes nothing unless the key that encrypted it is still in use and there is room.
+export function replaceEntry(
+  userId: string,
+  keyHash: Buffer,
+  { id, payload }: { id: string; payload: Buffer }
+) {
+  return inTransaction(async (tx) => {
+    const stored = await lockKeyHash(tx, userId);
+    if (!stored?.equals(keyHash)) return 'wrong_key';
+    const [previous] = await tx
+      .select({ payload: entries.payload })
+      .from(entries)
+      .where(ownEntry(userId, id));
+    if (!previous) return 'not_found';
+    const grown = payload.length - previous.payload.length;
+    if (!(await hasStorageRoom(tx, userId, grown))) {
+      return 'storage_full';
+    }
+
+    await tx.update(entries).set({ payload }).where(ownEntry(userId, id));
+
+    return 'saved';
+  });
+}
+
+export async function removeEntry(userId: string, entryId: string) {
+  const removed = await useDatabase()
+    .delete(entries)
+    .where(ownEntry(userId, entryId))
+    .returning({ id: entries.id });
+
+  return removed.length > 0;
+}
+
 // All or nothing. False, changing nothing, when their key is no longer the one in use.
 export function replaceEntries(
   userId: string,
   keyHash: Buffer,
-  restored: { id: string; payload: Buffer; createdAt: Date }[]
+  restored: { id: string; payload: Buffer; createdAt: Date; editedAt?: Date }[]
 ) {
   return inTransaction(async (tx) => {
     // Alone, so that no push lands between the deletion and the insert.
@@ -62,10 +100,10 @@ export function replaceEntries(
     await tx.delete(entries).where(eq(entries.userId, userId));
     for (let start = 0; start < restored.length; start += BATCH) {
       await tx.insert(entries).values(
-        restored.slice(start, start + BATCH).map((entry) => ({
+        restored.slice(start, start + BATCH).map(({ editedAt, ...entry }) => ({
           ...entry,
           userId,
-          updatedAt: entry.createdAt,
+          updatedAt: editedAt ?? entry.createdAt,
         }))
       );
     }

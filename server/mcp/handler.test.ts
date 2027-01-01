@@ -4,6 +4,7 @@ import { track } from '#libs/analytics/server/track';
 import { authenticateAccessToken } from '#features/access-tokens/server/access-tokens';
 import { Refusal } from '#libs/http/server/refusal';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
+import { pullEntries } from '#features/entries/server/pull';
 import { reportError } from '#libs/analytics/server/report-error';
 import handler from './handler';
 import { createMcpServer } from './server';
@@ -20,6 +21,7 @@ vi.mock('./server', async (importOriginal) => {
 vi.mock('#features/encryption-keys/server/encryption-key', () => ({
   openEncryptionKey: vi.fn(),
 }));
+vi.mock('#features/entries/server/pull', () => ({ pullEntries: vi.fn() }));
 vi.mock('#features/access-tokens/server/access-tokens', () => ({
   authenticateAccessToken: vi.fn(),
 }));
@@ -114,6 +116,36 @@ describe('the MCP endpoint', () => {
       userId
     );
   });
+
+  it.each([
+    [{}, false],
+    [{ metadata: true }, true],
+  ])(
+    'tells when an entry was edited only when a pull with %o asks',
+    async (args, metadata) => {
+      signIn();
+      vi.mocked(pullEntries).mockResolvedValue([
+        {
+          id: '2d8f6a3e-9f0e-4a55-8d55-3f6f0a1c2b33',
+          action: 'Fixed a timeout',
+          createdAt: '2026-03-01T10:00:00.000Z',
+          editedAt: '2026-04-01T10:00:00.000Z',
+        },
+      ]);
+
+      const { text } = await send(
+        rpc('tools/call', { name: 'pull', arguments: args })
+      );
+
+      expect(text.includes('2026-04-01')).toBe(metadata);
+      expect(track).toHaveBeenCalledExactlyOnceWith(
+        expect.anything(),
+        'mcp_tool_called',
+        { tool: 'pull', metadata },
+        userId
+      );
+    }
+  );
 
   it('says in a ping why the key is not accepted', async () => {
     signIn();

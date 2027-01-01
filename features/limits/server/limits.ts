@@ -8,6 +8,7 @@ import {
   STORAGE_LIMIT_LABEL,
   WEEKLY_PUSHES,
 } from '../shared/limits';
+import { entryLength } from '../shared/entry-length';
 import { accountHash } from './account-hash';
 import {
   insertPushWithinWeek,
@@ -28,20 +29,8 @@ export async function takeCall(userId: string) {
 }
 
 // Checked when an entry is written, never when it is read, so that stored ones stay readable.
-export function requireShortEntry({
-  action,
-  problem = '',
-  result = '',
-  occurred = '',
-}: {
-  action: string;
-  problem?: string;
-  result?: string;
-  occurred?: string;
-}) {
-  // Code points, as the `maxLength` that agents are told counts them.
-  const { length } = [...(action + problem + result + occurred)];
-  if (length > MAX_ENTRY_LENGTH) {
+export function requireShortEntry(entry: Parameters<typeof entryLength>[0]) {
+  if (entryLength(entry) > MAX_ENTRY_LENGTH) {
     throw new Refusal(
       'entry_too_long',
       `Entry is over ${MAX_ENTRY_LENGTH} characters.`,
@@ -65,7 +54,7 @@ export async function takeWeeklyPush(userId: string) {
 export function storageFull() {
   return new Refusal(
     'storage_full',
-    `Storage limit of ${STORAGE_LIMIT_LABEL} reached. Nothing was saved. To free space, download a backup on the Backup page, remove entries from the file and restore it.`,
+    `Storage limit of ${STORAGE_LIMIT_LABEL} reached. Nothing was saved. To free space, delete entries on the Entries page of the web app.`,
     413
   );
 }
@@ -81,6 +70,9 @@ export async function hasStorageRoom(
   userId: string,
   addedBytes: number
 ) {
+  // What takes no more room is always taken, so that a full account can still trim.
+  if (addedBytes <= 0) return true;
+
   return (await storedBytes(userId, tx)) + addedBytes <= MAX_STORAGE_BYTES;
 }
 

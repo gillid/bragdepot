@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { backupFailureTitle } from './backup-failure-title';
+import { keyedFailureTitle } from './keyed-failure-title';
 
 // As a failed request holds what the server refused with.
 const refused = (code: string) => ({ data: { data: { code } } });
 
-describe('backupFailureTitle', () => {
+describe('keyedFailureTitle', () => {
   it.each([
     ['wrong_key', 'That is not your current key. Nothing changed.'],
     ['malformed_key', 'That is not your current key. Nothing changed.'],
@@ -13,17 +13,18 @@ describe('backupFailureTitle', () => {
     ['entry_too_long', 'An entry is over 1000 characters. Nothing changed.'],
     [
       'storage_full',
-      'These entries are over the storage limit of 3 MB. Nothing changed.',
+      'That is over the storage limit of 3 MB. Nothing changed.',
     ],
+    ['entry_not_found', 'That entry is no longer there. Reload the page.'],
     [
       'account_changed',
       'You are now logged in to another account. Reload the page.',
     ],
   ])('names %s', (code, title) => {
-    expect(backupFailureTitle(refused(code), 'Failed.')).toBe(title);
+    expect(keyedFailureTitle(refused(code), 'Failed.')).toBe(title);
   });
 
   it('falls back for any other failure', () => {
-    expect(backupFailureTitle(new Error('offline'), 'Failed.')).toBe('Failed.');
+    expect(keyedFailureTitle(new Error('offline'), 'Failed.')).toBe('Failed.');
   });
 });
