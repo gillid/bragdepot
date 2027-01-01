@@ -4,6 +4,7 @@ import { track } from '#libs/analytics/server/track';
 import { Refusal } from '#libs/http/server/refusal';
 import { reportError } from '#libs/analytics/server/report-error';
 import { toolResult } from './tool-result';
+import { ModelError } from '#libs/ai/server/model-call';
 
 vi.mock('#libs/analytics/server/report-error', () => ({
   reportError: vi.fn(),
@@ -37,6 +38,21 @@ describe('a failed tool call', () => {
       { tool: 'push', reason: 'wrong_key' },
       'user'
     );
+  });
+
+  it('says that a failed model saved nothing, and reports it', async () => {
+    const failure = new ModelError('TimeoutError');
+
+    expect(await failing(failure)).toEqual({
+      content: [
+        {
+          type: 'text',
+          text: 'The model failed. Nothing was saved. Try again. Push failed.',
+        },
+      ],
+      isError: true,
+    });
+    expect(reportError).toHaveBeenCalledWith(event, failure);
   });
 
   it('reports other failures without repeating them', async () => {
