@@ -45,6 +45,7 @@ All go through `libs/ai/server/` and the Vercel AI Gateway, only to providers th
 - **Reasoning:** off. With it on, a note near the length limit took over 20 seconds instead of about 4.
 - **Timeout:** 5 seconds for the complete answer, as nothing is streamed. A caller that expects more passes its own, as push does for long notes (10 seconds).
 - **No retries:** they would spend the timeout waiting, and hide a rate limit behind it.
+- **Stand-in:** with `AI_STAND_IN`, push saves the notes as one entry without asking a model, so that e2e tests the flow; the output is for evals. Ignored on production.
 
 ## Raw pull
 

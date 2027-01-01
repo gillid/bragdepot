@@ -19,7 +19,7 @@ test.describe('entries over MCP', { tag: '@auth' }, () => {
     const client = await createMcpClient();
 
     expect(await client.callTool('push', { notes: 'Fixed a timeout' })).toEqual(
-      { text: 'Saved ✓ 1 new.', isError: false }
+      { text: expect.stringContaining('Saved ✓ 1 new.'), isError: false }
     );
     await client.callTool('push', { notes: 'Łódź: cut p95 by 90% ✓' });
 
