@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, mergeTests, type Page } from '@playwright/test';
 import { z } from 'zod';
 import { expectNoViolations } from './accessibility';
 import {
@@ -9,8 +9,13 @@ import {
   restore,
 } from './backup-page';
 import { callTool, setUp } from './connect-page';
-import { test } from './signed-in';
+import { changeEntry } from './foreign-entry';
+import { test as mcpTest } from './mcp-client';
+import { test as signedInTest } from './signed-in';
 import { openOtherTab } from './other-tab';
+
+// A second account comes with the MCP client, which signs nobody in.
+const test = mergeTests(signedInTest, mcpTest);
 
 const backupSchema = z.object({
   format: z.literal('bragdepot-backup'),
@@ -89,6 +94,7 @@ test.describe('backup', { tag: '@auth' }, () => {
   test('a good file can be picked after a bad one', async ({
     page,
     signedIn: _,
+    createMcpClient,
   }) => {
     const secrets = await setUp(page);
     await openBackupPage(page, secrets.key);
@@ -100,11 +106,12 @@ test.describe('backup', { tag: '@auth' }, () => {
     await expect(page.getByText('Not a BragDepot backup.')).toBeVisible();
 
     // Enough entries for a second page of the entries list.
-    const createdAt = '2026-01-01T00:00:00Z';
+    const createdAt = '2026-01-01T12:00:00Z';
     const entries = Array.from({ length: 21 }, (_, index) => ({
       action: `Entry ${index}`,
       createdAt,
     }));
+    const restoring = page.waitForRequest('**/api/backup');
     await restore(
       page,
       JSON.stringify({
@@ -114,6 +121,9 @@ test.describe('backup', { tag: '@auth' }, () => {
         entries,
       })
     );
+    const { userId } = z
+      .object({ userId: z.string() })
+      .parse((await restoring).postDataJSON());
 
     await expect(page.getByText('Backup restored ✓').first()).toBeVisible();
     await expect(page.getByLabel('Backup file')).toHaveValue(/backup/);
@@ -123,6 +133,22 @@ test.describe('backup', { tag: '@auth' }, () => {
     await page.getByRole('button', { name: 'Next Page' }).press('Enter');
     await expect(page.getByRole('article')).toHaveCount(1);
     await expect(page.getByText('21 of 21 entries')).toBeFocused();
+    // The suite's browser reads dates as Americans do.
+    await expect(
+      page.getByRole('heading', { name: 'Added Jan 1, 2026' })
+    ).toBeVisible();
+
+    // Another account's entry can be neither edited nor deleted.
+    const other = await createMcpClient();
+    await other.callTool('push', { notes: 'Not yours' });
+    const [theirs] = z
+      .array(z.object({ id: z.string() }))
+      .parse(JSON.parse((await other.callTool('pull')).text));
+    const entryId = theirs?.id ?? '';
+    expect(
+      await changeEntry(page, { entryId, userId, key: secrets.key })
+    ).toEqual({ edit: 404, deletion: 204 });
+    expect((await other.callTool('pull')).text).toContain('Not yours');
   });
 
   test('an invalid file is refused as one', async ({ page, signedIn: _ }) => {

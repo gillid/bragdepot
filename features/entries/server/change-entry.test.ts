@@ -55,6 +55,28 @@ describe('changing an entry', () => {
     ).toEqual(content);
   });
 
+  it('counts an edit', async () => {
+    await update();
+
+    expect(track).toHaveBeenCalledExactlyOnceWith(
+      event,
+      'entry_updated',
+      {},
+      userId
+    );
+  });
+
+  it('reports why a deletion was refused', async () => {
+    await expect(remove(otherUserId)).rejects.toThrow();
+
+    expect(track).toHaveBeenCalledExactlyOnceWith(
+      event,
+      'entry_refused',
+      { action: 'delete', reason: 'account_changed' },
+      userId
+    );
+  });
+
   it('changes nothing for a page of another account', async () => {
     const refused = { code: 'account_changed' };
 
