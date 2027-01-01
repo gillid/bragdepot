@@ -53,6 +53,10 @@ test.describe('entries page', { tag: '@auth' }, () => {
     await form
       .getByLabel('Result')
       .dispatchEvent('keydown', { key: 'Escape', isComposing: true });
+    // Safari reports the Escape that ends a composition only by this code.
+    await form
+      .getByLabel('Result')
+      .dispatchEvent('keydown', { key: 'Escape', keyCode: 229 });
     await expect(form).toBeVisible();
     await page.route('**/api/entries/*', (route) => route.abort());
     // Saved from another field than the one the editor opened on.

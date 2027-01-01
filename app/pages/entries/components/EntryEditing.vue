@@ -78,8 +78,8 @@ function focusField() {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  // While an input method composes, these keys are its own.
-  if (event.isComposing) return;
+  // While an input method composes, these keys are its own. Safari marks the last one only with 229.
+  if (event.isComposing || event.keyCode === 229) return;
   if (event.key === 'Escape' && !isBusy.value) cancel('dismissal');
   if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
     event.preventDefault();
