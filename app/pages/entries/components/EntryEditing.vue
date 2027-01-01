@@ -10,7 +10,7 @@ import type { EntryField } from '#features/entries/client/entry-list';
 import { readPeriod } from '#features/entries/shared/occurred';
 import { entryLength } from '#features/limits/shared/entry-length';
 import { MAX_ENTRY_LENGTH } from '#features/limits/shared/limits';
-import { addedOn } from './added-on';
+import { formatDay } from '#libs/dates/client/format-date';
 import { trackInBrowser } from '#libs/analytics/client/track';
 
 const props = defineProps<{
@@ -104,7 +104,7 @@ const listeners = {
   <UModal
     :open="Boolean(target)"
     title="Edit entry"
-    :description="target ? `Added ${addedOn(target.entry)}.` : ''"
+    :description="target ? `Added ${formatDay(target.entry.createdAt)}.` : ''"
     :dismissible="false"
     :close="!isBusy"
     :content="listeners"

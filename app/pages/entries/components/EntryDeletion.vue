@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Entry } from '#features/entries/shared/entry';
-import { addedOn } from './added-on';
+import { formatDay } from '#libs/dates/client/format-date';
 import { trackInBrowser } from '#libs/analytics/client/track';
 
 const props = defineProps<{
@@ -35,7 +35,7 @@ async function deleteEntry() {
     title="Delete entry?"
     :description="
       target
-        ? `The entry added ${addedOn(target)} will be removed. This cannot be undone.`
+        ? `The entry added ${formatDay(target.createdAt)} will be removed. This cannot be undone.`
         : ''
     "
     :dismissible="!isBusy"

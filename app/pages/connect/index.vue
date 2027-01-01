@@ -5,6 +5,7 @@ import KeyReplacement from './components/KeyReplacement.vue';
 import { useEncryptionKey } from '#features/encryption-keys/client/useEncryptionKey';
 import Credential from './components/Credential.vue';
 import Setup from './components/Setup.vue';
+import { formatDayAndTime } from '#libs/dates/client/format-date';
 
 definePageMeta({ middleware: 'auth', sidebar: true });
 useHead({ title: 'Connect' });
@@ -67,15 +68,11 @@ const promptKey = computed(() =>
   isUnconfirmed.value ? undefined : newKey.value
 );
 
-const formatDate = new Intl.DateTimeFormat('en-GB', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
 const tokenStatus = computed(() => {
   // The fetched state is older than a new token, or missing if reloading it failed.
   const lastUsedAt = newToken.value ? null : token.value?.lastUsedAt;
 
-  return `Last used: ${lastUsedAt ? formatDate.format(new Date(lastUsedAt)) : 'never'}`;
+  return `Last used: ${lastUsedAt ? formatDayAndTime(lastUsedAt) : 'never'}`;
 });
 </script>
 

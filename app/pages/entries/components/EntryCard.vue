@@ -6,7 +6,7 @@ import {
   OPTIONAL_FIELDS,
 } from '#features/entries/client/entry-list';
 import type { EntryField } from '#features/entries/client/entry-list';
-import { addedOn } from './added-on';
+import { formatDay } from '#libs/dates/client/format-date';
 
 const props = defineProps<{ entry: Entry }>();
 defineEmits<{ edit: [field: EntryField]; delete: [] }>();
@@ -21,7 +21,7 @@ const details = computed(() =>
     <header
       class="flex flex-wrap items-center justify-between gap-2 bg-elevated px-4 py-2"
     >
-      <h2 class="text-sm">Added {{ addedOn(entry) }}</h2>
+      <h2 class="text-sm">Added {{ formatDay(entry.createdAt) }}</h2>
       <div class="flex flex-wrap gap-2">
         <UButton
           v-for="field in lackedFields(entry)"
