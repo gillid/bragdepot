@@ -1,3 +1,2 @@
-// One list for every model: the providers seen to enforce a reply schema, which others claim and then ignore.
-// A model none of them serves is refused. To try it, add a provider once its replies hold the schema.
+// For every model: providers seen to enforce a reply schema, as a claim to support it can be false.
 export const VERIFIED_PROVIDERS = ['pareto', 'deepinfra', 'bedrock'];

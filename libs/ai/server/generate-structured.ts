@@ -63,7 +63,7 @@ export async function generateStructured<Result>({
   try {
     const { output } = await generateText({
       model: gateway(model),
-      system,
+      instructions: system,
       prompt,
       output: Output.object({ schema }),
       // Reasoning took a long note from about 4 seconds to over 20.
