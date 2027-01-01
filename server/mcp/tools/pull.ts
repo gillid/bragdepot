@@ -23,7 +23,12 @@ export function registerPullTool(
       toolResult(event, { tool: 'pull', userId }, async () => {
         const key = encryptionKeyHeader(event);
         const found = await pullEntries(userId, key);
-        track(event, 'mcp_tool_called', { tool: 'pull' }, userId);
+        track(
+          event,
+          'mcp_tool_called',
+          { tool: 'pull', metadata: Boolean(metadata) },
+          userId
+        );
 
         return JSON.stringify(
           metadata ? found : found.map(({ editedAt: _, ...entry }) => entry)

@@ -32,7 +32,11 @@ export interface AnalyticsEvents {
   encryption_key_replaced: { entries: 'kept' | 'discarded' };
   encryption_key_replacement_refused: Record<string, never>;
   access_token_generated: { replaced: boolean };
-  mcp_tool_called: { tool: 'ping' | 'push' | 'pull' | 'backup' };
+  // `metadata` is what a pull asked for.
+  mcp_tool_called: {
+    tool: 'ping' | 'push' | 'pull' | 'backup';
+    metadata?: boolean;
+  };
   mcp_call_refused: { tool: 'push' | 'pull'; reason: RefusalCode };
   backup_exported: { via: 'web' | 'agent'; entries: number };
   backup_restored: { entries: number };
