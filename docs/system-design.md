@@ -8,16 +8,16 @@ description: Target architecture, stack, folder layout, layer boundaries and aut
 
 ## Stack
 
-| Concern           | Choice                                                   |
-| ----------------- | -------------------------------------------------------- |
-| App and API       | Vue, Nuxt 4 (Nitro), Nuxt UI                             |
-| Hosting           | Vercel, Fluid Compute                                    |
-| Database and auth | Supabase Postgres, Supabase Auth (GitHub OAuth)          |
-| ORM               | Drizzle                                                  |
-| Interface for AI  | MCP over Streamable HTTP                                 |
-| LLM               | Vercel AI SDK with Gemini; provider wiring decided later |
-| Observability     | PostHog, see `observability.md`                          |
-| Tests             | Vitest (unit), Playwright (golden-path e2e)              |
+| Concern           | Choice                                                  |
+| ----------------- | ------------------------------------------------------- |
+| App and API       | Vue, Nuxt 4 (Nitro), Nuxt UI                            |
+| Hosting           | Vercel, Fluid Compute                                   |
+| Database and auth | Supabase Postgres, Supabase Auth (GitHub OAuth)         |
+| ORM               | Drizzle                                                 |
+| Interface for AI  | MCP over Streamable HTTP                                |
+| LLM               | Vercel AI SDK and AI Gateway, see `entry-processing.md` |
+| Observability     | PostHog, see `observability.md`                         |
+| Tests             | Vitest (unit), Playwright (golden-path e2e)             |
 
 ## Folder layout (Nuxt 4)
 
@@ -31,7 +31,7 @@ server/     Nitro entry points only
 features/   business logic, one folder per feature
   accounts/, access-tokens/, encryption-keys/, entries/, limits/, test-accounts/
 libs/       code with no business rules
-  encryption/, analytics/, http/, db/, supabase-auth/, env/
+  ai/, encryption/, analytics/, http/, db/, supabase-auth/, env/
 e2e/        Playwright specs
 docs/       design docs
 scripts/    repo tooling

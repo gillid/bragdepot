@@ -64,15 +64,15 @@ describe('requireShortEntry', () => {
 
 describe('takeWeeklyPush', () => {
   it('takes one of 200 pushes a week, counted per account hash', async () => {
-    vi.mocked(insertPushWithinWeek).mockResolvedValue(true);
+    vi.mocked(insertPushWithinWeek).mockResolvedValue('usage-id');
 
-    await takeWeeklyPush(userId);
+    await expect(takeWeeklyPush(userId)).resolves.toBe('usage-id');
 
     expect(insertPushWithinWeek).toHaveBeenCalledWith(userId, hash, 200);
   });
 
   it('refuses a push when the week is full', async () => {
-    vi.mocked(insertPushWithinWeek).mockResolvedValue(false);
+    vi.mocked(insertPushWithinWeek).mockResolvedValue(undefined);
 
     await expect(takeWeeklyPush(userId)).rejects.toMatchObject({
       code: 'weekly_limit',

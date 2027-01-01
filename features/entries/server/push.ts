@@ -4,27 +4,74 @@ import { Refusal } from '#libs/http/server/refusal';
 import {
   requireShortEntry,
   requireStorageLeft,
+  returnWeeklyPush,
   storageFull,
   takeCall,
   takeWeeklyPush,
 } from '#features/limits/server/limits';
+import { saveModelUse } from '#features/limits/server/queries';
+import {
+  isRateLimited,
+  totalUse,
+  type ModelCall,
+} from '#libs/ai/server/model-call';
 import { hashEncryptionKey } from '#libs/encryption/server/encryption-key';
-import { planPush } from './plan-push';
+import { planPush } from './push-plan/plan-push';
 import { insertEntries } from './queries';
 import { sealEntry } from './seal';
+
+// The ledger takes what a model used, also when its answer then fails the push.
+async function planAndRecord(
+  userId: string,
+  usageId: string,
+  notes: string,
+  onCall?: (call: ModelCall) => void
+) {
+  const used: ModelCall[] = [];
+  try {
+    return await planPush(notes, {
+      onCall: (call) => {
+        if (call.inputTokens !== undefined) used.push(call);
+        onCall?.(call);
+      },
+    });
+  } finally {
+    if (used.length > 0) {
+      await saveModelUse(userId, usageId, totalUse(used));
+    }
+  }
+}
+
+// A rate limit charges nothing, so the push is given back.
+async function planOrReturn(...args: Parameters<typeof planAndRecord>) {
+  try {
+    return await planAndRecord(...args);
+  } catch (error) {
+    if (!isRateLimited(error)) throw error;
+    await returnWeeklyPush(args[0]);
+    throw new Refusal(
+      'model_rate_limited',
+      'The model is busy. Nothing was saved. Try again in a minute.',
+      429
+    );
+  }
+}
 
 // Only ever adds: overlaps and corrections are resolved when entries are pulled.
 export async function pushNotes(
   userId: string,
   keyText: string | undefined,
-  notes: string
+  notes: string,
+  onCall?: (call: ModelCall) => void
 ) {
   await takeCall(userId);
   requireShortEntry({ action: notes });
   const key = await openEncryptionKey(userId, keyText);
   await requireStorageLeft(userId);
-  await takeWeeklyPush(userId);
-  const added = (await planPush(notes)).map((content) => {
+  const usageId = await takeWeeklyPush(userId);
+  const planned = await planOrReturn(userId, usageId, notes, onCall);
+  const added = planned.map(({ content }) => {
+    requireShortEntry(content);
     const id = randomUUID();
 
     return { id, payload: sealEntry(key, { userId, entryId: id }, content) };
@@ -39,5 +86,5 @@ export async function pushNotes(
     );
   }
 
-  return added.length;
+  return planned.map(({ title, lacks }) => ({ title, lacks }));
 }
