@@ -1,38 +1,12 @@
-import {
-  createGateway,
-  generateText,
-  Output,
-  type FlexibleSchema,
-  type LanguageModelUsage,
-} from 'ai';
+import { createGateway, generateText, Output, type FlexibleSchema } from 'ai';
 import { z } from 'zod';
 import { useAiEnv } from '#libs/env/server/ai';
 import { ModelError, type ModelCall } from './model-call';
 import { VERIFIED_PROVIDERS } from './providers';
 import { resolveModel } from './resolve-model';
+import { usedBy } from './used-by';
 
 const DEFAULT_TIMEOUT_MS = 5000;
-
-const gatewayMetadataSchema = z.object({
-  cost: z.coerce.number().optional(),
-  routing: z.object({ finalProvider: z.string() }).optional(),
-});
-
-function usedBy(step?: {
-  usage: LanguageModelUsage;
-  providerMetadata?: unknown;
-}) {
-  const metadata = z
-    .object({ gateway: gatewayMetadataSchema })
-    .safeParse(step?.providerMetadata).data?.gateway;
-
-  return {
-    provider: metadata?.routing?.finalProvider,
-    inputTokens: step?.usage.inputTokens,
-    outputTokens: step?.usage.outputTokens,
-    costUsd: metadata?.cost,
-  };
-}
 
 const statusSchema = z.object({ statusCode: z.number() });
 
