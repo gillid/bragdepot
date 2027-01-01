@@ -1,11 +1,14 @@
+import { randomUUID } from 'node:crypto';
 import { MAX_ENTRY_LENGTH } from '#features/limits/shared/limits';
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { H3Event } from 'h3';
 import { z } from 'zod';
+import { trackModelCall } from '#libs/ai/server/track-model-call';
 import { track } from '#libs/analytics/server/track';
 import { pushNotes } from '#features/entries/server/push';
 import { encryptionKeyHeader } from '#libs/encryption/server/key-header';
 import { toolResult } from '../tool-result';
+import { pushReply } from '../push-reply';
 
 export function registerPushTool(
   server: McpServer,
@@ -26,10 +29,18 @@ export function registerPushTool(
     ({ notes }) =>
       toolResult(event, { tool: 'push', userId }, async () => {
         const key = encryptionKeyHeader(event);
-        const added = await pushNotes(userId, key, notes);
-        track(event, 'mcp_tool_called', { tool: 'push' }, userId);
+        const traceId = randomUUID();
+        const saved = await pushNotes(userId, key, notes, (call) =>
+          trackModelCall(event, call, { userId, traceId, step: 'push_draft' })
+        );
+        const properties = {
+          tool: 'push' as const,
+          added: saved.length,
+          lacks: [...new Set(saved.flatMap(({ lacks }) => lacks))],
+        };
+        track(event, 'mcp_tool_called', properties, userId);
 
-        return `Saved ✓ ${added} new.`;
+        return pushReply(saved);
       })
   );
 }

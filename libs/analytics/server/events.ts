@@ -36,6 +36,24 @@ export interface AnalyticsEvents {
   mcp_tool_called: {
     tool: 'ping' | 'push' | 'pull' | 'backup';
     metadata?: boolean;
+    // How many entries a push added, and what any of them lacks.
+    added?: number;
+    lacks?: ('problem' | 'result' | 'date' | 'scale')[];
+  };
+  // PostHog's LLM analytics reads these names. Never add what a model was given or answered.
+  $ai_generation: {
+    $ai_trace_id: string;
+    $ai_span_name: 'push_draft';
+    $ai_model: string;
+    $ai_provider: string;
+    $ai_latency: number;
+    $ai_input_tokens?: number;
+    $ai_output_tokens?: number;
+    $ai_total_cost_usd?: number;
+    $ai_cost_passthrough: true;
+    $ai_is_error: boolean;
+    $ai_error?: string;
+    $ai_http_status?: number;
   };
   mcp_call_refused: { tool: 'push' | 'pull'; reason: RefusalCode };
   backup_exported: { via: 'web' | 'agent'; entries: number };

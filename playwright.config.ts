@@ -28,6 +28,7 @@ export default defineConfig({
     ? undefined
     : {
         command: 'pnpm dev',
+        env: { AI_STAND_IN: 'true' },
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

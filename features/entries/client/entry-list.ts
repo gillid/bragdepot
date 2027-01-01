@@ -1,21 +1,13 @@
 import type { Entry } from '../shared/entry';
-import { readPeriod } from '../shared/occurred';
+import { fieldName, isLacking, type OptionalField } from '../shared/lacks';
 
-export const OPTIONAL_FIELDS = ['problem', 'result', 'occurred'] as const;
-export type OptionalField = (typeof OPTIONAL_FIELDS)[number];
+export { lackedFields, OPTIONAL_FIELDS } from '../shared/lacks';
+export type { OptionalField };
 export type EntryField = 'action' | OptionalField;
 
 export const PAGE_SIZE = 20;
 
-// An `occurred` that gives no date is lacking one, however it is filled in.
-const isLacking = (entry: Entry, field: OptionalField) =>
-  field === 'occurred' ? !readPeriod(entry.occurred ?? '') : !entry[field];
-
-export const lackedFields = (entry: Entry) =>
-  OPTIONAL_FIELDS.filter((field) => isLacking(entry, field));
-
-export const lackLabel = (field: OptionalField) =>
-  `Lacks: ${field === 'occurred' ? 'date' : field}`;
+export const lackLabel = (field: OptionalField) => `Lacks: ${fieldName(field)}`;
 
 export const countLacking = (entries: Entry[], field: OptionalField) =>
   entries.filter((entry) => isLacking(entry, field)).length;

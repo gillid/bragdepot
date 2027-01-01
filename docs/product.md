@@ -54,7 +54,7 @@ To keep the service sustainable, a push takes at most 1,000 characters, which is
 ## Open details
 
 - Whether to help find entries that overlap or disagree, such as a scan for issues.
-- The LLM usage limit. Until there is an LLM, only pushes and storage are limited.
+- The LLM usage limit. So far only pushes and storage are limited.
 - Showing the limits and how much of them is used on the Usage page.
 - The MCP tool set beyond `push` (free-text notes), the raw `pull` and `backup`: how framed pulls are asked for.
 - Whether erasing analytics events on request is needed beyond marking the person as deleted.

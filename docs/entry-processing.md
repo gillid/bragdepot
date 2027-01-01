@@ -31,11 +31,22 @@ Pulls and export start the same way:
 
 Push only adds entries. It never decrypts, changes or deletes stored ones, so earlier entries do not reach the LLM. It only adds up their stored size, to hold the storage limit (see `product.md`). Duplicates and corrections are therefore stored too, and are resolved on pull, where the newer entry wins.
 
-The LLM turns the notes into the entries to add, filtering noise. The server validates them, encrypts them and writes them to the database. The MCP client gets back a short summary, which names anything useful that is missing, such as scale.
+The LLM turns the notes into the entries to add, filtering noise. The server validates them, encrypts them and writes them to the database. The MCP client gets back a title for each entry and what it lacks: a problem, a result or a readable date, as on the Entries page, or scale (no number in it). Those are worked out from the entry, not asked of the model. Titles are not stored.
 
-For now there is no LLM: the notes are stored as they came, as the action of one entry. The planning step (`features/entries/server/plan-push.ts`) takes only the notes, so it can be evaluated without a database or a key, and the LLM replaces only it.
+The planning step (`features/entries/server/push-plan/`) takes only the notes and today's date, which dates a "yesterday", so it can be evaluated without a database or an encryption key. It is one model request today, composed so that further steps, such as a review and a second draft, can be tried against evals. A date is kept only when the model can quote the words of the notes it came from. "This sprint" is recorded as the current ISO week: a sprint is often longer, but a readable week is worth more than the words. If the model fails or answers badly, the push fails and saves nothing: the caller still has the notes. A rate limit does not count against the weekly limit, as nothing was charged.
 
 Related work is not linked at rest (see `database.md`). A smart, multi-step pull over the raw entries connects it for the goal at hand.
+
+## Model requests
+
+All go through `libs/ai/server/` and the Vercel AI Gateway, only to providers that do not train on prompts, cheapest first, from one list kept for all models (`providers.ts`). It holds those seen to enforce the reply schema, as a provider's own claim to support it is not always true.
+
+- **Model:** `AI_MODEL`, else the one the caller asks for, else `deepseek/deepseek-v4.1-flash`, cheap on purpose until there are evals to choose by.
+- **Reasoning:** off. With it on, a note near the length limit took over 20 seconds instead of about 4.
+- **Timeout:** 5 seconds for the complete answer, as nothing is streamed. A caller that expects more passes its own, as push does for long notes (10 seconds).
+- **No retries:** they would spend the timeout waiting, and hide a rate limit behind it.
+- **Length:** the model is asked for 900 characters an entry, as it keeps to a length only roughly. The limit of 1000 is then enforced.
+- **Stand-in:** with `AI_STAND_IN`, push saves the notes as one entry without asking a model, so that e2e tests the flow; the output is for evals. Ignored on production.
 
 ## Raw pull
 
@@ -54,4 +65,4 @@ After selection, the LLM frames the records for the requested output (see `produ
 - How selection works (for example, in-memory full-text ranking built per request, a cheap LLM pass, or both), and whether it is always on.
 - Whether a raw pull accepts filters (for example, a date range or a text query) or always returns everything.
 - Cost and latency of pulls as the number of entries grows, since each fetches and decrypts everything. Measured on a local database with 370-byte entries: about 6 µs an entry to decrypt and parse, and about 150 ms for a raw pull of 10,000. That pull returns over 5 MB, above Vercel's 4.5 MB limit for responses that are not streamed (not yet checked on a deployment), and far more than an agent's context holds.
-- Prompts, evaluation, and provider wiring.
+- The framed pull's prompt, and evaluation.

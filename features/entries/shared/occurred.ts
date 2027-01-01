@@ -61,6 +61,16 @@ function week(year: number, number: number) {
   return between(utc(year, 1, monday), utc(year, 1, monday + 6));
 }
 
+export function weekOf(date: Date) {
+  const weekday = (date.getUTCDay() + 6) % 7;
+  const thursday = new Date(date);
+  thursday.setUTCDate(date.getUTCDate() + 3 - weekday);
+  const year = thursday.getUTCFullYear();
+  const days = (thursday.getTime() - utc(year, 1, 1).getTime()) / 86_400_000;
+
+  return `${year}-W${String(Math.floor(days / 7) + 1).padStart(2, '0')}`;
+}
+
 const DAY = '(\\d{1,2})(?:st|nd|rd|th)?';
 
 type Reader = [RegExp, (parts: string[]) => Period | undefined];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readPeriod } from './occurred';
+import { readPeriod, weekOf } from './occurred';
 
 describe('readPeriod', () => {
   it.each([
@@ -47,5 +47,16 @@ describe('readPeriod', () => {
     '',
   ])('does not guess at %j', (occurred) => {
     expect(readPeriod(occurred)).toBeUndefined();
+  });
+});
+
+describe('weekOf', () => {
+  it.each([
+    ['2027-01-01', '2026-W53'],
+    ['2027-01-04', '2027-W01'],
+    ['2025-12-29', '2026-W01'],
+    ['2026-03-11', '2026-W11'],
+  ])('puts %s in %s', (day, week) => {
+    expect(weekOf(new Date(`${day}T12:00:00Z`))).toBe(week);
   });
 });

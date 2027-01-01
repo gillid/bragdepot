@@ -13,6 +13,7 @@ import { accountHash } from './account-hash';
 import {
   insertPushWithinWeek,
   insertUsage,
+  removePushFromWeek,
   savePushCount,
   storedBytes,
   takeBurstSlot,
@@ -39,16 +40,34 @@ export function requireShortEntry(entry: Parameters<typeof entryLength>[0]) {
   }
 }
 
+// The same limit for what a model wrote, which the caller did not see.
+export function requireShortDraft(entry: Parameters<typeof entryLength>[0]) {
+  if (entryLength(entry) > MAX_ENTRY_LENGTH) {
+    throw new Refusal(
+      'model_entry_too_long',
+      `The model wrote an entry over ${MAX_ENTRY_LENGTH} characters. Nothing was saved. Split the notes into smaller pushes.`,
+      400
+    );
+  }
+}
+
 // Taken before the push does any work, so that a full week costs nothing.
 export async function takeWeeklyPush(userId: string) {
   const hash = await accountHash(userId);
-  if (!(await insertPushWithinWeek(userId, hash, WEEKLY_PUSHES))) {
+  const usageId = await insertPushWithinWeek(userId, hash, WEEKLY_PUSHES);
+  if (!usageId) {
     throw new Refusal(
       'weekly_limit',
       `Weekly limit of ${WEEKLY_PUSHES} pushes reached. It resets on Monday at 00:00 UTC.`,
       429
     );
   }
+
+  return usageId;
+}
+
+export async function returnWeeklyPush(userId: string) {
+  await removePushFromWeek(await accountHash(userId));
 }
 
 export function storageFull() {
