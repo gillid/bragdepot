@@ -91,7 +91,7 @@ test.describe('backup', { tag: '@auth' }, () => {
     ).toBeVisible();
   });
 
-  test('a good file can be picked after a bad one', async ({
+  test('a good file after a bad one, then paging and no changes across accounts', async ({
     page,
     signedIn: _,
     createMcpClient,
