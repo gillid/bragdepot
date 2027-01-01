@@ -45,6 +45,8 @@ Without `E2E_KEY` the signed-in tests are skipped locally and fail in CI. They a
 
 ## Running against a deployment
 
+A dev server that Playwright starts gets `AI_STAND_IN`. One that is already running, or a deployment, needs it set, else the specs meet a real model.
+
 Set `BASE_URL` to target an existing deployment instead of a local dev server:
 
 ```bash
