@@ -20,6 +20,7 @@ vi.mock('#features/encryption-keys/server/encryption-key', () => ({
 vi.mock('#features/limits/server/limits', () => ({
   takeCall: vi.fn(),
   takeWeeklyPush: vi.fn(),
+  requireShortDraft: vi.fn(),
   requireShortEntry: vi.fn(),
   requireStorageLeft: vi.fn(),
   returnWeeklyPush: vi.fn(),

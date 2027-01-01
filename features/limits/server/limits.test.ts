@@ -4,6 +4,7 @@ import { accountHash } from './account-hash';
 import { insertPushWithinWeek, storedBytes, takeBurstSlot } from './queries';
 import {
   hasStorageRoom,
+  requireShortDraft,
   requireShortEntry,
   requireStorageFits,
   requireStorageLeft,
@@ -59,6 +60,15 @@ describe('requireShortEntry', () => {
     expect(() =>
       requireShortEntry({ action: '🚀'.repeat(1000) })
     ).not.toThrow();
+  });
+});
+
+describe('requireShortDraft', () => {
+  it('says that the model wrote too much, and what to do', () => {
+    expect(() => requireShortDraft({ action: 'a'.repeat(1001) })).toThrow(
+      'The model wrote an entry over 1000 characters. Nothing was saved. Split the notes into smaller pushes.'
+    );
+    expect(() => requireShortDraft({ action: 'a'.repeat(1000) })).not.toThrow();
   });
 });
 

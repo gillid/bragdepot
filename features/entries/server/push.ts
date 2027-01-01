@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { openEncryptionKey } from '#features/encryption-keys/server/encryption-key';
 import { Refusal } from '#libs/http/server/refusal';
 import {
+  requireShortDraft,
   requireShortEntry,
   requireStorageLeft,
   returnWeeklyPush,
@@ -71,7 +72,7 @@ export async function pushNotes(
   const usageId = await takeWeeklyPush(userId);
   const planned = await planOrReturn(userId, usageId, notes, onCall);
   const added = planned.map(({ content }) => {
-    requireShortEntry(content);
+    requireShortDraft(content);
     const id = randomUUID();
 
     return { id, payload: sealEntry(key, { userId, entryId: id }, content) };

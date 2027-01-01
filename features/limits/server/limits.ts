@@ -40,6 +40,17 @@ export function requireShortEntry(entry: Parameters<typeof entryLength>[0]) {
   }
 }
 
+// The same limit for what a model wrote, which the caller did not see.
+export function requireShortDraft(entry: Parameters<typeof entryLength>[0]) {
+  if (entryLength(entry) > MAX_ENTRY_LENGTH) {
+    throw new Refusal(
+      'model_entry_too_long',
+      `The model wrote an entry over ${MAX_ENTRY_LENGTH} characters. Nothing was saved. Split the notes into smaller pushes.`,
+      400
+    );
+  }
+}
+
 // Taken before the push does any work, so that a full week costs nothing.
 export async function takeWeeklyPush(userId: string) {
   const hash = await accountHash(userId);
