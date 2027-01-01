@@ -15,5 +15,11 @@ export function pushReply(saved: Saved[]) {
     return 'Nothing to save: no achievement in the notes.';
   }
 
-  return [`Saved ✓ ${saved.length} new.`, ...saved.map(line)].join('\n');
+  const lines = [`Saved ✓ ${saved.length} new.`, ...saved.map(line)];
+  if (saved.some(({ lacks }) => lacks.length)) {
+    // Pushing only adds, so a second push would make a duplicate.
+    lines.push('Fill gaps on the Entries page.');
+  }
+
+  return lines.join('\n');
 }

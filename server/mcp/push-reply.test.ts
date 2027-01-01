@@ -9,7 +9,13 @@ describe('push reply', () => {
         { title: 'Dark mode.', lacks: ['problem', 'date'] },
       ])
     ).toBe(
-      'Saved ✓ 2 new.\n- Auth timeout fix.\n- Dark mode. Lacks: problem, date.'
+      'Saved ✓ 2 new.\n- Auth timeout fix.\n- Dark mode. Lacks: problem, date.\nFill gaps on the Entries page.'
+    );
+  });
+
+  it('says nothing about gaps when there are none', () => {
+    expect(pushReply([{ title: 'Auth timeout fix', lacks: [] }])).toBe(
+      'Saved ✓ 1 new.\n- Auth timeout fix.'
     );
   });
 
