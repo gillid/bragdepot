@@ -17,6 +17,10 @@ PostHog provides product and web analytics, error tracking and feature flags, in
 - **No scripts from PostHog.** The SDK parts in use are bundled and external loading is disabled, so no remote code runs next to the key and plaintext.
 - **Flags fail safe.** A flag counts as off when PostHog is unreachable or not yet loaded, so frame it as turning something on. In a server-rendered component, read it after mount.
 
+## Model requests
+
+Each request to a model is a `$ai_generation` event, which PostHog's LLM analytics reads: model, provider, tokens, cost, duration and the kind of failure, with one trace id per operation. Prompts and answers are never sent, so PostHog's SDK wrappers, which capture them, are not used.
+
 ## Scrubbing
 
 `libs/analytics/shared/scrub.ts` runs on every event from both sides. It replaces each error message, because messages can quote the input that failed, and keeps the type and the stack frames that point at code. It drops page titles and removes query strings, hashes and UUIDs from URLs. Server stack frames include the surrounding source lines, which are public. Server errors are reported for 5xx responses and failures without a status, not for expected 4xx. A refused sign-in (`sign_in_failed`) and a refused push or pull (`mcp_call_refused`) are events with their cause, not error reports, and a session cookie that cannot be read is ignored.
