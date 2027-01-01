@@ -8,7 +8,7 @@ export const planSchema = z.object({
     .array(
       z.object({
         title: z.string(),
-        action: z.string(),
+        action: z.string().trim().min(1),
         problem: z.string().optional(),
         result: z.string().optional(),
         // Required, as a model skips an optional quote and loses the date.
@@ -16,18 +16,21 @@ export const planSchema = z.object({
         occurred: z.string(),
       })
     )
-    .max(10),
+    // Only against a runaway reply: the longest notes cannot hold this many.
+    .max(50),
 });
 
 type PlannedEntry = z.infer<typeof planSchema>['entries'][number];
 
 const given = (text: string | undefined) => text?.trim() || undefined;
 
+const comparable = (text: string) => text.toLowerCase().replace(/\s+/g, ' ');
+
 // Models make up dates and placeholders, so one counts only with the words of the notes it came from.
 function isQuoted(quote: string, notes: string) {
-  const words = given(quote)?.toLowerCase();
+  const words = given(quote);
 
-  return words !== undefined && notes.toLowerCase().includes(words);
+  return words !== undefined && comparable(notes).includes(comparable(words));
 }
 
 function readContent(planned: PlannedEntry, notes: string) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readPlan } from './read-plan';
+import { planSchema, readPlan } from './read-plan';
 
 const planned = (fields: object) => ({
   title: 'Dark mode',
@@ -62,6 +62,28 @@ describe('a model plan', () => {
       undefined,
       undefined,
     ]);
+  });
+
+  it('finds a quote that the notes break over lines', () => {
+    const [entry] = readPlan(
+      {
+        entries: [
+          planned({ occurred: '2026-W52', occurredQuote: 'last week' }),
+        ],
+      },
+      'shipped dark mode last\n  week'
+    );
+
+    expect(entry?.content.occurred).toBe('2026-W52');
+  });
+
+  it('takes many achievements, but no entry with a blank action', () => {
+    const many = Array.from({ length: 12 }, () => planned({}));
+
+    expect(planSchema.safeParse({ entries: many }).success).toBe(true);
+    expect(
+      planSchema.safeParse({ entries: [planned({ action: ' ' })] }).success
+    ).toBe(false);
   });
 
   it('keeps one of two entries that say the same', () => {
