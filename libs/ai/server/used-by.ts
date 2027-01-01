@@ -6,7 +6,6 @@ const gatewayMetadataSchema = z.object({
   routing: z.object({ finalProvider: z.string() }).optional(),
 });
 
-// What a request used, as far as its step says.
 export function usedBy(step?: {
   usage: LanguageModelUsage;
   providerMetadata?: unknown;

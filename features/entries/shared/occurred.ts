@@ -61,7 +61,6 @@ function week(year: number, number: number) {
   return between(utc(year, 1, monday), utc(year, 1, monday + 6));
 }
 
-// The ISO 8601 week of a UTC day, such as 2026-W53.
 export function weekOf(date: Date) {
   const weekday = (date.getUTCDay() + 6) % 7;
   const thursday = new Date(date);

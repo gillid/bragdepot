@@ -29,7 +29,6 @@ const sum = (values: (number | undefined)[]) =>
     ? undefined
     : values.reduce<number>((total, value) => total + (value ?? 0), 0);
 
-// The requests of one operation, as its usage record holds them.
 export function totalUse(calls: ModelCall[]) {
   const cost = sum(calls.map(({ costUsd }) => costUsd));
 
