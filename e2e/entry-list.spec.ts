@@ -48,6 +48,9 @@ test.describe('entries page', { tag: '@auth' }, () => {
     await form.getByLabel('Result').fill('x'.repeat(1001));
     await expect(form.getByText('Too long to save.')).toBeAttached();
     await form.getByLabel('Result').fill('Revenue up');
+    await form.getByLabel('Action').fill(' ');
+    await expect(form.getByRole('status')).toHaveText('Action is required.');
+    await form.getByLabel('Action').fill('Shipped billing');
     await expectNoViolations(page);
     // Neither an input method's Escape nor a failed save may take the shortcuts away.
     await form

@@ -33,7 +33,12 @@ const isBusy = ref(false);
 const content = computed(() => contentOf(draft));
 const length = computed(() => entryLength(content.value));
 const isTooLong = computed(() => length.value > MAX_ENTRY_LENGTH);
-const canSave = computed(() => content.value.action && !isTooLong.value);
+// Why saving is off, if it is.
+const problem = computed(() => {
+  if (!content.value.action) return 'Action is required.';
+
+  return isTooLong.value ? 'Too long to save.' : '';
+});
 // Saved as typed all the same: the hint only says that no date is read from it.
 const occurredHelp = computed(() =>
   content.value.occurred && !readPeriod(content.value.occurred)
@@ -50,7 +55,7 @@ watch(
 
 async function save() {
   const entry = props.target?.entry;
-  if (!entry || !canSave.value || isBusy.value) return;
+  if (!entry || problem.value || isBusy.value) return;
 
   if (isUnchanged(draft, entry)) {
     cancel('save');
@@ -112,7 +117,11 @@ const listeners = {
   >
     <template #body>
       <form :id="formId" ref="form" class="space-y-4" @submit.prevent="save">
-        <UFormField label="Action" required>
+        <UFormField
+          label="Action"
+          required
+          :error="!content.action && 'Action is required.'"
+        >
           <UTextarea
             v-model="draft.action"
             name="action"
@@ -159,7 +168,7 @@ const listeners = {
         type="submit"
         label="Save"
         :form="formId"
-        :disabled="!canSave"
+        :disabled="Boolean(problem)"
         :loading="isBusy"
       />
       <UButton
@@ -178,7 +187,7 @@ const listeners = {
       </p>
       <!-- Always there, as a region added along with its text is not announced. -->
       <p role="status" class="sr-only">
-        {{ isTooLong ? 'Too long to save.' : '' }}
+        {{ problem }}
       </p>
     </template>
   </UModal>
