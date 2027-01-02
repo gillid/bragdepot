@@ -22,9 +22,9 @@ describe('push reply', () => {
     );
   });
 
-  it('says how many were left out for stating no action', () => {
-    expect(pushReply([{ title: 'Auth timeout fix', lacks: [] }], 2)).toBe(
-      'Saved ✓ 1 new.\n- Auth timeout fix.\n2 not saved: no action stated.'
+  it('ends with how many were left out for stating no action', () => {
+    expect(pushReply([{ title: 'Dark mode', lacks: ['date'] }], 2)).toBe(
+      'Saved ✓ 1 new.\n- Dark mode. Lacks: date.\nFill gaps on the Entries page.\n2 not saved: no action stated. Push only what was left out, saying what was done.'
     );
   });
 
@@ -32,6 +32,8 @@ describe('push reply', () => {
     expect(pushReply([], 0)).toBe(
       'Nothing to save: no achievement in the notes.'
     );
-    expect(pushReply([], 1)).toBe('Nothing saved: no action stated.');
+    expect(pushReply([], 1)).toBe(
+      'Nothing saved: no action stated. Push again, saying what was done.'
+    );
   });
 });

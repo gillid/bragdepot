@@ -94,6 +94,18 @@ describe('entries', () => {
     expect(readEntries).not.toHaveBeenCalled();
   });
 
+  it('answers with what was saved and how many were left out', async () => {
+    vi.mocked(planPush).mockResolvedValue({
+      entries: [{ title: 'Timeout', content: { action: 'Fixed' }, lacks: [] }],
+      actionless: 2,
+    });
+
+    await expect(pushNotes(userId, 'key', 'Fixed')).resolves.toEqual({
+      saved: [{ title: 'Timeout', lacks: [] }],
+      actionless: 2,
+    });
+  });
+
   it('records what the model used on the push', async () => {
     await push('Fixed a timeout');
 

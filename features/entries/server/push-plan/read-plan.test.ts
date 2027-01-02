@@ -96,14 +96,11 @@ describe('a model plan', () => {
     expect(entries).toHaveLength(1);
   });
 
-  it('skips an entry without an action, and keeps the others', () => {
+  it('skips an entry without an action, counting a repeated one once', () => {
+    const blank = planned({ action: ' ', result: 'Latency down 40%' });
+
     const { entries, actionless } = readPlan(
-      {
-        entries: [
-          planned({ action: ' ', result: 'Latency down 40%' }),
-          planned({}),
-        ],
-      },
+      { entries: [blank, planned({}), blank] },
       'shipped dark mode, latency down 40%'
     );
 
