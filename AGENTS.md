@@ -20,6 +20,7 @@ pnpm format            # Prettier check
 pnpm format:write      # Prettier fix
 pnpm test              # Vitest unit tests
 pnpm test:e2e          # Playwright (starts dev server unless BASE_URL is set)
+pnpm evals             # score the model on made-up cases, costs money (docs/evals.md)
 pnpm db:start          # local database and auth (needs Docker); db:stop, db:reset
 pnpm db:generate       # generate a migration from the schema
 pnpm db:migrate        # apply migrations

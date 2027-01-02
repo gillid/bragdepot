@@ -87,7 +87,14 @@ export default defineNuxtConfig({
   },
   nitro: {
     typescript: {
-      tsConfig: { include: [...sources('server'), ...sharedDeclarations] },
+      // Evals run server code, so they are checked as it is.
+      tsConfig: {
+        include: [
+          ...sources('server'),
+          ...sharedDeclarations,
+          '../evals/**/*',
+        ],
+      },
     },
   },
 });

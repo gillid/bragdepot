@@ -27,6 +27,7 @@ logs
 !.env.example
 
 # Testing
+/evals/results
 /coverage
 /test-results
 /playwright-report

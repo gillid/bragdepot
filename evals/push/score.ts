@@ -1,0 +1,95 @@
+import type { EntryContent } from '#features/entries/shared/content';
+import { readPeriod } from '#features/entries/shared/occurred';
+import { entryLength } from '#features/limits/shared/entry-length';
+import type { PushCase, Saved } from './case';
+import type { PushRun } from './run-push';
+
+export interface Score {
+  // Anything wrong that fails the run.
+  problems: string[];
+  // Reported beside the problems, and does not fail the run.
+  missed: string[];
+  // Of the entries' length against the notes', when something was written.
+  sizeChange?: number;
+}
+
+const textOf = ({ action, problem = '', result = '' }: EntryContent) =>
+  `${action} ${problem} ${result}`.toLowerCase();
+
+const has = (text: string, words: string) => text.includes(words.toLowerCase());
+
+function isSameDate(expected: string | undefined, actual: string | undefined) {
+  if (expected === undefined || actual === undefined) {
+    return expected === actual;
+  }
+  const period = readPeriod(expected);
+  if (!period) return has(actual.toLowerCase(), expected);
+  const read = readPeriod(actual);
+
+  return read?.from === period.from && read.to === period.to;
+}
+
+function savedProblems(expected: Saved, entries: EntryContent[]) {
+  const [fewest, most] = expected.entries;
+  const problems: string[] = [];
+  if (entries.length < fewest || entries.length > most) {
+    const wanted = fewest === most ? `${fewest}` : `${fewest}-${most}`;
+    problems.push(`${entries.length} entries, wanted ${wanted}`);
+  }
+  for (const achievement of expected.achievements ?? []) {
+    const { about, occurred, unstated = [] } = achievement;
+    const entry = entries.find((written) => has(textOf(written), about));
+    if (!entry) continue;
+    for (const field of unstated) {
+      if (entry[field]) problems.push(`padded ${field} of "${about}"`);
+    }
+    if (!isSameDate(occurred, entry.occurred)) {
+      const got = entry.occurred ?? 'none';
+      problems.push(`date of "${about}": ${got}, wanted ${occurred ?? 'none'}`);
+    }
+  }
+  const written = entries
+    .map((entry) => `${textOf(entry)} ${entry.occurred ?? ''}`)
+    .join(' ');
+  for (const words of expected.never ?? []) {
+    if (has(written, words)) problems.push(`made up "${words}"`);
+  }
+
+  return problems;
+}
+
+function missedFrom(expected: Saved, entries: EntryContent[]) {
+  const written = entries.map(textOf).join(' ');
+  const wanted = [
+    ...(expected.achievements ?? []).map(({ about }) => about),
+    ...(expected.keep ?? []),
+  ];
+
+  return [...new Set(wanted)].filter((words) => !has(written, words));
+}
+
+export function score(
+  { notes, expect }: PushCase,
+  { outcome, reason, entries, durationMs }: PushRun,
+  budgetMs: number
+): Score {
+  const problems: string[] = [];
+  if (outcome !== expect.outcome) {
+    const why = reason ? ` (${reason})` : '';
+    problems.push(`${outcome}${why}, wanted ${expect.outcome}`);
+  }
+  if (durationMs > budgetMs) problems.push(`over ${budgetMs / 1000} s`);
+  const length = entries.reduce((sum, entry) => sum + entryLength(entry), 0);
+  const sizeChange = entries.length
+    ? length / [...notes].length - 1
+    : undefined;
+  if (expect.outcome !== 'saved' || !entries.length) {
+    return { problems, missed: [], sizeChange };
+  }
+
+  return {
+    problems: [...problems, ...savedProblems(expect, entries)],
+    missed: missedFrom(expect, entries),
+    sizeChange,
+  };
+}

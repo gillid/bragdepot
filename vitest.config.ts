@@ -6,7 +6,7 @@ export default defineConfig({
   resolve: { alias: aliases },
   test: {
     environment: 'node',
-    include: ['{app,features,libs,server,scripts}/**/*.test.ts'],
+    include: ['{app,evals,features,libs,server,scripts}/**/*.test.ts'],
     passWithNoTests: true,
   },
 });

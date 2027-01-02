@@ -1,0 +1,73 @@
+import { table } from '../harness/table';
+import type { PushCase } from './case';
+import type { PushRun } from './run-push';
+import type { Score } from './score';
+
+export interface Result {
+  testCase: PushCase;
+  budgetMs: number;
+  runs: { run: PushRun; score: Score }[];
+}
+
+const unique = (values: string[]) => [...new Set(values)].join(', ');
+
+export const total = (values: number[]) =>
+  values.reduce((sum, value) => sum + value, 0);
+
+export const seconds = (ms: number) => (ms / 1000).toFixed(1);
+
+export function median(values: number[]) {
+  const sorted = values.toSorted((a, b) => a - b);
+
+  return sorted[Math.floor(sorted.length / 2)] ?? 0;
+}
+
+export const costOf = ({ calls }: PushRun) =>
+  total(calls.map(({ costUsd = 0 }) => costUsd));
+
+export const passes = ({ runs }: Result) =>
+  runs.filter(({ score }) => score.problems.length === 0).length;
+
+function row(result: Result) {
+  const { testCase, budgetMs, runs } = result;
+  const times = runs.map(({ run }) => run.durationMs);
+  const sizes = runs.flatMap(({ score }) => score.sizeChange ?? []);
+  const size = sizes.length
+    ? `${Math.round((total(sizes) / sizes.length) * 100)}%`
+    : '-';
+
+  return {
+    case: testCase.name,
+    pass: `${passes(result)}/${runs.length}`,
+    outcome: unique(runs.map(({ run }) => run.outcome)),
+    'time s': `${seconds(median(times))}-${seconds(Math.max(...times))} of ${budgetMs / 1000}`,
+    size,
+    missed: unique(runs.flatMap(({ score }) => score.missed)) || '-',
+  };
+}
+
+function problemsOf({ testCase, runs }: Result) {
+  const counts = new Map<string, number>();
+  for (const problem of runs.flatMap(({ score }) => score.problems)) {
+    counts.set(problem, (counts.get(problem) ?? 0) + 1);
+  }
+
+  return [...counts].map(
+    ([problem, count]) => `${testCase.name}: ${problem} (${count}x)`
+  );
+}
+
+export function summary(results: Result[]) {
+  const runs = results.flatMap((result) => result.runs.map(({ run }) => run));
+  const asked = runs.filter(({ calls }) => calls.length);
+  const passed = total(results.map(passes));
+  const cost = total(asked.map(costOf));
+
+  return [
+    table(results.map(row)),
+    '',
+    ...results.flatMap(problemsOf),
+    '',
+    `Passed ${passed} of ${runs.length} runs. Model calls: ${asked.length}, $${cost.toFixed(4)} in all, $${(cost / (asked.length || 1)).toFixed(6)} each, median ${seconds(median(asked.map(({ durationMs }) => durationMs)))} s.`,
+  ].join('\n');
+}
