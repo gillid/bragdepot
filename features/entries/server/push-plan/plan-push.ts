@@ -8,7 +8,6 @@ import { standInDraft } from './stand-in';
 const LONG_NOTES = 500;
 const LONG_NOTES_TIMEOUT_MS = 10_000;
 
-// How long the model may take over these notes.
 export const pushTimeoutMs = (notes: string) =>
   notes.length > LONG_NOTES ? LONG_NOTES_TIMEOUT_MS : DEFAULT_TIMEOUT_MS;
 

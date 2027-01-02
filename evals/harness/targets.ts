@@ -12,7 +12,6 @@ export type Target = z.infer<typeof targetSchema> & { name: string };
 
 const NAMED = /^([^@]+)@([^:]+)(?::(.+))?$/;
 
-// A comma-separated list of `model@provider` or `model@provider:reasoning`.
 export function readTargets(list = ''): Target[] {
   return list
     .split(',')
