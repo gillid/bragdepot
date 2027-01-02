@@ -60,6 +60,15 @@ describe('a push score', () => {
     });
   });
 
+  it('raises no red flag over a draft that was refused', () => {
+    const run = ran({ outcome: 'refused', reason: 'model_entry_too_long' });
+
+    expect(found(saved({ keep: ['Acme'] }), run)).toEqual({
+      red: [],
+      soft: ['refused (model_entry_too_long), wanted saved'],
+    });
+  });
+
   it('flags notes silently saved as nothing', () => {
     const run = ran({ outcome: 'nothing', entries: [] });
 
@@ -102,7 +111,7 @@ describe('a push score', () => {
     'flags the date %s that no achievement asks for',
     (occurred) => {
       expect(found(saved({}), dated(occurred)).red).toEqual([
-        `date of another entry: ${occurred}, wanted none`,
+        `date of an entry: ${occurred}, wanted none`,
       ]);
     }
   );

@@ -38,7 +38,7 @@ function checkAchievements(
   const asked = achievements.flatMap(({ occurred }) => occurred ?? []);
   for (const { occurred } of entries.filter((entry) => !checked.has(entry))) {
     if (occurred && !asked.some((date) => isSameDate(date, occurred))) {
-      checkDate(found, { of: 'of another entry', got: occurred, allowed });
+      checkDate(found, { of: 'of an entry', got: occurred, allowed });
     }
   }
 }

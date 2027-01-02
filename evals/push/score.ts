@@ -33,7 +33,8 @@ export function score(
   const { entries, durationMs } = run;
   checkOutcome(found, expect.outcome, run);
   if (durationMs > budgetMs) found.soft.push(`over ${budgetMs / 1000} s`);
-  if (expect.outcome === 'saved' && entries.length) {
+  // A refused draft is never saved, and the caller is told.
+  if (expect.outcome === 'saved' && run.outcome === 'saved') {
     checkEntries(found, expect, entries);
   }
   const length = entries.reduce((sum, entry) => sum + entryLength(entry), 0);
