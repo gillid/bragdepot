@@ -20,6 +20,6 @@ export async function runCase(
     const run = await runPush(testCase, choice);
     runs.push({ run, score: score(testCase, run, budgetMs) });
     // A refusal before the model would only repeat itself.
-    if (!run.calls.length) break;
+    if (run.outcome === 'refused' && !run.calls.length) break;
   }
 }
