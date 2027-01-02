@@ -34,7 +34,10 @@ export const isAnswered = ({ calls, outcome }: PushRun) =>
   calls.length > 0 && outcome !== 'failed';
 
 export const passes = ({ runs }: Result) =>
-  runs.filter(({ score }) => score.problems.length === 0).length;
+  runs.filter(({ score }) => !score.red.length && !score.soft.length).length;
+
+export const flagged = ({ runs }: Result) =>
+  runs.filter(({ score }) => score.red.length).length;
 
 function row(result: Result) {
   const { testCase, budgetMs, runs } = result;
@@ -53,23 +56,31 @@ function row(result: Result) {
   return {
     case: testCase.name,
     pass: `${passes(result)}/${runs.length}`,
+    red: String(flagged(result) || '-'),
     outcome: unique(runs.map(({ run }) => run.outcome)),
     'time s': `${range} of ${budgetMs / 1000}`,
     size,
-    missed: unique(runs.flatMap(({ score }) => score.missed)) || '-',
   };
 }
 
-function problemsOf({ testCase, runs }: Result) {
+function counted({ name }: PushCase, findings: string[]) {
   const counts = new Map<string, number>();
-  for (const problem of runs.flatMap(({ score }) => score.problems)) {
-    counts.set(problem, (counts.get(problem) ?? 0) + 1);
+  for (const finding of findings) {
+    counts.set(finding, (counts.get(finding) ?? 0) + 1);
   }
 
   return [...counts].map(
-    ([problem, count]) => `${testCase.name}: ${problem} (${count}x)`
+    ([finding, count]) => `${name}: ${finding} (${count}x)`
   );
 }
+
+const listed = (results: Result[], kind: 'red' | 'soft') =>
+  results.flatMap(({ testCase, runs }) =>
+    counted(
+      testCase,
+      runs.flatMap(({ score }) => score[kind])
+    )
+  );
 
 export function summary(results: Result[]) {
   const runs = results.flatMap((result) => result.runs.map(({ run }) => run));
@@ -83,8 +94,12 @@ export function summary(results: Result[]) {
   return [
     table(results.map(row)),
     '',
-    ...results.flatMap(problemsOf),
+    'Red flags:',
+    ...listed(results, 'red'),
     '',
-    `Passed ${passed} of ${runs.length} runs. Model calls: ${asked.length} (${asked.length - answered.length} failed), $${cost.toFixed(4)} in all. Answered: $${each.toFixed(6)} each, median ${seconds(typical)} s.`,
+    'Soft:',
+    ...listed(results, 'soft'),
+    '',
+    `Passed ${passed} of ${runs.length} runs, ${total(results.map(flagged))} with red flags. Model calls: ${asked.length} (${asked.length - answered.length} failed), $${cost.toFixed(4)} in all. Answered: $${each.toFixed(6)} each, median ${seconds(typical)} s.`,
   ].join('\n');
 }

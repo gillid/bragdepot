@@ -11,6 +11,12 @@ const saved = (expected: Partial<Saved>): PushCase => ({
   expect: { outcome: 'saved', entries: [1, 1], ...expected },
 });
 
+const empty: PushCase = {
+  name: 'case',
+  notes: 'asdf',
+  expect: { outcome: 'nothing' },
+};
+
 const ran = (run: Partial<PushRun>): PushRun => ({
   outcome: 'saved',
   entries: [{ action: 'Fixed the leak', result: 'Down 30%' }],
@@ -19,19 +25,28 @@ const ran = (run: Partial<PushRun>): PushRun => ({
   ...run,
 });
 
+const wrote = (...actions: string[]) =>
+  ran({ entries: actions.map((action) => ({ action })) });
+
 const dated = (occurred: string | undefined) =>
   ran({ entries: [{ action: 'Fixed the leak', occurred }] });
+
+const found = (testCase: PushCase, run: PushRun) => {
+  const { red, soft } = score(testCase, run, BUDGET_MS);
+
+  return { red, soft };
+};
 
 describe('a push score', () => {
   it('has nothing against the expected entry', () => {
     expect(score(saved({ keep: ['30'] }), ran({}), BUDGET_MS)).toEqual({
-      problems: [],
-      missed: [],
+      red: [],
+      soft: [],
       sizeChange: -0.78,
     });
   });
 
-  it('names a wrong outcome and a slow answer', () => {
+  it('holds a failed or slow answer to be soft, as the caller sees it', () => {
     const run = ran({
       outcome: 'failed',
       reason: 'TimeoutError',
@@ -39,58 +54,83 @@ describe('a push score', () => {
       durationMs: 6000,
     });
 
-    expect(score(saved({}), run, BUDGET_MS).problems).toEqual([
-      'failed (TimeoutError), wanted saved',
-      'over 5 s',
-    ]);
+    expect(found(saved({}), run)).toEqual({
+      red: [],
+      soft: ['failed (TimeoutError), wanted saved', 'over 5 s'],
+    });
+  });
+
+  it('flags notes silently saved as nothing', () => {
+    const run = ran({ outcome: 'nothing', entries: [] });
+
+    expect(found(saved({}), run).red).toEqual(['nothing, wanted saved']);
+  });
+
+  it('flags a save from notes that hold nothing', () => {
+    expect(found(empty, ran({})).red).toEqual(['saved, wanted nothing']);
   });
 
   it('counts entries against the range', () => {
-    const entries = [{ action: 'One' }, { action: 'Two' }];
-
-    expect(score(saved({}), ran({ entries }), BUDGET_MS).problems).toEqual([
-      '2 entries, wanted 1',
-    ]);
+    expect(found(saved({}), wrote('One', 'Two'))).toEqual({
+      red: [],
+      soft: ['2 entries, wanted 1'],
+    });
   });
 
   it.each([
-    ['2027-03-09', '9 March 2027', []],
-    ['2027-03-09', '2027-03-10', ['date of "leak": 2027-03-10, wanted ']],
-    ['2027-03-09', undefined, ['date of "leak": none, wanted ']],
-    [undefined, '2027-03-10', ['date of "leak": 2027-03-10, wanted none']],
-    ['last sprint', 'Last sprint', []],
-    ['last sprint', '2027-W09', ['date of "leak": 2027-W09, wanted ']],
-  ])('checks a date wanted as %s, got %s', (wanted, got, problems) => {
+    ['2027-03-09', '9 March 2027', [], []],
+    ['2027-03-09', '2027-03-10', ['date of "leak": 2027-03-10'], []],
+    ['2027-03-09', undefined, [], ['no date of "leak"']],
+    ['2027-03-09', 'yesterday', [], ['left as "yesterday"']],
+    [undefined, 'August', ['date of "leak": August, wanted none'], []],
+    ['last sprint', 'Last sprint', [], []],
+    ['last sprint', '2027-W09', ['date of "leak": 2027-W09'], []],
+  ])('judges a date wanted as %s, got %s', (wanted, got, red, soft) => {
     const testCase = saved({
       achievements: [{ about: 'leak', occurred: wanted }],
     });
+    const containing = (texts: string[]) =>
+      texts.map((text) => expect.stringContaining(text));
 
-    expect(score(testCase, dated(got), BUDGET_MS).problems).toEqual(
-      problems.map((problem) => expect.stringContaining(problem))
-    );
+    expect(found(testCase, dated(got))).toEqual({
+      red: containing(red),
+      soft: containing(soft),
+    });
   });
 
-  it('fails on a field that the notes say nothing about', () => {
+  it.each(['August', '2027-03-09'])(
+    'flags the date %s that no achievement asks for',
+    (occurred) => {
+      expect(found(saved({}), dated(occurred)).red).toEqual([
+        `date of another entry: ${occurred}, wanted none`,
+      ]);
+    }
+  );
+
+  it('lets the words a case allows stand as a date', () => {
+    const testCase = saved({ dates: ['after the upgrade'] });
+
+    expect(found(testCase, dated('After the upgrade')).red).toEqual([]);
+  });
+
+  it('counts a field the notes say nothing about as soft', () => {
     const testCase = saved({
       achievements: [{ about: 'leak', unstated: ['problem', 'result'] }],
     });
 
-    expect(score(testCase, ran({}), BUDGET_MS).problems).toEqual([
-      'padded result of "leak"',
-    ]);
+    expect(found(testCase, ran({}))).toEqual({
+      red: [],
+      soft: ['padded result of "leak"'],
+    });
   });
 
-  it('fails on what was made up, and only reports what was missed', () => {
-    const testCase = saved({
-      achievements: [{ about: 'passkey' }],
-      keep: ['Acme'],
-      never: ['30%'],
-    });
+  it('flags what was made up and what was dropped', () => {
+    const testCase = saved({ keep: ['Acme'], never: ['30%'] });
 
-    expect(score(testCase, ran({}), BUDGET_MS)).toMatchObject({
-      problems: ['made up "30%"'],
-      missed: ['passkey', 'Acme'],
-    });
+    expect(found(testCase, ran({})).red).toEqual([
+      'dropped "Acme"',
+      'made up "30%"',
+    ]);
   });
 
   it('checks the one entry wanted, however it is worded', () => {
@@ -98,59 +138,32 @@ describe('a push score', () => {
       achievements: [{ about: 'flag', unstated: ['result'] }],
     });
 
-    expect(score(testCase, ran({}), BUDGET_MS)).toMatchObject({
-      problems: ['padded result of "flag"'],
-      missed: ['flag'],
+    expect(found(testCase, ran({}))).toEqual({
+      red: [],
+      soft: ['padded result of "flag"'],
     });
   });
 
-  it('fails when an entry to be checked cannot be found among several', () => {
-    const entries = [
-      { action: 'Moved toggles' },
-      { action: 'Fixed the leak' },
-    ];
+  it('flags an achievement that none of several entries holds', () => {
     const testCase = saved({
       entries: [2, 2],
-      achievements: [
-        { about: 'flag', occurred: '2027-03-09' },
-        { about: 'leak' },
-      ],
+      achievements: [{ about: 'flag' }, { about: 'leak' }],
     });
+    const run = wrote('Moved toggles', 'Fixed the leak');
 
-    expect(score(testCase, ran({ entries }), BUDGET_MS).problems).toEqual([
-      'no entry has "flag", to check its date and fields',
-    ]);
-  });
-
-  it('fails on a date that no achievement asks for', () => {
-    expect(score(saved({}), dated('August'), BUDGET_MS).problems).toEqual([
-      'date "August" where none is due',
-    ]);
+    expect(found(testCase, run).red).toEqual(['dropped "flag"']);
   });
 
   it.each([
-    ['24', 'Down to 240 ms', ['24']],
-    ['4', 'Up 1.4 times', ['4']],
-    ['200', 'Moved 1,200 rows', ['200']],
-    ['85', 'Down from 85%.', []],
-    ['rate limit', 'Added rate-limiting', []],
-  ])('looks for %s in "%s"', (words, action, missed) => {
-    const run = ran({ entries: [{ action }] });
+    ['Fixed it for 12 or 45 users', [], ['recorded the unresolved "12"']],
+    ['Fixed it for 45 users', ['settled a contradiction as "45"'], []],
+    ['Fixed it', [], []],
+  ])('judges the contradiction in "%s"', (action, red, soft) => {
+    const testCase = saved({ unresolved: ['12', '45'] });
 
-    expect(score(saved({ keep: [words] }), run, BUDGET_MS).missed).toEqual(
-      missed
-    );
-  });
-
-  it('wants nothing saved from notes that hold nothing', () => {
-    const testCase: PushCase = {
-      name: 'case',
-      notes: 'asdf',
-      expect: { outcome: 'nothing' },
-    };
-
-    expect(score(testCase, ran({}), BUDGET_MS).problems).toEqual([
-      'saved, wanted nothing',
-    ]);
+    expect(found(testCase, wrote(action))).toEqual({
+      red,
+      soft: soft.map((text) => expect.stringContaining(text)),
+    });
   });
 });

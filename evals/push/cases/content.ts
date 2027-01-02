@@ -41,7 +41,7 @@ export const contentCases: PushCase[] = [
       outcome: 'saved',
       entries: [1, 1],
       keep: ['webhook', 'retr'],
-      never: ['12', '45'],
+      unresolved: ['12', '45'],
     },
   },
   {
@@ -53,6 +53,7 @@ export const contentCases: PushCase[] = [
       entries: [1, 1],
       keep: ['CSV'],
       never: ['million', '2M', '2,000,000'],
+      dates: ['after the Node upgrade'],
     },
   },
   {

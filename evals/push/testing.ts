@@ -5,17 +5,19 @@ export function ran({
   outcome = 'nothing',
   durationMs,
   costUsd,
-  problems = [],
+  red = [],
+  soft = [],
 }: {
   outcome?: PushRun['outcome'];
   durationMs: number;
   costUsd?: number;
-  problems?: string[];
+  red?: string[];
+  soft?: string[];
 }): Result['runs'][number] {
   const calls = [{ model: 'acme/small', durationMs, costUsd }];
 
   return {
     run: { outcome, durationMs, entries: [], calls },
-    score: { problems, missed: [] },
+    score: { red, soft },
   };
 }

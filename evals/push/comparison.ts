@@ -2,6 +2,7 @@ import { table } from '../harness/table';
 import type { Target } from '../harness/targets';
 import {
   costOf,
+  flagged,
   isAnswered,
   median,
   passes,
@@ -35,6 +36,7 @@ function row({ target, results }: Compared) {
   return {
     target: target.name,
     pass: passed(results),
+    red: String(total(results.map(flagged))),
     ...Object.fromEntries(
       groups.map(([group, of = []]) => [group, passed(of)])
     ),
@@ -46,13 +48,16 @@ function row({ target, results }: Compared) {
   };
 }
 
-const score = ({ results }: Compared) => total(results.map(passes));
+// Fewest red flags first, as no score makes up for them.
+const better = (a: Compared, b: Compared) =>
+  total(a.results.map(flagged)) - total(b.results.map(flagged)) ||
+  total(b.results.map(passes)) - total(a.results.map(passes));
 
 // A target that `-t` left out has no results, and no columns to offer the table.
 export const comparison = (compared: Compared[]) =>
   table(
     compared
       .filter(({ results }) => results.length)
-      .toSorted((a, b) => score(b) - score(a))
+      .toSorted(better)
       .map(row)
   );

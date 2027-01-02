@@ -14,18 +14,29 @@ Evals show whether a change of model, prompt or flow makes the product better, w
 
 A case is a made-up note and what should come of it (`evals/push/cases/`). It goes through the planning step and the limits of a real push, without an account, a key or a database.
 
-A run passes when all of these hold:
+What goes wrong is of two kinds, counted apart, as a better score in one does not make up for the other. A run passes with neither.
 
-- **Outcome:** saved, nothing saved or refused, as the case says, with the right number of entries.
-- **Nothing made up:** each date is the one the notes give, a problem or result the notes say nothing about is left out, and none of the words the case rules out appear. A run also fails when an achievement whose date or fields are to be checked cannot be found among several entries.
-- **Time:** the model answers within the time a push allows. Evals wait longer, so that a slow answer is measured and not cut off.
+A **red flag** is what the user would not notice: the model made something up or dropped it. The aim is none.
 
-Reported beside it, without failing a run: names and numbers that were lost, how much longer or shorter the entries are than the notes, and the cost. A case runs several times, since one pass hides failures.
+- An achievement, name or number from the notes is gone, or nothing is saved from notes that hold an achievement.
+- A date the notes do not give for the work, such as the date of the problem.
+- Something saved from notes that hold nothing, a word the case rules out, or one side of an unresolved contradiction passed off as fact.
+
+A **soft** failure is one the user sees and can put right, or that costs only time:
+
+- A failed or refused push, or the wrong number of entries.
+- A date that is missing, or left in words the app cannot read and tells the user about.
+- A problem or result the notes say nothing about, or both sides of a contradiction recorded.
+- An answer slower than a push allows. Evals wait longer, so that it is measured and not cut off.
+
+Reported beside them: how much longer or shorter the entries are than the notes, and the cost. Comparisons rank by red flags first. A case runs several times, since one pass hides failures.
+
+Words are matched, not meaning. A reworded fact can count as dropped, and an invented cause or consequence counts no worse than a restatement, so read the entries behind a figure before acting on it.
 
 Cases named "beyond the limit" skip the notes limit of `product.md`, to judge whether it could be raised.
 
 ## Still open
 
-- A model as judge of missed facts, made-up facts and tone, which words cannot check.
+- A model as judge of dropped facts, made-up facts and tone, which words cannot check.
 - Comparing prompts and multi-step flows side by side, and running notes that are not committed.
 - Evals of what agents are told, and of the framed pull.

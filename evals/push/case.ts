@@ -16,6 +16,10 @@ export interface Saved {
   keep?: string[];
   // What would be made up, or taken from the wrong statement.
   never?: string[];
+  // Two sides of a contradiction the notes leave open: neither is wanted, one alone is worse.
+  unresolved?: string[];
+  // Words that may stand as a date, as pulling can place them beside other entries.
+  dates?: string[];
 }
 
 export interface PushCase {
