@@ -1,6 +1,14 @@
 import { table } from '../harness/table';
 import type { Target } from '../harness/targets';
-import { costOf, median, passes, seconds, total, type Result } from './summary';
+import {
+  costOf,
+  isAnswered,
+  median,
+  passes,
+  seconds,
+  total,
+  type Result,
+} from './summary';
 
 export interface Compared {
   target: Target;
@@ -18,9 +26,10 @@ function row({ target, results }: Compared) {
   const runs = results.flatMap(({ budgetMs, runs }) =>
     runs.map(({ run }) => ({ run, late: run.durationMs > budgetMs }))
   );
-  const asked = runs.filter(({ run }) => run.calls.length);
-  const times = asked.map(({ run }) => run.durationMs);
-  const cost = total(asked.map(({ run }) => costOf(run)));
+  const answered = runs.map(({ run }) => run).filter(isAnswered);
+  const times = answered.map(({ durationMs }) => durationMs);
+  const cost = total(answered.map(costOf));
+  const figure = (value: () => string) => (answered.length ? value() : '-');
   const groups = Object.entries(Object.groupBy(results, groupOf));
 
   return {
@@ -31,9 +40,9 @@ function row({ target, results }: Compared) {
     ),
     failed: String(runs.filter(({ run }) => run.outcome === 'failed').length),
     late: String(runs.filter(({ late }) => late).length),
-    'median s': seconds(median(times)),
-    'max s': seconds(Math.max(0, ...times)),
-    '$ per 1000': ((cost / (asked.length || 1)) * 1000).toFixed(3),
+    'median s': figure(() => seconds(median(times))),
+    'max s': figure(() => seconds(Math.max(...times))),
+    '$ per 1000': figure(() => ((cost / answered.length) * 1000).toFixed(3)),
   };
 }
 

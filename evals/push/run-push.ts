@@ -1,13 +1,10 @@
 import type { EntryContent } from '#features/entries/shared/content';
 import type { StepOptions } from '#features/entries/server/push-plan/draft';
 import { planPush } from '#features/entries/server/push-plan/plan-push';
-import { entryLength } from '#features/limits/shared/entry-length';
-import {
-  MAX_ENTRY_LENGTH,
-  MAX_NOTES_LENGTH,
-} from '#features/limits/shared/limits';
+import { isEntryTooLong } from '#features/limits/shared/entry-length';
+import { isNotesTooLong } from '#features/limits/shared/notes-length';
 import { isRateLimited, type ModelCall } from '#libs/ai/server/model-call';
-import { retryRateLimited } from '../harness/retry';
+import { retryWhile } from '../harness/retry';
 import type { PushCase } from './case';
 
 // Far past any budget, so that a slow answer is measured and not cut off.
@@ -31,16 +28,22 @@ export type ModelChoice = Pick<
   'model' | 'providers' | 'reasoning'
 >;
 
+function reasonOf(error: unknown) {
+  if (isRateLimited(error)) return 'rate_limited';
+
+  return error instanceof Error ? error.name : 'Unknown';
+}
+
 // What a push would do with the notes, without an account, a key or a database.
 export async function runPush(
   { notes, today = DEFAULT_TODAY, beyondLimit }: PushCase,
   choice: ModelChoice = {}
 ): Promise<PushRun> {
-  if (!beyondLimit && [...notes].length > MAX_NOTES_LENGTH) {
+  if (!beyondLimit && isNotesTooLong(notes)) {
     return { ...unasked, outcome: 'refused', reason: 'notes_too_long' };
   }
 
-  return retryRateLimited(async () => {
+  const ask = async (): Promise<PushRun> => {
     const calls: ModelCall[] = [];
     const started = Date.now();
     const measured = () => ({ durationMs: Date.now() - started, calls });
@@ -53,7 +56,7 @@ export async function runPush(
         onCall: (call) => calls.push(call),
       });
       const entries = planned.map(({ content }) => content);
-      if (entries.some((entry) => entryLength(entry) > MAX_ENTRY_LENGTH)) {
+      if (entries.some(isEntryTooLong)) {
         const reason = 'model_entry_too_long';
 
         return { ...measured(), outcome: 'refused', reason, entries };
@@ -62,10 +65,12 @@ export async function runPush(
 
       return { ...measured(), outcome, entries };
     } catch (error) {
-      if (isRateLimited(error)) throw error;
-      const reason = error instanceof Error ? error.name : 'Unknown';
+      const reason = reasonOf(error);
 
       return { ...measured(), outcome: 'failed', reason, entries: [] };
     }
-  });
+  };
+
+  // A rate limit charges nothing, so asking again costs nothing.
+  return retryWhile(ask, ({ reason }) => reason === 'rate_limited');
 }

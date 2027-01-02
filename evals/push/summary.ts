@@ -25,6 +25,10 @@ export function median(values: number[]) {
 export const costOf = ({ calls }: PushRun) =>
   total(calls.map(({ costUsd = 0 }) => costUsd));
 
+// Asked and answered: a failed call says nothing of speed or price.
+export const isAnswered = ({ calls, outcome }: PushRun) =>
+  calls.length > 0 && outcome !== 'failed';
+
 export const passes = ({ runs }: Result) =>
   runs.filter(({ score }) => score.problems.length === 0).length;
 
@@ -40,7 +44,7 @@ function row(result: Result) {
     case: testCase.name,
     pass: `${passes(result)}/${runs.length}`,
     outcome: unique(runs.map(({ run }) => run.outcome)),
-    'time s': `${seconds(median(times))}-${seconds(Math.max(...times))} of ${budgetMs / 1000}`,
+    'time s': `${seconds(median(times))}-${seconds(Math.max(0, ...times))} of ${budgetMs / 1000}`,
     size,
     missed: unique(runs.flatMap(({ score }) => score.missed)) || '-',
   };
@@ -60,14 +64,17 @@ function problemsOf({ testCase, runs }: Result) {
 export function summary(results: Result[]) {
   const runs = results.flatMap((result) => result.runs.map(({ run }) => run));
   const asked = runs.filter(({ calls }) => calls.length);
+  const answered = runs.filter(isAnswered);
   const passed = total(results.map(passes));
   const cost = total(asked.map(costOf));
+  const each = total(answered.map(costOf)) / (answered.length || 1);
+  const typical = median(answered.map(({ durationMs }) => durationMs));
 
   return [
     table(results.map(row)),
     '',
     ...results.flatMap(problemsOf),
     '',
-    `Passed ${passed} of ${runs.length} runs. Model calls: ${asked.length}, $${cost.toFixed(4)} in all, $${(cost / (asked.length || 1)).toFixed(6)} each, median ${seconds(median(asked.map(({ durationMs }) => durationMs)))} s.`,
+    `Passed ${passed} of ${runs.length} runs. Model calls: ${asked.length} (${asked.length - answered.length} failed), $${cost.toFixed(4)} in all. Answered: $${each.toFixed(6)} each, median ${seconds(typical)} s.`,
   ].join('\n');
 }
