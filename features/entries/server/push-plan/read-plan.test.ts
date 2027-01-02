@@ -11,7 +11,7 @@ const planned = (fields: object) => ({
 
 describe('a model plan', () => {
   it('drops empty fields and says what an entry lacks', () => {
-    const entries = readPlan(
+    const { entries } = readPlan(
       { entries: [planned({ problem: '', result: '  ' })] },
       'shipped dark mode'
     );
@@ -26,7 +26,9 @@ describe('a model plan', () => {
   });
 
   it('lacks nothing when every field and a number are there', () => {
-    const [entry] = readPlan(
+    const {
+      entries: [entry],
+    } = readPlan(
       {
         entries: [
           planned({
@@ -44,7 +46,7 @@ describe('a model plan', () => {
   });
 
   it('keeps only a date the notes speak of', () => {
-    const entries = readPlan(
+    const { entries } = readPlan(
       {
         entries: [
           planned({ occurred: '2027-01-01' }),
@@ -65,7 +67,9 @@ describe('a model plan', () => {
   });
 
   it('finds a quote that the notes break over lines', () => {
-    const [entry] = readPlan(
+    const {
+      entries: [entry],
+    } = readPlan(
       {
         entries: [
           planned({ occurred: '2026-W52', occurredQuote: 'last week' }),
@@ -84,7 +88,7 @@ describe('a model plan', () => {
   });
 
   it('keeps one of two entries that say the same', () => {
-    const entries = readPlan(
+    const { entries } = readPlan(
       { entries: [planned({}), planned({ title: 'Theme' })] },
       'shipped dark mode'
     );
@@ -93,7 +97,7 @@ describe('a model plan', () => {
   });
 
   it('skips an entry without an action, and keeps the others', () => {
-    const entries = readPlan(
+    const { entries, actionless } = readPlan(
       {
         entries: [
           planned({ action: ' ', result: 'Latency down 40%' }),
@@ -106,5 +110,6 @@ describe('a model plan', () => {
     expect(entries.map(({ content }) => content)).toEqual([
       { action: 'Shipped dark mode' },
     ]);
+    expect(actionless).toBe(1);
   });
 });

@@ -61,7 +61,10 @@ beforeEach(() => {
   vi.mocked(planPush).mockImplementation(async (notes, options) => {
     options?.onCall?.(call);
 
-    return [{ title: notes, content: { action: notes }, lacks: [] }];
+    return {
+      entries: [{ title: notes, content: { action: notes }, lacks: [] }],
+      actionless: 0,
+    };
   });
 });
 

@@ -30,8 +30,12 @@ export function registerPushTool(
       toolResult(event, { tool: 'push', userId }, async () => {
         const key = encryptionKeyHeader(event);
         const traceId = randomUUID();
-        const saved = await pushNotes(userId, key, notes, (call) =>
-          trackModelCall(event, call, { userId, traceId, step: 'push_draft' })
+        const { saved, actionless } = await pushNotes(
+          userId,
+          key,
+          notes,
+          (call) =>
+            trackModelCall(event, call, { userId, traceId, step: 'push_draft' })
         );
         const properties = {
           tool: 'push' as const,
@@ -40,7 +44,7 @@ export function registerPushTool(
         };
         track(event, 'mcp_tool_called', properties, userId);
 
-        return pushReply(saved);
+        return pushReply(saved, actionless);
       })
   );
 }

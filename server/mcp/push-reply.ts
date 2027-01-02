@@ -10,12 +10,15 @@ function line({ title, lacks }: Saved) {
   return `- ${name}.${gaps}`;
 }
 
-export function pushReply(saved: Saved[]) {
+export function pushReply(saved: Saved[], actionless: number) {
   if (saved.length === 0) {
-    return 'Nothing to save: no achievement in the notes.';
+    return actionless
+      ? 'Nothing saved: no action stated.'
+      : 'Nothing to save: no achievement in the notes.';
   }
 
   const lines = [`Saved ✓ ${saved.length} new.`, ...saved.map(line)];
+  if (actionless) lines.push(`${actionless} not saved: no action stated.`);
   if (saved.some(({ lacks }) => lacks.length)) {
     // Pushing only adds, so a second push would make a duplicate.
     lines.push('Fill gaps on the Entries page.');

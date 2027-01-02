@@ -72,7 +72,10 @@ export function readPlan(
     read.map((entry) => [JSON.stringify(entry.content), entry])
   );
 
-  return [...distinct.values()];
+  return {
+    entries: [...distinct.values()],
+    actionless: entries.length - done.length,
+  };
 }
 
 export type Lack = ReturnType<typeof lacksOf>[number];
