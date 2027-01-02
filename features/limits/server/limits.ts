@@ -9,7 +9,9 @@ import {
   STORAGE_LIMIT_LABEL,
   WEEKLY_PUSHES,
 } from '../shared/limits';
-import { entryLength } from '../shared/entry-length';
+import type { entryLength } from '../shared/entry-length';
+import { isEntryTooLong } from '../shared/entry-length';
+import { isNotesTooLong } from '../shared/notes-length';
 import { accountHash } from './account-hash';
 import {
   insertPushWithinWeek,
@@ -30,9 +32,8 @@ export async function takeCall(userId: string) {
   }
 }
 
-// In code points, as the `maxLength` that agents are told counts them.
 export function requireShortNotes(notes: string) {
-  if ([...notes].length > MAX_NOTES_LENGTH) {
+  if (isNotesTooLong(notes)) {
     throw new Refusal(
       'notes_too_long',
       `Notes are over ${MAX_NOTES_LENGTH} characters. Nothing was saved. Split them into smaller pushes.`,
@@ -43,7 +44,7 @@ export function requireShortNotes(notes: string) {
 
 // Checked when an entry is written, never when it is read, so that stored ones stay readable.
 export function requireShortEntry(entry: Parameters<typeof entryLength>[0]) {
-  if (entryLength(entry) > MAX_ENTRY_LENGTH) {
+  if (isEntryTooLong(entry)) {
     throw new Refusal(
       'entry_too_long',
       `Entry is over ${MAX_ENTRY_LENGTH} characters.`,
@@ -54,7 +55,7 @@ export function requireShortEntry(entry: Parameters<typeof entryLength>[0]) {
 
 // The same limit for what a model wrote, which the caller did not see.
 export function requireShortDraft(entry: Parameters<typeof entryLength>[0]) {
-  if (entryLength(entry) > MAX_ENTRY_LENGTH) {
+  if (isEntryTooLong(entry)) {
     throw new Refusal(
       'model_entry_too_long',
       `The model wrote an entry over ${MAX_ENTRY_LENGTH} characters. Nothing was saved. Split the notes into smaller pushes.`,

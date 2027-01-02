@@ -38,7 +38,7 @@ An entry's payload is a version byte, a random 96-bit nonce, the ciphertext and 
 - The operator, or anyone who obtains both the database and the master key, for users who chose to save the key on the server.
 - Anyone with access to the device or browser, for users who chose to save the key on that device, or while a tab that holds the key in session storage is open. Scripts on the app's own pages can read it there.
 - Anyone with access to an MCP client's configuration or the machine that runs the agent, where the key is kept for MCP use.
-- The LLM provider: every push and framed pull is processed by an LLM (see `entry-processing.md`), so a push's notes, and for a framed pull the selected entries, possibly all of them, reach the provider in plaintext, by design. They go through the Vercel AI Gateway, which says it keeps no prompts or responses, only metadata such as model, tokens and cost. Every request is limited to providers that do not train on prompts. Zero data retention is not required, as the gateway does not offer it on free credit, so a provider may keep what it receives for a time under its own terms.
+- The LLM provider: every push and framed pull is processed by an LLM (see `entry-processing.md`), so a push's notes, and for a framed pull the selected entries, possibly all of them, reach the provider in plaintext, by design. They go through the Vercel AI Gateway, which says it keeps no prompts or responses, only metadata such as model, tokens and cost. Every request is limited to providers that do not train on prompts and have agreed with the gateway to keep no data (zero data retention).
 - The user's own agent: whatever a raw pull returns enters that agent's context and transcripts. So do the access token and the key when the user sets up the connection with the suggested prompt.
 - An exported backup: it is decrypted plaintext (see `product.md`), so protecting the file is up to the user.
 
@@ -62,4 +62,3 @@ An entry's payload is a version byte, a random 96-bit nonce, the ciphertext and 
 Not decided yet; do not treat the lines below as design:
 
 - Master key specifics (where the secret lives, rotation), and where a device-saved key lives.
-- Whether to require zero data retention once the gateway has paid credit.

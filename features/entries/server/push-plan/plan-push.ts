@@ -1,3 +1,4 @@
+import { DEFAULT_TIMEOUT_MS } from '#libs/ai/server/model-call';
 import { useAiEnv } from '#libs/env/server/ai';
 import { draftPlan, type StepOptions } from './draft';
 import { readPlan } from './read-plan';
@@ -7,6 +8,9 @@ import { standInDraft } from './stand-in';
 const LONG_NOTES = 500;
 const LONG_NOTES_TIMEOUT_MS = 10_000;
 
+export const pushTimeoutMs = (notes: string) =>
+  notes.length > LONG_NOTES ? LONG_NOTES_TIMEOUT_MS : DEFAULT_TIMEOUT_MS;
+
 // The steps from notes to entries. Further model steps, such as a review, go between these.
 export async function planPush(
   notes: string,
@@ -14,9 +18,10 @@ export async function planPush(
 ) {
   if (useAiEnv().AI_STAND_IN) return readPlan(standInDraft(notes), notes);
 
-  const timeoutMs =
-    notes.length > LONG_NOTES ? LONG_NOTES_TIMEOUT_MS : undefined;
-  const draft = await draftPlan(notes, today, { timeoutMs, ...options });
+  const draft = await draftPlan(notes, today, {
+    timeoutMs: pushTimeoutMs(notes),
+    ...options,
+  });
 
   return readPlan(draft.output, notes);
 }

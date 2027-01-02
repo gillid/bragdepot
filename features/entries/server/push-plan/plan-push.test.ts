@@ -24,7 +24,7 @@ describe('planning a push', () => {
   });
 
   it.each([
-    [500, undefined],
+    [500, 5000],
     [501, 10_000],
   ])(
     'gives notes of %i characters a timeout of %s',

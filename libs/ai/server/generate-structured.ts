@@ -1,13 +1,12 @@
 import { createGateway, generateText, Output, type FlexibleSchema } from 'ai';
 import { z } from 'zod';
 import { useAiEnv } from '#libs/env/server/ai';
-import { ModelError, type ModelCall } from './model-call';
+import { DEFAULT_TIMEOUT_MS, ModelError, type ModelCall } from './model-call';
 import { VERIFIED_PROVIDERS } from './providers';
 import { usedBy } from './used-by';
 
-// Cheap on purpose, until there are evals to choose by.
+// Cheap on purpose, until evals choose one.
 const DEFAULT_MODEL = 'deepseek/deepseek-v4.1-flash';
-const DEFAULT_TIMEOUT_MS = 5000;
 
 const statusSchema = z.object({ statusCode: z.number() });
 
@@ -52,8 +51,11 @@ export async function generateStructured<Result>({
       providerOptions: {
         gateway: {
           only: providers,
-          sort: 'cost',
+          order: providers,
+          // Otherwise the gateway keeps to whichever provider answered last.
+          sessionAffinity: false,
           disallowPromptTraining: true,
+          zeroDataRetention: true,
         },
       },
       // Runs before the answer is read, so that a bad one is still accounted for.
