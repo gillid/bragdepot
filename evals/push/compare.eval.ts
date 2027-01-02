@@ -23,7 +23,6 @@ describe.skipIf(!compared.length)('push, side by side', () => {
 
   it.concurrent.each(compared)(
     '$target.name',
-    { timeout: 1_800_000 },
     async ({ target: { model, provider, reasoning }, results }) => {
       for (const testCase of pushCases) {
         const choice = { model, providers: [provider], reasoning };

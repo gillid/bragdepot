@@ -10,8 +10,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['evals/**/*.eval.ts'],
-    // One case asks the model several times, each answer allowed a minute.
-    testTimeout: 300_000,
+    // Each call has its own time limit, and a case or a target makes many.
+    testTimeout: 0,
     fileParallelism: false,
     maxConcurrency: readCount(process.env.EVAL_CONCURRENCY, 5),
   },
