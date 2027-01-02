@@ -14,19 +14,38 @@ export interface Score {
 }
 
 const textOf = ({ action, problem = '', result = '' }: EntryContent) =>
-  `${action} ${problem} ${result}`.toLowerCase();
+  `${action} ${problem} ${result}`;
 
-const has = (text: string, words: string) => text.includes(words.toLowerCase());
+// So that "rate-limiting" holds "rate limit".
+const comparable = (text: string) => text.toLowerCase().replaceAll('-', ' ');
+
+// A number counts only whole, so that "24" is not found in "240".
+function has(text: string, words: string) {
+  const wanted = comparable(words);
+  const start = /^\d/.test(wanted) ? '(?<!\\d|\\d[.,])' : '';
+  const end = /\d$/.test(wanted) ? '(?!\\d|[.,]\\d)' : '';
+  const literal = wanted.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  return new RegExp(start + literal + end).test(comparable(text));
+}
 
 function isSameDate(expected: string | undefined, actual: string | undefined) {
   if (expected === undefined || actual === undefined) {
     return expected === actual;
   }
   const period = readPeriod(expected);
-  if (!period) return has(actual.toLowerCase(), expected);
+  if (!period) return has(actual, expected);
   const read = readPeriod(actual);
 
   return read?.from === period.from && read.to === period.to;
+}
+
+// Reworded, the one entry written is still the one that was wanted.
+function entryOf(about: string, entries: EntryContent[], wanted: number) {
+  const found = entries.find((written) => has(textOf(written), about));
+  const only = wanted === 1 && entries.length === 1 ? entries[0] : undefined;
+
+  return found ?? only;
 }
 
 function savedProblems(expected: Saved, entries: EntryContent[]) {
@@ -36,10 +55,15 @@ function savedProblems(expected: Saved, entries: EntryContent[]) {
     const wanted = fewest === most ? `${fewest}` : `${fewest}-${most}`;
     problems.push(`${entries.length} entries, wanted ${wanted}`);
   }
-  for (const achievement of expected.achievements ?? []) {
-    const { about, occurred, unstated = [] } = achievement;
-    const entry = entries.find((written) => has(textOf(written), about));
-    if (!entry) continue;
+  const { achievements = [] } = expected;
+  for (const { about, occurred, unstated = [] } of achievements) {
+    const entry = entryOf(about, entries, achievements.length);
+    if (!entry) {
+      if (occurred || unstated.length) {
+        problems.push(`no entry has "${about}", to check its date and fields`);
+      }
+      continue;
+    }
     for (const field of unstated) {
       if (entry[field]) problems.push(`padded ${field} of "${about}"`);
     }

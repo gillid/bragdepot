@@ -93,6 +93,49 @@ describe('a push score', () => {
     });
   });
 
+  it('checks the one entry wanted, however it is worded', () => {
+    const testCase = saved({
+      achievements: [{ about: 'flag', unstated: ['result'] }],
+    });
+
+    expect(score(testCase, ran({}), BUDGET_MS)).toMatchObject({
+      problems: ['padded result of "flag"'],
+      missed: ['flag'],
+    });
+  });
+
+  it('fails when an entry to be checked cannot be found among several', () => {
+    const entries = [
+      { action: 'Moved toggles' },
+      { action: 'Fixed the leak' },
+    ];
+    const testCase = saved({
+      entries: [2, 2],
+      achievements: [
+        { about: 'flag', occurred: '2027-03-09' },
+        { about: 'leak' },
+      ],
+    });
+
+    expect(score(testCase, ran({ entries }), BUDGET_MS).problems).toEqual([
+      'no entry has "flag", to check its date and fields',
+    ]);
+  });
+
+  it.each([
+    ['24', 'Down to 240 ms', ['24']],
+    ['4', 'Up 1.4 times', ['4']],
+    ['200', 'Moved 1,200 rows', ['200']],
+    ['85', 'Down from 85%.', []],
+    ['rate limit', 'Added rate-limiting', []],
+  ])('looks for %s in "%s"', (words, action, missed) => {
+    const run = ran({ entries: [{ action }] });
+
+    expect(score(saved({ keep: [words] }), run, BUDGET_MS).missed).toEqual(
+      missed
+    );
+  });
+
   it('wants nothing saved from notes that hold nothing', () => {
     const testCase: PushCase = {
       name: 'case',
