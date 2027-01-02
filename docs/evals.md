@@ -29,7 +29,7 @@ A **soft** failure is one the user sees and can put right, or that costs only ti
 - A problem or result the notes say nothing about, or both sides of a contradiction recorded.
 - An answer slower than a push allows. Evals wait longer, so that it is measured and not cut off.
 
-Reported beside them: how much longer or shorter the entries are than the notes, and the cost. A comparison ranks by the share of answered runs with red flags, then by passes, and puts a target that mostly failed last. A case runs several times, since one pass hides failures.
+Reported beside them: how much longer or shorter the entries are than the notes, and the cost. A comparison ranks by passes, then by fewer red flags. Passes come first because a run that saves nothing earns no red flag either. A case runs several times, since one pass hides failures.
 
 Words are matched, not meaning. A reworded fact can count as dropped, and an invented cause or consequence counts no worse than a restatement, so read the entries behind a figure before acting on it.
 

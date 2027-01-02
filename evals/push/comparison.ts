@@ -48,29 +48,10 @@ function row({ target, results }: Compared) {
   };
 }
 
-function standing({ results }: Compared) {
-  const runs = results.flatMap((result) => result.runs.map(({ run }) => run));
-  const asked = runs.filter(({ calls }) => calls.length);
-  const answered = asked.filter(isAnswered);
-
-  return {
-    // An unanswered run earns no red flag, so a mostly silent target goes last.
-    silent: Number(answered.length * 2 < asked.length),
-    redShare: total(results.map(flagged)) / (answered.length || 1),
-    passes: total(results.map(passes)),
-  };
-}
-
-// Red flags come before passes, as no score makes up for them.
-function better(a: Compared, b: Compared) {
-  const [first, second] = [standing(a), standing(b)];
-
-  return (
-    first.silent - second.silent ||
-    first.redShare - second.redShare ||
-    second.passes - first.passes
-  );
-}
+// Passes come first, as a run that saves nothing earns no red flag either.
+const better = (a: Compared, b: Compared) =>
+  total(b.results.map(passes)) - total(a.results.map(passes)) ||
+  total(a.results.map(flagged)) - total(b.results.map(flagged));
 
 // A target that `-t` left out has no results, and no columns to offer the table.
 export const comparison = (compared: Compared[]) =>

@@ -61,47 +61,13 @@ describe('a comparison', () => {
     ]);
   });
 
-  it('ranks a target with fewer red flags first, whatever it passed', () => {
+  it('ranks by red flags between targets that passed as often', () => {
     const [, best] = comparison([
-      compared('inventive', [
-        ran({ durationMs: 100 }),
-        ran({ durationMs: 100, red: ['made up "9"'] }),
-      ]),
-      compared('careful', [
-        ran({ durationMs: 100, soft: ['over 5 s'] }),
-        ran({ durationMs: 100, soft: ['over 5 s'] }),
-      ]),
+      compared('inventive', [ran({ durationMs: 100, red: ['made up "9"'] })]),
+      compared('careful', [ran({ durationMs: 100, soft: ['over 5 s'] })]),
     ]).split('\n');
 
     expect(cells(best)[0]).toBe('careful');
-  });
-
-  it('ranks a mostly silent target last, though it has no red flags', () => {
-    const [, best] = comparison([
-      compared('silent', [
-        ran({ durationMs: 100 }),
-        ran({ durationMs: 100, outcome: 'failed', soft: ['failed'] }),
-        ran({ durationMs: 100, outcome: 'failed', soft: ['failed'] }),
-      ]),
-      compared('flawed', [ran({ durationMs: 100, red: ['made up "9"'] })]),
-    ]).split('\n');
-
-    expect(cells(best)[0]).toBe('flawed');
-  });
-
-  it('compares red flags as a share of the answered runs', () => {
-    const flagged = ran({ durationMs: 100, red: ['made up "9"'] });
-    const soft = ran({ durationMs: 100, soft: ['over 5 s'] });
-    const [, best] = comparison([
-      compared('one in two', [
-        flagged,
-        ran({ durationMs: 100 }),
-        ran({ durationMs: 100, outcome: 'failed', soft: ['failed'] }),
-      ]),
-      compared('one in four', [flagged, soft, soft, soft]),
-    ]).split('\n');
-
-    expect(cells(best)[0]).toBe('one in four');
   });
 
   it('gives no speed or price to a target that never answered', () => {
