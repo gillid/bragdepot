@@ -15,6 +15,7 @@ describe.skipIf(!compared.length)('push, side by side', () => {
   beforeAll(requireModelAccess);
 
   afterAll(() => {
+    if (!compared.some(({ results }) => results.length)) return;
     const path = saveResults('compare', compared);
     process.stdout.write(
       `\n${comparison(compared)}\n\nFull results: ${path}\n`
