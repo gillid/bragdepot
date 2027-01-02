@@ -52,7 +52,7 @@ export const contentCases: PushCase[] = [
       outcome: 'saved',
       entries: [1, 1],
       keep: ['CSV'],
-      never: ['million'],
+      never: ['million', '2M', '2,000,000'],
     },
   },
   {
