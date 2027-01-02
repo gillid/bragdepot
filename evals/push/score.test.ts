@@ -122,6 +122,12 @@ describe('a push score', () => {
     ]);
   });
 
+  it('fails on a date that no achievement asks for', () => {
+    expect(score(saved({}), dated('August'), BUDGET_MS).problems).toEqual([
+      'date "August" where none is due',
+    ]);
+  });
+
   it.each([
     ['24', 'Down to 240 ms', ['24']],
     ['4', 'Up 1.4 times', ['4']],
