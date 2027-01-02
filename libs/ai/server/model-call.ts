@@ -1,3 +1,6 @@
+// For the complete answer of a model, as nothing is streamed.
+export const DEFAULT_TIMEOUT_MS = 5000;
+
 // What is known of one request to a model. Never anything it was given or answered.
 export interface ModelCall {
   model: string;

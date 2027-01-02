@@ -1,13 +1,12 @@
 import { createGateway, generateText, Output, type FlexibleSchema } from 'ai';
 import { z } from 'zod';
 import { useAiEnv } from '#libs/env/server/ai';
-import { ModelError, type ModelCall } from './model-call';
+import { DEFAULT_TIMEOUT_MS, ModelError, type ModelCall } from './model-call';
 import { VERIFIED_PROVIDERS } from './providers';
 import { usedBy } from './used-by';
 
 // Cheap on purpose, until there are evals to choose by.
 const DEFAULT_MODEL = 'deepseek/deepseek-v4.1-flash';
-const DEFAULT_TIMEOUT_MS = 5000;
 
 const statusSchema = z.object({ statusCode: z.number() });
 
