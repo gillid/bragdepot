@@ -25,6 +25,10 @@ describe('a push summary', () => {
     );
   });
 
+  it('leaves a failed run out of the times of a case', () => {
+    expect(summary(results)).toContain('3.0-3.0 of 5');
+  });
+
   it('lists each problem with its count', () => {
     expect(summary(results)).toContain('date: today: made up "9" (1x)');
   });

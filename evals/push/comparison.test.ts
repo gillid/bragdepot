@@ -27,6 +27,15 @@ describe('a comparison', () => {
     compared('working', [ran({ durationMs: 6000, costUsd: 0.001 })]),
   ]).split('\n');
 
+  it('leaves out a target that did not run', () => {
+    const unrun = {
+      target: { name: 'unrun', model: 'acme/small', provider: 'unrun' },
+      results: [],
+    };
+
+    expect(comparison([unrun])).toBe('');
+  });
+
   it('ranks the target that passed more first', () => {
     expect(cells(header)).toEqual([
       'target',

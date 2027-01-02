@@ -48,5 +48,11 @@ function row({ target, results }: Compared) {
 
 const score = ({ results }: Compared) => total(results.map(passes));
 
+// A target that `-t` left out has no results, and no columns to offer the table.
 export const comparison = (compared: Compared[]) =>
-  table(compared.toSorted((a, b) => score(b) - score(a)).map(row));
+  table(
+    compared
+      .filter(({ results }) => results.length)
+      .toSorted((a, b) => score(b) - score(a))
+      .map(row)
+  );

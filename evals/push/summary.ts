@@ -34,7 +34,13 @@ export const passes = ({ runs }: Result) =>
 
 function row(result: Result) {
   const { testCase, budgetMs, runs } = result;
-  const times = runs.map(({ run }) => run.durationMs);
+  const times = runs
+    .map(({ run }) => run)
+    .filter(isAnswered)
+    .map(({ durationMs }) => durationMs);
+  const range = times.length
+    ? `${seconds(median(times))}-${seconds(Math.max(...times))}`
+    : '-';
   const sizes = runs.flatMap(({ score }) => score.sizeChange ?? []);
   const size = sizes.length
     ? `${Math.round((total(sizes) / sizes.length) * 100)}%`
@@ -44,7 +50,7 @@ function row(result: Result) {
     case: testCase.name,
     pass: `${passes(result)}/${runs.length}`,
     outcome: unique(runs.map(({ run }) => run.outcome)),
-    'time s': `${seconds(median(times))}-${seconds(Math.max(0, ...times))} of ${budgetMs / 1000}`,
+    'time s': `${range} of ${budgetMs / 1000}`,
     size,
     missed: unique(runs.flatMap(({ score }) => score.missed)) || '-',
   };
