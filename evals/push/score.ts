@@ -1,6 +1,7 @@
 import type { EntryContent } from '#features/entries/shared/content';
 import { readPeriod } from '#features/entries/shared/occurred';
 import { entryLength } from '#features/limits/shared/entry-length';
+import { has } from '../harness/words';
 import type { Achievement, PushCase, Saved } from './case';
 import type { PushRun } from './run-push';
 
@@ -15,19 +16,6 @@ export interface Score {
 
 const textOf = ({ action, problem = '', result = '' }: EntryContent) =>
   `${action} ${problem} ${result}`;
-
-// So that "rate-limiting" holds "rate limit".
-const comparable = (text: string) => text.toLowerCase().replaceAll('-', ' ');
-
-// A number counts only whole, so that "24" is not found in "240".
-function has(text: string, words: string) {
-  const wanted = comparable(words);
-  const start = /^\d/.test(wanted) ? '(?<!\\d|\\d[.,])' : '';
-  const end = /\d$/.test(wanted) ? '(?!\\d|[.,]\\d)' : '';
-  const literal = wanted.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-  return new RegExp(start + literal + end).test(comparable(text));
-}
 
 function isSameDate(expected: string | undefined, actual: string | undefined) {
   if (expected === undefined || actual === undefined) {
