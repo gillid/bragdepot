@@ -8,7 +8,7 @@ import { planSchema } from './read-plan';
 
 export type StepOptions = Pick<
   StructuredRequest<unknown>,
-  'model' | 'timeoutMs' | 'onCall'
+  'model' | 'providers' | 'reasoning' | 'timeoutMs' | 'onCall'
 >;
 
 const WEEK_MS = 7 * 86_400_000;
