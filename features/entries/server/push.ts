@@ -3,7 +3,7 @@ import { openEncryptionKey } from '#features/encryption-keys/server/encryption-k
 import { Refusal } from '#libs/http/server/refusal';
 import {
   requireShortDraft,
-  requireShortEntry,
+  requireShortNotes,
   requireStorageLeft,
   returnWeeklyPush,
   storageFull,
@@ -66,7 +66,7 @@ export async function pushNotes(
   onCall?: (call: ModelCall) => void
 ) {
   await takeCall(userId);
-  requireShortEntry({ action: notes });
+  requireShortNotes(notes);
   const key = await openEncryptionKey(userId, keyText);
   await requireStorageLeft(userId);
   const usageId = await takeWeeklyPush(userId);
