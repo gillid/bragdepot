@@ -8,7 +8,8 @@ export const planSchema = z.object({
     .array(
       z.object({
         title: z.string(),
-        action: z.string().trim().min(1),
+        // May be blank: such an entry is skipped, and a model is not pushed to make one up.
+        action: z.string(),
         problem: z.string().optional(),
         result: z.string().optional(),
         // Required, as a model skips an optional quote and loses the date.
@@ -58,7 +59,9 @@ export function readPlan(
   { entries }: z.infer<typeof planSchema>,
   notes: string
 ) {
-  const read = entries.map((planned) => {
+  // Without an action there is nothing to refer to.
+  const done = entries.filter(({ action }) => given(action));
+  const read = done.map((planned) => {
     const content = readContent(planned, notes);
     const title = given(planned.title) ?? content.action;
 

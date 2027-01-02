@@ -4,6 +4,7 @@ import {
   BURST_CALLS,
   BURST_REFILL_SECONDS,
   MAX_ENTRY_LENGTH,
+  MAX_NOTES_LENGTH,
   MAX_STORAGE_BYTES,
   STORAGE_LIMIT_LABEL,
   WEEKLY_PUSHES,
@@ -25,6 +26,17 @@ export async function takeCall(userId: string) {
       'burst_limit',
       'Too many calls. Try again in a few seconds.',
       429
+    );
+  }
+}
+
+// In code points, as the `maxLength` that agents are told counts them.
+export function requireShortNotes(notes: string) {
+  if ([...notes].length > MAX_NOTES_LENGTH) {
+    throw new Refusal(
+      'notes_too_long',
+      `Notes are over ${MAX_NOTES_LENGTH} characters. Nothing was saved. Split them into smaller pushes.`,
+      400
     );
   }
 }

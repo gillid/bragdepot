@@ -21,7 +21,7 @@ vi.mock('#features/limits/server/limits', () => ({
   takeCall: vi.fn(),
   takeWeeklyPush: vi.fn(),
   requireShortDraft: vi.fn(),
-  requireShortEntry: vi.fn(),
+  requireShortNotes: vi.fn(),
   requireStorageLeft: vi.fn(),
   returnWeeklyPush: vi.fn(),
   storageFull: () => new Refusal('storage_full', 'Full.', 413),

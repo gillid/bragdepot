@@ -77,13 +77,10 @@ describe('a model plan', () => {
     expect(entry?.content.occurred).toBe('2026-W52');
   });
 
-  it('takes many achievements, but no entry with a blank action', () => {
+  it('takes many achievements', () => {
     const many = Array.from({ length: 12 }, () => planned({}));
 
     expect(planSchema.safeParse({ entries: many }).success).toBe(true);
-    expect(
-      planSchema.safeParse({ entries: [planned({ action: ' ' })] }).success
-    ).toBe(false);
   });
 
   it('keeps one of two entries that say the same', () => {
@@ -95,9 +92,19 @@ describe('a model plan', () => {
     expect(entries).toHaveLength(1);
   });
 
-  it('refuses an entry without an action', () => {
-    expect(() =>
-      readPlan({ entries: [planned({ action: ' ' })] }, '')
-    ).toThrow();
+  it('skips an entry without an action, and keeps the others', () => {
+    const entries = readPlan(
+      {
+        entries: [
+          planned({ action: ' ', result: 'Latency down 40%' }),
+          planned({}),
+        ],
+      },
+      'shipped dark mode, latency down 40%'
+    );
+
+    expect(entries.map(({ content }) => content)).toEqual([
+      { action: 'Shipped dark mode' },
+    ]);
   });
 });

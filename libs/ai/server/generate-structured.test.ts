@@ -8,6 +8,44 @@ vi.mock('ai', async (importOriginal) => ({
   generateText: vi.fn(),
 }));
 
+const DEFAULTS = {
+  model: 'deepseek/deepseek-v4.1-flash',
+  providers: ['pareto', 'deepinfra', 'bedrock'],
+  reasoning: 'none',
+};
+const CHOSEN = {
+  model: 'zai/glm-4.7-flash',
+  providers: ['vertex'],
+  reasoning: 'low' as const,
+};
+
+it.each([
+  ['its own settings', {}, DEFAULTS],
+  ['the settings of the caller', CHOSEN, CHOSEN],
+])(
+  'asks with %s, never of a provider that trains on prompts',
+  async (_, options, expected) => {
+    vi.mocked(generateText).mockResolvedValue({} as never);
+    const onCall = vi.fn();
+
+    await generateStructured({
+      ...options,
+      schema: z.object({}),
+      system: 'system',
+      prompt: 'Fixed a timeout',
+      onCall,
+    });
+
+    expect(onCall.mock.lastCall?.[0].model).toBe(expected.model);
+    expect(vi.mocked(generateText).mock.lastCall?.[0]).toMatchObject({
+      reasoning: expected.reasoning,
+      providerOptions: {
+        gateway: { only: expected.providers, disallowPromptTraining: true },
+      },
+    });
+  }
+);
+
 it('lets only the kind of a failure leave, never its content', async () => {
   vi.mocked(generateText).mockRejectedValue(
     Object.assign(new Error('Bad request: Fixed a timeout at Acme'), {

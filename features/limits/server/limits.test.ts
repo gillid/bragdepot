@@ -6,6 +6,7 @@ import {
   hasStorageRoom,
   requireShortDraft,
   requireShortEntry,
+  requireShortNotes,
   requireStorageFits,
   requireStorageLeft,
   takeCall,
@@ -60,6 +61,15 @@ describe('requireShortEntry', () => {
     expect(() =>
       requireShortEntry({ action: '🚀'.repeat(1000) })
     ).not.toThrow();
+  });
+});
+
+describe('requireShortNotes', () => {
+  it('takes 1000 characters, counting an emoji as one, and no more', () => {
+    expect(() => requireShortNotes('🚀'.repeat(1000))).not.toThrow();
+    expect(() => requireShortNotes('a'.repeat(1001))).toThrow(
+      'Notes are over 1000 characters. Nothing was saved. Split them into smaller pushes.'
+    );
   });
 });
 

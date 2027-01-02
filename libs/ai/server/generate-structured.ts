@@ -3,9 +3,10 @@ import { z } from 'zod';
 import { useAiEnv } from '#libs/env/server/ai';
 import { ModelError, type ModelCall } from './model-call';
 import { VERIFIED_PROVIDERS } from './providers';
-import { resolveModel } from './resolve-model';
 import { usedBy } from './used-by';
 
+// Cheap on purpose, until there are evals to choose by.
+const DEFAULT_MODEL = 'deepseek/deepseek-v4.1-flash';
 const DEFAULT_TIMEOUT_MS = 5000;
 
 const statusSchema = z.object({ statusCode: z.number() });
@@ -15,6 +16,8 @@ export interface StructuredRequest<Result> {
   system: string;
   prompt: string;
   model?: string;
+  providers?: string[];
+  reasoning?: Parameters<typeof generateText>[0]['reasoning'];
   // For the complete answer, as nothing is streamed.
   timeoutMs?: number;
   onCall?: (call: ModelCall) => void;
@@ -24,12 +27,14 @@ export async function generateStructured<Result>({
   schema,
   system,
   prompt,
-  model: requested,
+  model = DEFAULT_MODEL,
+  providers = VERIFIED_PROVIDERS,
+  // Reasoning took a long note from about 4 seconds to over 20.
+  reasoning = 'none',
   timeoutMs = DEFAULT_TIMEOUT_MS,
   onCall,
 }: StructuredRequest<Result>) {
   const gateway = createGateway({ apiKey: useAiEnv().AI_GATEWAY_API_KEY });
-  const model = resolveModel(requested);
   const started = Date.now();
   let used = usedBy();
   const measured = () => ({ model, durationMs: Date.now() - started, ...used });
@@ -40,14 +45,13 @@ export async function generateStructured<Result>({
       instructions: system,
       prompt,
       output: Output.object({ schema }),
-      // Reasoning took a long note from about 4 seconds to over 20.
-      reasoning: 'none',
+      reasoning,
       timeout: timeoutMs,
       // A retry would spend the timeout waiting, and hide a rate limit behind it.
       maxRetries: 0,
       providerOptions: {
         gateway: {
-          only: VERIFIED_PROVIDERS,
+          only: providers,
           sort: 'cost',
           disallowPromptTraining: true,
         },
