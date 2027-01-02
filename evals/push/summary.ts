@@ -91,6 +91,10 @@ export function summary(results: Result[]) {
   const each = total(answered.map(costOf)) / (answered.length || 1);
   const typical = median(answered.map(({ durationMs }) => durationMs));
 
+  const speed = answered.length
+    ? ` Answered: $${each.toFixed(6)} each, median ${seconds(typical)} s.`
+    : '';
+
   return [
     table(results.map(row)),
     '',
@@ -100,6 +104,6 @@ export function summary(results: Result[]) {
     'Soft:',
     ...listed(results, 'soft'),
     '',
-    `Passed ${passed} of ${runs.length} runs, ${total(results.map(flagged))} with red flags. Model calls: ${asked.length} (${asked.length - answered.length} failed), $${cost.toFixed(4)} in all. Answered: $${each.toFixed(6)} each, median ${seconds(typical)} s.`,
+    `Passed ${passed} of ${runs.length} runs, ${total(results.map(flagged))} with red flags. Model calls: ${asked.length} (${asked.length - answered.length} failed), $${cost.toFixed(4)} in all.${speed}`,
   ].join('\n');
 }

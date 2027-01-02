@@ -25,6 +25,13 @@ describe('a push summary', () => {
     );
   });
 
+  it('says nothing of speed or price when no call was answered', () => {
+    const failed = ran({ durationMs: 100, outcome: 'failed' });
+    const text = summary(results.map((one) => ({ ...one, runs: [failed] })));
+
+    expect(text).not.toContain('Answered');
+  });
+
   it('leaves a failed run out of the times of a case', () => {
     expect(summary(results)).toContain('2.0-3.0 of 5');
   });
