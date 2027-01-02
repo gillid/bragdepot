@@ -10,7 +10,7 @@ vi.mock('ai', async (importOriginal) => ({
 
 const DEFAULTS = {
   model: 'deepseek/deepseek-v4.1-flash',
-  providers: ['pareto', 'deepinfra', 'bedrock'],
+  providers: ['togetherai', 'wafer'],
   reasoning: 'none',
 };
 const CHOSEN = {
@@ -23,7 +23,7 @@ it.each([
   ['its own settings', {}, DEFAULTS],
   ['the settings of the caller', CHOSEN, CHOSEN],
 ])(
-  'asks with %s, never of a provider that trains on prompts',
+  'asks with %s, never of a provider that trains on prompts or keeps data',
   async (_, options, expected) => {
     vi.mocked(generateText).mockResolvedValue({} as never);
     const onCall = vi.fn();
@@ -40,7 +40,13 @@ it.each([
     expect(vi.mocked(generateText).mock.lastCall?.[0]).toMatchObject({
       reasoning: expected.reasoning,
       providerOptions: {
-        gateway: { only: expected.providers, disallowPromptTraining: true },
+        gateway: {
+          only: expected.providers,
+          order: expected.providers,
+          sessionAffinity: false,
+          disallowPromptTraining: true,
+          zeroDataRetention: true,
+        },
       },
     });
   }

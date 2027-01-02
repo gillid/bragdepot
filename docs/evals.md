@@ -8,7 +8,7 @@ Evals show whether a change of model, prompt or flow makes the product better, w
 
 `pnpm evals` needs `AI_GATEWAY_API_KEY` in `.env`. One case or group runs with `-t`, such as `pnpm evals -t "date:"`. `EVAL_REPEATS` (3) sets how often each case runs, and `EVAL_CONCURRENCY` (5) how many cases run side by side. The gateway needs bought credits for that, as its free tier allows few requests a minute. Calls made side by side can answer slower, so compare speeds with `EVAL_CONCURRENCY=1`. The summary is printed, and every entry the model wrote is kept in `evals/results/`, which git ignores.
 
-`EVAL_TARGETS` compares models and providers instead: a comma-separated list of `model@provider`, with `:reasoning` added for a model that cannot answer without. Targets run side by side and each asks in turn, and one table ranks them. Providers that train on prompts are refused, as in the app.
+`EVAL_TARGETS` compares models and providers instead: a comma-separated list of `model@provider`, with `:reasoning` added for a model that cannot answer without. Targets run side by side and each asks in turn, and one table ranks them. Providers that train on prompts or retain data are refused, as in the app.
 
 ## Push
 

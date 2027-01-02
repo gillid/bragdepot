@@ -39,7 +39,7 @@ Related work is not linked at rest (see `database.md`). A smart, multi-step pull
 
 ## Model requests
 
-All go through `libs/ai/server/` and the Vercel AI Gateway, only to providers that do not train on prompts, cheapest first, from one list kept for all models (`providers.ts`). It holds those seen to enforce the reply schema, as a provider's own claim to support it is not always true.
+All go through `libs/ai/server/` and the Vercel AI Gateway, only to providers that neither train on prompts nor retain data, from one list kept for all models (`providers.ts`). It holds those seen to enforce the reply schema, as a provider's own claim to support it is not always true, and they are tried in its order, which favours speed. The second is there for when the first is down: a slow or unreadable answer fails the request. The gateway routes this way only on bought credit, so without it every request is refused.
 
 - **Model:** `deepseek/deepseek-v4.1-flash` unless the caller asks for another, cheap on purpose until evals (see `evals.md`) choose one. A caller can also set the providers and the reasoning, for evals.
 - **Reasoning:** off. With it on, a note near the length limit took over 20 seconds instead of about 4.

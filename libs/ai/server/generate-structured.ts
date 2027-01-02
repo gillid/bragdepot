@@ -51,8 +51,11 @@ export async function generateStructured<Result>({
       providerOptions: {
         gateway: {
           only: providers,
-          sort: 'cost',
+          order: providers,
+          // Otherwise the gateway keeps to whichever provider answered last.
+          sessionAffinity: false,
           disallowPromptTraining: true,
+          zeroDataRetention: true,
         },
       },
       // Runs before the answer is read, so that a bad one is still accounted for.
