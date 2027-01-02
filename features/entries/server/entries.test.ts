@@ -61,10 +61,7 @@ beforeEach(() => {
   vi.mocked(planPush).mockImplementation(async (notes, options) => {
     options?.onCall?.(call);
 
-    return {
-      entries: [{ title: notes, content: { action: notes }, lacks: [] }],
-      actionless: 0,
-    };
+    return [{ title: notes, content: { action: notes }, lacks: [] }];
   });
 });
 
@@ -92,18 +89,6 @@ describe('entries', () => {
     await expect(pullEntries(userId, 'key')).rejects.toThrow('refused');
     expect(insertEntries).not.toHaveBeenCalled();
     expect(readEntries).not.toHaveBeenCalled();
-  });
-
-  it('answers with what was saved and how many were left out', async () => {
-    vi.mocked(planPush).mockResolvedValue({
-      entries: [{ title: 'Timeout', content: { action: 'Fixed' }, lacks: [] }],
-      actionless: 2,
-    });
-
-    await expect(pushNotes(userId, 'key', 'Fixed')).resolves.toEqual({
-      saved: [{ title: 'Timeout', lacks: [] }],
-      actionless: 2,
-    });
   });
 
   it('records what the model used on the push', async () => {

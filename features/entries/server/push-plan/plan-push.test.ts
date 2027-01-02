@@ -38,7 +38,7 @@ describe('planning a push', () => {
   it('saves the notes as written with the stand-in, asking no model', async () => {
     vi.stubEnv('AI_STAND_IN', 'true');
 
-    const { entries } = await planPush('Fixed a timeout');
+    const entries = await planPush('Fixed a timeout');
 
     expect(entries.map(({ content }) => content)).toEqual([
       { action: 'Fixed a timeout' },

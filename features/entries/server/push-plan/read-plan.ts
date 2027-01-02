@@ -72,12 +72,7 @@ export function readPlan(
     read.map((entry) => [JSON.stringify(entry.content), entry])
   );
 
-  const skipped = entries.filter(({ action }) => !given(action));
-
-  return {
-    entries: [...distinct.values()],
-    actionless: new Set(skipped.map((planned) => JSON.stringify(planned))).size,
-  };
+  return [...distinct.values()];
 }
 
 export type Lack = ReturnType<typeof lacksOf>[number];

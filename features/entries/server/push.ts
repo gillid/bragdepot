@@ -70,13 +70,8 @@ export async function pushNotes(
   const key = await openEncryptionKey(userId, keyText);
   await requireStorageLeft(userId);
   const usageId = await takeWeeklyPush(userId);
-  const { entries, actionless } = await planOrReturn(
-    userId,
-    usageId,
-    notes,
-    onCall
-  );
-  const added = entries.map(({ content }) => {
+  const planned = await planOrReturn(userId, usageId, notes, onCall);
+  const added = planned.map(({ content }) => {
     requireShortDraft(content);
     const id = randomUUID();
 
@@ -92,7 +87,5 @@ export async function pushNotes(
     );
   }
 
-  const listed = entries.map(({ title, lacks }) => ({ title, lacks }));
-
-  return { saved: listed, actionless };
+  return planned.map(({ title, lacks }) => ({ title, lacks }));
 }
