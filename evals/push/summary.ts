@@ -19,7 +19,11 @@ export const seconds = (ms: number) => (ms / 1000).toFixed(1);
 export function median(values: number[]) {
   const sorted = values.toSorted((a, b) => a - b);
 
-  return sorted[Math.floor(sorted.length / 2)] ?? 0;
+  const middle = (sorted.length - 1) / 2;
+  const below = sorted[Math.floor(middle)] ?? 0;
+  const above = sorted[Math.ceil(middle)] ?? 0;
+
+  return (below + above) / 2;
 }
 
 export const costOf = ({ calls }: PushRun) =>
