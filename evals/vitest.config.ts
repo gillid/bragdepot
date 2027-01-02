@@ -1,7 +1,11 @@
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { aliases } from '../aliases.config';
 import { readCount } from './harness/count';
+
+// Here, as the settings below are read before any test runs.
+if (existsSync('.env')) process.loadEnvFile('.env');
 
 // On demand only: evals ask real models, which costs money and answers differently each time.
 export default defineConfig({
