@@ -17,6 +17,8 @@ export default defineConfig({
     // Each call has its own time limit, and a case or a target makes many.
     testTimeout: 0,
     fileParallelism: false,
+    // Cut short, a title cannot be picked by its full name with `-t`.
+    taskTitleValueFormatTruncate: 120,
     maxConcurrency: readCount(process.env.EVAL_CONCURRENCY, 5),
   },
 });
